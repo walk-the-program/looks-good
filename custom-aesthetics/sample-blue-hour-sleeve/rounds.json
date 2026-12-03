@@ -1,0 +1,14 @@
+{
+ "rounds": [
+  {
+   "n": 1,
+   "date": "2026-12-03",
+   "by": "agent",
+   "summary": "Round 1 renders the Blue Hour sample screens in the style; made-up sample data only.",
+   "changes": [
+    "Style forked from a built-in starter and given its own core trick, palette and kit treatments.",
+    "Screens rendered to app/renders/r1."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1092 @@
+{
+ "spec": 2,
+ "key": "sample-spoke-street-grease",
+ "order": 958,
+ "meta": {
+  "family": "luminous",
+  "fonts": {
+   "heading": {
+    "classes": [
+     "heavy",
+     "grotesk"
+    ],
+    "picks": [
+     "Archivo Black",
+     "Barlow"
+    ]
+   },
+   "body": {
+    "classes": [
+     "grotesk",
+     "neo-grotesk"
+    ],
+    "picks": [
+     "Barlow",
+     "Archivo"
+    ]
+   },
+   "mono": {
+    "picks": [
+     "Kode Mono",
+     "Space Mono"
+    ]
+   },
+   "avoid": [
+    "script",
+    "blackletter",
+    "pixel",
+    "hand",
+    "didone",
+    "serif"
+   ],
+   "why": "Heavy workshop-sign capitals for bike and part names over a plain grotesk for the service log, with mono caps for the tag details.",
+   "pairings": [
+    [
+     "Archivo Black",
+     "Barlow"
+    ],
+    [
+     "Barlow",
+     "Archivo"
+    ]
+   ]
+  }
+ },
+ "build": {
+  "cls": "glow",
+  "surface": "Near-black panels with a 1pt coloured edge and a soft glow of the same colour. The clash colour is neon (chartreuse or hot magenta) and labels on it are black.",
+  "pressText": "A button presses flat: it slides 2pt down-right and its hard offset shadow closes over 90 ms (linear). Focus is a dashed 3pt outline, like a tag string.",
+  "press": {
+   "ms": 90
+  }
+ },
+ "name": "Spoke Street Grease",
+ "descriptor": "Greasy · Hard · Tagged",
+ "influences": "Workshop work-order tags, chalked repair stands, safety signage and hand-stamped parts bags",
+ "summary": "A grease-black workshop ground where every bike and visit is a hard-edged service tag in safety yellow, with enamel red reserved for what is overdue.",
+ "coreTrick": "The ground is workshop black and every row is a service-ticket stub with hard square corners and mono-caps details; safety yellow does the work, and enamel red only ever marks an overdue service.",
+ "motto": "Tag it. Fix it. Log it.",
+ "kicker": "Spoke Street",
+ "mode": "dark",
+ "slideShape": "minimal",
+ "labels": {
+  "material": "Signal",
+  "states": [
+   "Idle",
+   "Strobe",
+   "Melt"
+  ],
+  "statesKind": "button"
+ },
+ "copy": {
+  "motto": {
+   "label": "Motto",
+   "text": "Tag it. Fix it. Log it."
+  },
+  "kicker": {
+   "label": "Kicker above the headline",
+   "text": "Spoke Street"
+  },
+  "state0": {
+   "label": "State 1 name",
+   "text": "Idle"
+  },
+  "state1": {
+   "label": "State 2 name",
+   "text": "Strobe"
+  },
+  "state2": {
+   "label": "State 3 name",
+   "text": "Melt"
+  }
+ },
+ "layout": {
+  "hero": "split",
+  "palette": "strips",
+  "sections": "two-col",
+  "subcopy": true
+ },
+ "type": {
+  "ui": "body",
+  "label": "mono",
+  "display": 1
+ },
+ "highlight": "custom",
+ "roles": {
+  "primary": {
+   "use": "Safety yellow: the one action per view, the selected row stub and the filled part of a progress bar",
+   "never": "Large flat panels, a second CTA"
+  },
+  "ink": {
+   "use": "Type, hairlines and tag outlines on the grease-black ground",
+   "coverage": "60-70%"
+  }
+ },
+ "rules": {
+  "do": [
+   "Keep every corner square and every edge a hard line or a dashed tag outline.",
+   "Set bike and part names in the heavy sign face and every detail (dates, mileage, part numbers) in mono caps.",
+   "Use safety yellow for the one action and the selected stub; use enamel red only for overdue.",
+   "Draw rows as ticket stubs with a number badge.",
+   "Keep the page grease-black in dark mode and warm shop-paper in light, never grey."
+  ],
+  "dont": [
+   "Round a corner or soften a shadow; this is a tag, not a pill.",
+   "Use red for anything but overdue or a destructive action.",
+   "Add bike, wheel or gear icons as decoration on the app screens.",
+   "Fill a whole panel with yellow."
+  ]
+ },
+ "colour": [
+  {
+   "move": "tinted-neutral-canvas",
+   "params": {
+    "tint": 4,
+    "darkL": 3.5,
+    "lightL": 96,
+    "paperMix": 0
+   }
+  },
+  {
+   "move": "primary-reprint",
+   "params": {}
+  }
+ ],
+ "moves": [
+  {
+   "move": "equal-luminance-clash",
+   "params": {}
+  },
+  {
+   "move": "pair-colour-tints",
+   "params": {
+    "tint": 0.12
+   }
+  },
+  {
+   "move": "skyline-bars",
+   "params": {}
+  },
+  {
+   "move": "corner-radius",
+   "params": {
+    "base": 0,
+    "round": false
+   }
+  },
+  {
+   "move": "line-grid",
+   "params": {
+    "columns": 8
+   }
+  },
+  {
+   "move": "solid-mark-header",
+   "params": {}
+  },
+  {
+   "move": "caps-mono-labels",
+   "params": {
+    "tracking": 0.1,
+    "size": 0.82
+   }
+  },
+  {
+   "move": "section-number-marker",
+   "params": {
+    "look": "badge"
+   }
+  },
+  {
+   "move": "stretched-section-title",
+   "params": {}
+  },
+  {
+   "move": "field-band",
+   "params": {}
+  },
+  {
+   "move": "warped-display-headline",
+   "params": {}
+  },
+  {
+   "move": "outline-echo-headline",
+   "params": {}
+  },
+  {
+   "move": "full-bleed-hero-field",
+   "params": {
+    "mode": "light"
+   }
+  },
+  {
+   "move": "pair-readout-block",
+   "params": {
+    "title": "TAG PAIR",
+    "labelA": "SAFETY",
+    "labelB": "ENAMEL"
+   }
+  },
+  {
+   "move": "bill-type-list",
+   "params": {}
+  },
+  {
+   "move": "big-numeral-rows",
+   "params": {}
+  },
+  {
+   "move": "stretched-display-numerals",
+   "params": {}
+  },
+  {
+   "move": "ticker-strip",
+   "params": {
+    "rule": "✱ SERVICE DUE ✱ TRUE WHEEL ✱ CHAIN WEAR ✱ BRAKE BLEED ✱ PICK-UP TUES ✱ SERVICE DUE ✱ TRUE WHEEL ✱ CHAIN WEAR ✱ BRAKE BLEED ✱ PICK-UP TUES",
+    "top": "✱  FRI 23.10  ✱  DOORS 23:00  ✱  SIGNAL ROOM  ✱  NO RE-ENTRY  ✱  FRI 23.10  ✱  DOORS 23:00  ✱  SIGNAL ROOM",
+    "bottom": "✱  NO PHOTOS  ✱  BRING EARPLUGS  ✱  18+  ✱  NO PHOTOS  ✱  BRING EARPLUGS  ✱  18+  ✱  NO PHOTOS"
+   }
+  },
+  {
+   "move": "barcode-serial",
+   "params": {
+    "text": "✱ WORK ORDER 0417 ✱ FRAME 54 CM ✱ BAY 2"
+   }
+  },
+  {
+   "move": "display-card-titles",
+   "params": {}
+  },
+  {
+   "move": "action-glyph",
+   "params": {}
+  },
+  {
+   "move": "mono-ui-labels",
+   "params": {}
+  },
+  {
+   "move": "kit-cell-frame",
+   "params": {
+    "look": "stub"
+   }
+  },
+  {
+   "move": "focus-ring",
+   "params": {
+    "look": "outline",
+    "reach": "all-controls",
+    "width": 3,
+    "offset": 3,
+    "style": "dashed"
+   }
+  }
+ ],
+ "kit": {
+  "button-primary": {
+   "material": "pair-block",
+   "state": [
+    "stretch-flip",
+    "disabled-hatch"
+   ],
+   "params": {
+    "pair-block": {
+     "fill": "pair-a",
+     "edge": "pair-b",
+     "width": 2,
+     "face": "display",
+     "caps": true,
+     "tracking": 0.08,
+     "size": 13
+    }
+   }
+  },
+  "button-secondary": {
+   "material": "pair-block",
+   "state": [
+    "stretch-flip",
+    "disabled-hatch"
+   ],
+   "params": {
+    "pair-block": {
+     "fill": "pair-a",
+     "edge": "pair-b",
+     "width": 2,
+     "face": "mono",
+     "caps": true,
+     "tracking": 0.1,
+     "size": 12,
+     "kit": "outline"
+    }
+   }
+  },
+  "button-ghost": {
+   "material": "pair-block",
+   "state": "stretch-flip",
+   "params": {
+    "pair-block": {
+     "fill": "none",
+     "edge": "none",
+     "width": 0,
+     "face": "display",
+     "caps": true,
+     "tracking": 0.06,
+     "size": 14,
+     "text": "pair-text"
+    }
+   }
+  },
+  "button-icon": {
+   "material": "pair-block",
+   "state": [
+    "stretch-flip",
+    "disabled-hatch"
+   ],
+   "params": {
+    "pair-block": {
+     "fill": "pair-a",
+     "edge": "none",
+     "width": 0,
+     "shadow": "pair-b",
+     "offset": 3
+    }
+   }
+  },
+  "button-danger": {
+   "material": "pair-block",
+   "state": [
+    "stretch-flip",
+    "disabled-hatch"
+   ],
+   "params": {
+    "pair-block": {
+     "fill": "none",
+     "edge": "danger",
+     "width": 2,
+     "face": "display",
+     "caps": true,
+     "tracking": 0.06,
+     "size": 13
+    }
+   }
+  },
+  "field": {
+   "material": "heavy-underline",
+   "state": [
+    "disabled-hatch"
+   ],
+   "params": {
+    "heavy-underline": {
+     "width": 3,
+     "edge": "pair-b",
+     "focusEdge": "pair-a"
+    }
+   }
+  },
+  "select": {
+   "material": "outlined",
+   "state": "disabled-hatch",
+   "params": {
+    "outlined": {
+     "width": 2,
+     "colour": "ink",
+     "fill": "canvas"
+    }
+   }
+  },
+  "switch": {
+   "material": "legend-switch",
+   "state": "disabled-hatch",
+   "params": {
+    "legend-switch": {
+     "off": "OFF",
+     "on": "ON AIR"
+    }
+   }
+  },
+  "checkbox": {
+   "material": "pair-check",
+   "state": "disabled-hatch"
+  },
+  "radio": {
+   "material": "pair-check",
+   "state": "disabled-hatch"
+  },
+  "slider": {
+   "material": "pair-slider",
+   "state": "disabled-hatch"
+  },
+  "segmented": {
+   "material": "ticket-tab",
+   "state": "pair-selected",
+   "params": {
+    "ticket-tab": {
+     "skew": -8,
+     "edge": "pair-b"
+    }
+   }
+  },
+  "tabs": {
+   "material": "ticket-tab",
+   "state": "pair-selected",
+   "params": {
+    "ticket-tab": {
+     "skew": -8,
+     "edge": "ink",
+     "perf": 2
+    }
+   }
+  },
+  "card": {
+   "material": "pair-block",
+   "state": "press-sink",
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "pair-a",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 5,
+     "overlay": "ripple",
+     "overlayOpacity": 0.2,
+     "pad": true
+    }
+   }
+  },
+  "panel": {
+   "material": "pair-block",
+   "state": "press-sink",
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "pair-b",
+     "width": 2,
+     "shadow": "pair-a",
+     "offset": 5,
+     "overlay": "stripes",
+     "overlayOpacity": 0.14,
+     "pad": true
+    }
+   }
+  },
+  "list-row": {
+   "material": "pair-alternating-rows",
+   "state": "pair-selected",
+   "params": {
+    "pair-selected": {
+     "fill": "pair-a",
+     "tracking": 0
+    }
+   }
+  },
+  "chip": {
+   "material": "outlined",
+   "state": "invert-on-hover",
+   "params": {
+    "outlined": {
+     "width": 2,
+     "colour": "ink",
+     "fill": "transparent"
+    }
+   }
+  },
+  "badge": {
+   "material": "outlined",
+   "state": "disabled-hatch",
+   "params": {
+    "outlined": {
+     "width": 2,
+     "colour": "ink",
+     "fill": "transparent"
+    }
+   }
+  },
+  "progress": {
+   "material": "skyline-fill",
+   "state": "disabled-hatch"
+  },
+  "avatar": {
+   "material": "outlined",
+   "state": "disabled-hatch",
+   "params": {
+    "outlined": {
+     "width": 2,
+     "colour": "ink",
+     "fill": "canvas"
+    }
+   }
+  },
+  "tooltip": {
+   "material": "pair-block",
+   "state": "disabled-hatch",
+   "params": {
+    "pair-block": {
+     "fill": "ink",
+     "edge": "ink",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 3,
+     "force": true
+    }
+   }
+  },
+  "modal": {
+   "material": "pair-block",
+   "state": "press-sink",
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "ink",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 4,
+     "accent": "pair-a",
+     "accentWidth": 8,
+     "accentSide": "top"
+    }
+   }
+  },
+  "sheet": {
+   "material": "pair-block",
+   "state": "press-sink",
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "ink",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 4,
+     "accent": "pair-a",
+     "accentWidth": 8,
+     "accentSide": "top"
+    }
+   }
+  },
+  "toast": {
+   "material": "pair-block",
+   "state": "press-sink",
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "ink",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 3
+    }
+   }
+  },
+  "callout": {
+   "material": "pair-block",
+   "state": "disabled-hatch",
+   "params": {
+    "pair-block": {
+     "fill": "none",
+     "edge": "tone",
+     "width": 4,
+     "sides": "left"
+    }
+   }
+  },
+  "menu": {
+   "material": "pair-block",
+   "state": "pair-selected",
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "ink",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 3
+    }
+   }
+  },
+  "navbar": {
+   "material": "pair-block",
+   "state": "pair-selected",
+   "params": {
+    "pair-block": {
+     "fill": "none",
+     "edge": "ink",
+     "width": 3,
+     "sides": "top"
+    }
+   }
+  },
+  "topbar": {
+   "material": "pair-block",
+   "state": "disabled-hatch",
+   "params": {
+    "pair-block": {
+     "fill": "none",
+     "edge": "ink",
+     "width": 3,
+     "sides": "bottom"
+    }
+   }
+  },
+  "button-split": {
+   "material": "pair-block",
+   "state": [
+    "stretch-flip",
+    "disabled-hatch"
+   ],
+   "params": {
+    "pair-block": {
+     "fill": "pair-a",
+     "edge": "ink",
+     "width": 2,
+     "face": "display",
+     "caps": true,
+     "tracking": 0.08,
+     "size": 13
+    }
+   }
+  },
+  "button-fab": {
+   "material": "pair-block",
+   "state": [
+    "press-sink",
+    "disabled-hatch"
+   ],
+   "params": {
+    "pair-block": {
+     "fill": "pair-a",
+     "edge": "ink",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 4
+    }
+   }
+  },
+  "button-back-top": {
+   "material": "pair-block",
+   "state": [
+    "press-sink"
+   ],
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "ink",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 3,
+     "face": "mono",
+     "caps": true,
+     "tracking": 0.1,
+     "size": 12,
+     "force": true
+    }
+   }
+  },
+  "link": {
+   "material": "pair-link"
+  },
+  "stepper": {
+   "material": "pair-stepper"
+  },
+  "knob": {
+   "material": "pair-block",
+   "state": "press-sink",
+   "params": {
+    "pair-block": {
+     "fill": "pair-a",
+     "edge": "ink",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 3
+    }
+   }
+  },
+  "date-field": {
+   "material": "heavy-underline",
+   "state": "disabled-hatch",
+   "params": {
+    "heavy-underline": {
+     "width": 3,
+     "edge": "pair-b",
+     "focusEdge": "pair-a"
+    }
+   }
+  },
+  "combo": {
+   "material": "heavy-underline",
+   "state": "disabled-hatch",
+   "params": {
+    "heavy-underline": {
+     "width": 3,
+     "edge": "pair-b",
+     "focusEdge": "pair-a"
+    }
+   }
+  },
+  "listbox": {
+   "material": "pair-block",
+   "state": "pair-item-selected",
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "ink",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 3
+    }
+   }
+  },
+  "calendar": {
+   "material": "pair-calendar"
+  },
+  "calendar-day": {
+   "material": "pair-day"
+  },
+  "wheel": {
+   "material": "pair-wheel"
+  },
+  "accordion": {
+   "material": "pair-accordion"
+  },
+  "carousel-card": {
+   "material": "pair-block",
+   "state": "press-sink",
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "ink",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 3
+    }
+   }
+  },
+  "matrix-tile": {
+   "material": "pair-block",
+   "state": "press-sink",
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "ink",
+     "width": 2
+    }
+   }
+  },
+  "divider": {
+   "material": "pair-heavy-rule",
+   "params": {
+    "pair-heavy-rule": {
+     "height": 3,
+     "colour": "ink"
+    }
+   }
+  },
+  "section-label": {
+   "material": "pair-block",
+   "params": {
+    "pair-block": {
+     "fill": "none",
+     "edge": "none",
+     "width": 0,
+     "face": "inherit",
+     "caps": false,
+     "size": 17
+    }
+   }
+  },
+  "empty-state": {
+   "material": "pair-block",
+   "params": {
+    "pair-block": {
+     "fill": "none",
+     "edge": "ink",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 3
+    }
+   }
+  },
+  "overlay-scrim": {
+   "material": "pair-inset-frame",
+   "params": {
+    "pair-inset-frame": {
+     "width": 4,
+     "colour": "pair-a"
+    }
+   }
+  },
+  "side-sheet": {
+   "material": "pair-block",
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "ink",
+     "width": 4,
+     "sides": "all",
+     "shadow": "pair-b",
+     "offset": 3,
+     "accent": "pair-a",
+     "accentWidth": 8,
+     "accentSide": "top"
+    }
+   }
+  },
+  "drawer": {
+   "material": "pair-block",
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "ink",
+     "width": 4,
+     "sides": "all",
+     "shadow": "pair-b",
+     "offset": 3,
+     "accent": "pair-a",
+     "accentWidth": 8,
+     "accentSide": "top"
+    }
+   }
+  },
+  "popover": {
+   "material": "pair-block",
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "ink",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 3,
+     "force": true
+    }
+   }
+  },
+  "popup-tip": {
+   "material": "pair-block",
+   "params": {
+    "pair-block": {
+     "fill": "pair-a",
+     "edge": "ink",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 3,
+     "force": true
+    }
+   }
+  },
+  "lightbox": {
+   "material": "pair-block",
+   "params": {
+    "pair-block": {
+     "fill": "ink",
+     "edge": "ink",
+     "width": 2
+    }
+   }
+  },
+  "lightbox-control": {
+   "material": "pair-block",
+   "state": [
+    "press-sink",
+    "disabled-hatch"
+   ],
+   "params": {
+    "pair-block": {
+     "fill": "pair-a",
+     "edge": "none",
+     "width": 0,
+     "shadow": "pair-b",
+     "offset": 3
+    }
+   }
+  },
+  "topbar-title": {
+   "material": "pair-block",
+   "params": {
+    "pair-block": {
+     "fill": "none",
+     "edge": "none",
+     "width": 0,
+     "face": "display",
+     "caps": true,
+     "tracking": 0.02,
+     "size": 17
+    }
+   }
+  },
+  "tabbar": {
+   "material": "pair-block",
+   "params": {
+    "pair-block": {
+     "fill": "none",
+     "edge": "ink",
+     "width": 3,
+     "sides": "top"
+    }
+   }
+  },
+  "nav-menu": {
+   "material": "pair-block",
+   "params": {
+    "pair-block": {
+     "fill": "none",
+     "edge": "ink",
+     "width": 3,
+     "sides": "top"
+    }
+   }
+  },
+  "nav-item": {
+   "material": "pair-block",
+   "state": "pair-current",
+   "params": {
+    "pair-block": {
+     "fill": "none",
+     "edge": "none",
+     "width": 0,
+     "face": "display",
+     "caps": true,
+     "tracking": 0.04,
+     "size": 13
+    },
+    "pair-current": {
+     "fill": "tint",
+     "bar": 4
+    }
+   }
+  },
+  "breadcrumbs": {
+   "material": "pair-crumbs"
+  },
+  "anchor-nav": {
+   "material": "pair-anchors"
+  },
+  "scrollbar": {
+   "material": "pair-scroll"
+  },
+  "dropdown-trigger": {
+   "material": "pair-block",
+   "state": [
+    "pair-current",
+    "disabled-hatch"
+   ],
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "ink",
+     "width": 2
+    },
+    "pair-current": {
+     "fill": "tint"
+    }
+   }
+  },
+  "menu-item": {
+   "material": "pair-block",
+   "state": "pair-selected",
+   "params": {
+    "pair-block": {
+     "fill": "none",
+     "edge": "none",
+     "width": 0,
+     "face": "mono",
+     "caps": true,
+     "tracking": 0.06,
+     "size": 13
+    },
+    "pair-selected": {
+     "fill": "tint",
+     "tracking": 0.06
+    }
+   }
+  },
+  "mega-menu": {
+   "material": "pair-block",
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "ink",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 3,
+     "accent": "pair-a",
+     "accentWidth": 4,
+     "accentSide": "top"
+    }
+   }
+  },
+  "menubar": {
+   "material": "pair-block",
+   "state": "pair-current",
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "ink",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 3,
+     "face": "display",
+     "caps": true,
+     "tracking": 0.06,
+     "size": 13
+    },
+    "pair-current": {
+     "fill": "pair-a",
+     "kids": "[role=\"menuitem\"]"
+    }
+   }
+  },
+  "ribbon": {
+   "material": "pair-block",
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "ink",
+     "width": 2,
+     "shadow": "pair-b",
+     "offset": 3
+    }
+   }
+  },
+  "pie-menu": {
+   "material": "pair-pie"
+  },
+  "spinner": {
+   "material": "pair-pulse"
+  },
+  "skeleton": {
+   "material": "pair-pulse"
+  },
+  "notification-dot": {
+   "material": "pair-block",
+   "params": {
+    "pair-block": {
+     "fill": "pair-b",
+     "edge": "none",
+     "width": 0
+    }
+   }
+  },
+  "kbd": {
+   "material": "pair-block",
+   "params": {
+    "pair-block": {
+     "fill": "canvas",
+     "edge": "ink",
+     "width": 2,
+     "face": "mono",
+     "caps": true,
+     "tracking": 0.08,
+     "size": 11
+    }
+   }
+  }
+ },
+ "lineage": {
+  "forkedFrom": null,
+  "version": 1
+ },
+ "art": {
+  "hero": {
+   "kind": "svg",
+   "src": "art/hero.svg",
+   "fit": "cover",
+   "alt": "Two overlapping bicycle wheel circles and a chain line in safety yellow and enamel red on a chain-grease black ground"
+  }
+ }
+}

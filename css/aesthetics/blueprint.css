@@ -1,0 +1,659 @@
+/* ---------------------------------------------------------------------
+   20 Blueprint — a drawing sheet: white line on a fixed Prussian blue (dark) or black
+   line on white paper (light, a patent sheet). 8px / 40px grid on blue only.
+   Nothing is filled: controls are 1.5px outlines; the selected / active state is a
+   double outline over 45deg hatching. The hero is one sheet (art) with the copy
+   overlaid bottom right as its title block.
+   Variables (--ab-l1..l3, --ab-grid-s/l, --ab-hatch, --ab-pri-ui, --ab-acc-ui,
+   --ab-sec-ui, --ab-proj, --ab-date) come from js/aesthetics/blueprint.js tokens().
+   Line types in the art: .bp-k 1.6px visible, .bp-l 0.8px dimension, .bp-dash
+   hidden (4 3), .bp-cl centre (10 3 2 3).
+------------------------------------------------------------------------ */
+
+.ab[data-ae="blueprint"] {
+  --bp-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --bp-hatch: repeating-linear-gradient(45deg, var(--ab-hatch-ui) 0 1px, transparent 1px 6px);
+  --bp-sel: inset 0 0 0 1.5px var(--ab-ink), inset 0 0 0 3.5px var(--ab-canvas), inset 0 0 0 4.5px var(--ab-ink);
+  border-radius: 0;
+  background-image:
+    linear-gradient(90deg, var(--ab-grid-l) 1px, transparent 1px), linear-gradient(var(--ab-grid-l) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ab-grid-s) 1px, transparent 1px), linear-gradient(var(--ab-grid-s) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+  background-position: 12px 12px;
+}
+.ab[data-ae="blueprint"][data-mode="light"] { background-image: none; }
+/* the sheet frame: a drawing border with a hairline outside it (blue sheet); a single hairline on paper */
+.ab[data-ae="blueprint"]::after {
+  content: ""; position: absolute; z-index: 2; inset: 12px; pointer-events: none; border: 1.6px solid var(--ab-l1); outline: 1px solid var(--ab-l3); outline-offset: 4px;
+}
+.ab[data-ae="blueprint"][data-mode="light"]::after { border-width: 1px; outline: 0; }
+.ab[data-ae="blueprint"] .ab-in { padding: calc(var(--ab-pad) + 12px); }
+
+/* ---- header and rules ---- */
+.ab[data-ae="blueprint"] .ab-brand { font-weight: var(--bp-hw, 600); letter-spacing: 0.08em; text-transform: uppercase; font-size: clamp(13px, 1.7cqw, 16px); }
+.ab[data-ae="blueprint"] .ab-mark { width: 28px; height: 28px; border-radius: 0; background: transparent; border: 1.5px solid var(--ab-l1); color: var(--ab-ink); font: 600 13px/1 var(--bp-mono); }
+.ab[data-ae="blueprint"] .ab-tag { font-size: 10px; letter-spacing: 0.14em; }
+.ab[data-ae="blueprint"] .ab-rule { height: 1px; background: var(--ab-l2); }
+
+/* ---- labels: boxed numbers with a leader line ---- */
+.ab[data-ae="blueprint"] .ab-label { font-size: 10.5px; letter-spacing: 0.14em; }
+.ab[data-ae="blueprint"] .ab-labelrow { align-items: center; gap: 14px; }
+.ab[data-ae="blueprint"] .ab-labelrow .ab-label:first-child { display: flex; flex: 1; align-items: center; gap: 10px; color: var(--ab-ink); }
+.ab[data-ae="blueprint"] .ab-labelrow .ab-label:first-child:not(:only-child)::after { content: ""; flex: 1; min-width: 16px; height: 1px; background: var(--ab-l3); }
+.ab[data-ae="blueprint"] .ab-n { display: inline-grid; place-items: center; width: 24px; height: 20px; border: 1px solid var(--ab-l1); font-size: 9.5px; letter-spacing: 0; color: var(--ab-ink); }
+.ab[data-ae="blueprint"] .ab-n::after { content: none; }
+.ab[data-ae="blueprint"] .ab-labelrow .ab-label:last-child:not(:first-child) { flex: none; text-align: right; }
+
+/* ---- hero: one drawing sheet; the copy is its title block, bottom right ---- */
+.ab[data-ae="blueprint"] .ab-hero { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "sheet"; gap: 0; padding: clamp(18px, 2.4cqw, 30px) 0; align-items: stretch; }
+.ab[data-ae="blueprint"] .ab-art { grid-area: sheet; width: 100%; max-width: none; justify-self: stretch; aspect-ratio: 480 / 300; }
+.ab[data-ae="blueprint"] .ab-hero-copy {
+  grid-area: sheet; position: relative; z-index: 1; align-self: end; justify-self: end; width: 46%; margin: 0 0.4% 0.8% 0; padding: 0;
+  border: 1.6px solid var(--ab-l1); background: var(--ab-canvas); display: flex; flex-direction: column;
+}
+.ab[data-ae="blueprint"] .ab-kicker {
+  display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 7px 12px; border-bottom: 1px solid var(--ab-l2);
+  font: 500 10px/1.3 var(--bp-mono); letter-spacing: 0.16em; color: var(--ab-muted); text-transform: uppercase;
+}
+.ab[data-ae="blueprint"] .ab-kicker::after { content: "DWG " var(--ab-proj); color: var(--ab-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ab[data-ae="blueprint"] .ab-headline {
+  margin: 0; padding: 21px 12px 12px; position: relative; font-weight: 400; text-transform: uppercase; line-height: 1.06;
+  font-size: calc(clamp(26px, 3.7cqw, 48px) * var(--ab-hl-scale, 1) * var(--ab-hs, 1) * var(--ab-display, 1));
+  letter-spacing: calc(0.04em * var(--ab-tr, 1)); text-wrap: balance; overflow-wrap: break-word;
+}
+.ab[data-ae="blueprint"] .ab-hero .ab-headline::before {
+  content: "Title"; position: absolute; left: 12px; top: 6px; font: 500 9.5px/1 var(--bp-mono); letter-spacing: 0.16em; color: var(--ab-muted); text-transform: uppercase;
+}
+/* highlight: the word is measured, not painted. A dimension line below it with end ticks and a figure in a gap. */
+.ab[data-ae="blueprint"] .ab-hl { position: relative; display: inline-block; padding: 0 0.04em; color: inherit; background: none; }
+.ab[data-ae="blueprint"] .ab-hl::before {
+  content: ""; position: absolute; left: 0; right: 0; top: auto; bottom: -0.22em; height: 0.26em;
+  background:
+    linear-gradient(var(--ab-acc-ui), var(--ab-acc-ui)) 0 50% / 1px 100% no-repeat,
+    linear-gradient(var(--ab-acc-ui), var(--ab-acc-ui)) 100% 50% / 1px 100% no-repeat,
+    linear-gradient(var(--ab-acc-ui), var(--ab-acc-ui)) 0 50% / 100% 1px no-repeat;
+}
+.ab[data-ae="blueprint"] .ab-hl::after {
+  content: "126.0"; position: absolute; left: 50%; top: auto; bottom: -0.22em; transform: translate(-50%, 50%); padding: 0 0.4em; background: var(--ab-canvas);
+  font: 500 max(9px, 0.16em) var(--bp-mono); white-space: nowrap; letter-spacing: 0.08em; color: var(--ab-acc-ui); text-transform: none; line-height: 1;
+}
+.ab[data-ae="blueprint"] .ab-subcopy { margin: 0; padding: 9px 12px 10px; max-width: none; border-top: 1px solid var(--ab-l2); font-size: 12px; line-height: 1.45; color: var(--ab-muted); }
+.ab[data-ae="blueprint"] .ab-sub-lead { color: var(--ab-ink); }
+.ab[data-ae="blueprint"] .ab-hero-copy::after {
+  content: "Scale 1:1 · Sheet 1/1 · Rev 1"; padding: 7px 12px; border-top: 1px solid var(--ab-l2);
+  font: 500 10px/1.3 var(--bp-mono); letter-spacing: 0.14em; color: var(--ab-ink); text-transform: uppercase; white-space: pre-wrap;
+}
+/* paper (patent): no boxed title block, the copy sits under a hairline like a sheet header */
+.ab[data-ae="blueprint"][data-mode="light"] .ab-hero-copy { border: 0; border-top: 1px solid var(--ab-l1); background: var(--ab-canvas); }
+.ab[data-ae="blueprint"][data-mode="light"] .ab-kicker { border-bottom: 0; padding-left: 0; padding-right: 0; }
+.ab[data-ae="blueprint"][data-mode="light"] .ab-kicker::after { content: "U.S. Patent  ·  Sheet 1 of 1"; }
+.ab[data-ae="blueprint"][data-mode="light"] .ab-headline { padding-left: 0; padding-right: 0; padding-top: 6px; }
+.ab[data-ae="blueprint"][data-mode="light"] .ab-headline::before { content: none; }
+.ab[data-ae="blueprint"][data-mode="light"] .ab-subcopy, .ab[data-ae="blueprint"][data-mode="light"] .ab-hero-copy::after { border-top: 0; padding-left: 0; padding-right: 0; }
+.ab[data-ae="blueprint"][data-mode="light"] .ab-hero-copy::after { content: none; }
+
+/* ---- the drawing (the SVG carries classes, the board supplies the colours) ---- */
+.ab[data-ae="blueprint"] .bpa { display: block; overflow: visible; font-family: var(--bp-mono); }
+.ab[data-ae="blueprint"] .bpa-crop { display: none; overflow: hidden; }
+.ab[data-ae="blueprint"] .bpa-det { overflow: hidden; }
+.ab[data-ae="blueprint"] .bpa path, .ab[data-ae="blueprint"] .bpa circle, .ab[data-ae="blueprint"] .bpa rect { vector-effect: non-scaling-stroke; fill: none; }
+.ab[data-ae="blueprint"] .bp-k, .ab[data-ae="blueprint"] .bpa .bp-secline rect { stroke: var(--ab-l1); stroke-width: 1.6px; stroke-linejoin: miter; }
+.ab[data-ae="blueprint"] .bp-dash { stroke: var(--ab-l2); stroke-width: 1px; stroke-dasharray: 4 3; }
+.ab[data-ae="blueprint"] .bp-l { stroke: var(--ab-l2); stroke-width: 0.8px; }
+.ab[data-ae="blueprint"] .bp-zl { stroke: var(--ab-l3); }
+.ab[data-ae="blueprint"] .bp-cl { stroke: var(--ab-l2); stroke-width: 0.8px; stroke-dasharray: 10 3 2 3; }
+.ab[data-ae="blueprint"] .bp-cut { stroke: var(--ab-l1); stroke-width: 2.2px; }
+.ab[data-ae="blueprint"] .bp-h { stroke: var(--ab-hatch); stroke-width: 1px; fill: none; }
+.ab[data-ae="blueprint"] .bpa .bp-sec rect { stroke: none; }
+.ab[data-ae="blueprint"] .bpa .bp-sec { fill-opacity: 1; }
+.ab[data-ae="blueprint"] .bp-ar, .ab[data-ae="blueprint"] .bpa path.bp-ar { fill: var(--ab-l1); stroke: none; }
+.ab[data-ae="blueprint"] .bpa circle.bp-c { stroke: var(--ab-l1); stroke-width: 0.8px; fill: var(--ab-canvas); }
+.ab[data-ae="blueprint"] .bpa circle.bp-dot { fill: var(--ab-l1); stroke: none; }
+.ab[data-ae="blueprint"] .bpa .bp-cloud { stroke: var(--ab-pri-ui); stroke-width: 1.2px; }
+.ab[data-ae="blueprint"] .bpa .bp-rev { stroke: var(--ab-pri-ui); stroke-width: 1px; }
+.ab[data-ae="blueprint"] .bp-t { font: 500 4px var(--bp-mono); fill: var(--ab-ink); stroke: none; letter-spacing: 0.06em; }
+.ab[data-ae="blueprint"] .bp-dt { font-size: 3.6px; }
+.ab[data-ae="blueprint"] .bp-ct { font-weight: 700; font-size: 4.4px; }
+.ab[data-ae="blueprint"] .bp-vt { font-weight: 700; font-size: 4.6px; letter-spacing: 0.12em; }
+.ab[data-ae="blueprint"] .bp-lt { text-anchor: start; }
+.ab[data-ae="blueprint"] .bp-num { font-weight: 600; font-size: 5px; letter-spacing: 0; }
+.ab[data-ae="blueprint"] .bp-rt { font-weight: 700; font-size: 3.6px; fill: var(--ab-pri-ui); }
+.ab[data-ae="blueprint"] .bp-s { fill: var(--ab-muted); font-size: 3.4px; }
+
+/* ---- palette: a lettered material legend (layout.palette 'list'): ruled rows, a small framed specimen ---- */
+.ab[data-ae="blueprint"] .ab-swatches[data-kind="list"] { border: 1px solid var(--ab-l1); }
+.ab[data-ae="blueprint"] .ab-swatches[data-kind="list"] .ab-swatch { border-color: var(--ab-l3); padding-left: 12px; padding-right: 12px; }
+.ab[data-ae="blueprint"] .ab-swatches[data-kind="list"] .ab-swatch:last-child { border-bottom: 0; }
+.ab[data-ae="blueprint"] .ab-swatches[data-kind="list"] .ab-chip { width: 28px; height: 20px; margin: 0 4px; outline-offset: 3px; }
+.ab[data-ae="blueprint"] .ab-swatches { counter-reset: bpsw; }
+.ab[data-ae="blueprint"] .ab-swatch { counter-increment: bpsw; }
+.ab[data-ae="blueprint"] .ab-chip { height: clamp(34px, 5cqw, 52px); margin: 6px 6px 18px; border-radius: 0; box-shadow: none; outline: 1px solid var(--ab-l1); outline-offset: 5px; }
+.ab[data-ae="blueprint"] .ab-sw-job { font-family: var(--bp-mono); }
+.ab[data-ae="blueprint"] .ab-sw-role { font: 600 11px/1.3 var(--bp-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.ab[data-ae="blueprint"] .ab-sw-role::before { content: counter(bpsw, upper-alpha) " · "; color: var(--ab-muted); font-weight: 500; }
+.ab[data-ae="blueprint"] .ab-sw-job { font-size: 10px; }
+.ab[data-ae="blueprint"] .ab-sw-hex { font-size: 10.5px; }
+
+/* ---- type block: a ruled table ---- */
+.ab[data-ae="blueprint"] .ab-type-grid { gap: 0; border: 1px solid var(--ab-l1); }
+.ab[data-ae="blueprint"] .ab-type-col { padding: 12px 16px 14px; border-top: 0; border-left: 1px solid var(--ab-l2); }
+.ab[data-ae="blueprint"] .ab-type-col:first-child { border-left: 0; }
+.ab[data-ae="blueprint"] .ab-type-role { margin: -12px -16px 10px; padding: 8px 16px; border-bottom: 1px solid var(--ab-l2); color: var(--ab-ink); font-weight: 600; letter-spacing: 0.14em; font-size: 10px; }
+.ab[data-ae="blueprint"] .ab-type-class { font-family: var(--bp-mono); font-size: 11px; }
+.ab[data-ae="blueprint"] .ab-type-pick { letter-spacing: calc(0.005em * var(--ab-tr, 1)); }
+.ab[data-ae="blueprint"] .ab-fit { padding: 1px 8px 1px 7px; border: 1px solid var(--ab-l1); border-radius: 0; background: transparent; font: 600 10px var(--bp-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ab-ink); }
+.ab[data-ae="blueprint"] .ab-fit[data-fit="match"] { background: transparent; border-color: var(--ab-l1); }
+.ab[data-ae="blueprint"] .ab-fit[data-fit="match"]::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border: 1px solid var(--ab-ink); background: var(--bp-hatch); vertical-align: 0; }
+.ab[data-ae="blueprint"] .ab-fit[data-fit="avoid"] { background: var(--bp-hatch); box-shadow: inset 0 0 0 1px var(--ab-ink); }
+.ab[data-ae="blueprint"] .ab-type-k { font-family: var(--bp-mono); font-weight: 700; letter-spacing: 0.14em; }
+.ab[data-ae="blueprint"] .ab-type-apply {
+  position: relative; margin: 4px 4px 4px 0; padding: 10px 16px; border: 1.5px solid var(--ab-l1); border-radius: 0; background: transparent; color: var(--ab-ink);
+  font: 600 11px var(--bp-mono); letter-spacing: 0.1em; text-transform: uppercase;
+}
+.ab[data-ae="blueprint"] .ab-type-apply:hover { outline: 1px solid var(--ab-l1); outline-offset: 3px; }
+.ab[data-ae="blueprint"] .ab-type-pair { font-family: var(--bp-mono); font-size: 10px; }
+
+/* ---- surfaces: outlines on the field, each with a legend on its border ---- */
+.ab[data-ae="blueprint"] .ab-card, .ab[data-ae="blueprint"] .ab-panel, .ab[data-ae="blueprint"] .ab-list {
+  position: relative; background: transparent; border: 1px solid var(--ab-l1); border-radius: 0; box-shadow: none;
+}
+.ab[data-ae="blueprint"] .ab-card, .ab[data-ae="blueprint"] .ab-panel { padding: clamp(22px, 3cqw, 28px); }
+.ab[data-ae="blueprint"] .ab-card::before, .ab[data-ae="blueprint"] .ab-panel::before, .ab[data-ae="blueprint"] .ab-list::before {
+  position: absolute; top: -7px; left: 14px; padding: 0 7px; background: var(--ab-canvas); font: 500 9.5px/1.2 var(--bp-mono); letter-spacing: 0.16em; color: var(--ab-muted); text-transform: uppercase;
+}
+.ab[data-ae="blueprint"] .ab-card::before { content: "Detail E"; }
+.ab[data-ae="blueprint"] .ab-panel::before { content: "Detail F"; }
+.ab[data-ae="blueprint"] .ab-list::before { content: "Bill of materials"; }
+
+/* 01 interface: outlined tabs; the selected tab is a double outline over hatching */
+.ab[data-ae="blueprint"] .ab-seg { gap: 0; padding: 0; border: 1.5px solid var(--ab-l1); border-radius: 0; background: none; }
+.ab[data-ae="blueprint"] .ab-seg-btn { min-height: 36px; border-radius: 0; border-left: 1px solid var(--ab-l2); background: transparent; font: 500 11px var(--bp-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ab-muted); }
+.ab[data-ae="blueprint"] .ab-seg-btn:first-child { border-left: 0; }
+.ab[data-ae="blueprint"] .ab-seg-btn:hover { color: var(--ab-ink); }
+/* selected: hatch inside a double outline; the label sits on a clear field plate, so no hatch line runs through it */
+.ab[data-ae="blueprint"] .ab-seg-btn[aria-pressed="true"] { background: linear-gradient(var(--ab-canvas), var(--ab-canvas)) center / calc(100% - 16px) 1.7em no-repeat, var(--bp-hatch); box-shadow: var(--bp-sel); color: var(--ab-ink); font-weight: 700; }
+.ab[data-ae="blueprint"] .ab-card-title { margin: 24px 0 8px !important; font-weight: 400; text-transform: uppercase; letter-spacing: calc(0.04em * var(--ab-tr, 1)); font-size: clamp(18px, 2.3cqw, 22px); }
+.ab[data-ae="blueprint"] .ab-card-body { font-size: 13.5px; }
+.ab[data-ae="blueprint"] .ab-cta, .ab[data-ae="blueprint"] .ab-states .ab-state-ctl {
+  position: relative; width: calc(100% - 10px); margin: 5px; padding: 13px 14px; border: 1.5px solid var(--ab-l1); border-radius: 0; background: transparent; color: var(--ab-ink);
+  font: 600 12px var(--bp-mono); letter-spacing: 0.1em; text-transform: uppercase; box-shadow: none; transition: outline-offset .12s;
+}
+.ab[data-ae="blueprint"] .ab-cta:hover { outline: 1px solid var(--ab-l1); outline-offset: 3px; }
+.ab[data-ae="blueprint"] .ab-cta:active { outline: 1px solid var(--ab-l1); outline-offset: 3px; background: var(--bp-hatch); }
+.ab[data-ae="blueprint"] .ab-cta-arrow::before { content: "→"; font-size: 14px; }
+
+/* 02 drawing: underline field, square switch, states */
+.ab[data-ae="blueprint"] .ab-fieldlabel { font: 500 10px var(--bp-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ab-muted); }
+.ab[data-ae="blueprint"] .ab-input { padding: 10px 2px; border: 0; border-bottom: 1px solid var(--ab-l1); border-radius: 0; background: transparent; font: 500 14px var(--bp-mono); letter-spacing: 0.02em; transition: border-color .12s, box-shadow .12s; }
+.ab[data-ae="blueprint"] .ab-input:focus { border-bottom-color: var(--ab-ink); box-shadow: 0 1px 0 var(--ab-ink); }
+.ab[data-ae="blueprint"] .ab-toggle > span { font: 500 11px var(--bp-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.ab[data-ae="blueprint"] .ab-switch { width: 48px; height: 22px; border-radius: 0; background: transparent; border: 1.5px solid var(--ab-l1); transition: none; }
+.ab[data-ae="blueprint"] .ab-switch::before { left: 2.5px; top: 2.5px; width: 14px; height: 14px; border-radius: 0; background: transparent; box-shadow: inset 0 0 0 1px var(--ab-l1); transition: transform .1s; }
+.ab[data-ae="blueprint"] .ab-switch:checked { background: transparent; }
+.ab[data-ae="blueprint"] .ab-switch:checked::before { transform: translateX(26px); background: var(--bp-hatch); box-shadow: inset 0 0 0 1.5px var(--ab-ink); }
+.ab[data-ae="blueprint"] .ab-status { margin-top: 10px; font: 500 10px var(--bp-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.ab[data-ae="blueprint"] .ab-status::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border: 1px solid var(--ab-ink); }
+.ab[data-ae="blueprint"] .ab-states { gap: 14px; margin-top: 22px; }
+.ab[data-ae="blueprint"] .ab-state { font: 500 10px var(--bp-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.ab[data-ae="blueprint"] .ab-states .ab-state-ctl { margin: 5px 5px 12px; padding: 10px 6px; transition: none; }
+.ab[data-ae="blueprint"] .ab-states .ab-state-ctl.is-hover { outline: 1px solid var(--ab-l1); outline-offset: 3px; }
+.ab[data-ae="blueprint"] .ab-states .ab-state-ctl.is-pressed { outline: 1px solid var(--ab-l1); outline-offset: 3px; background: var(--bp-hatch); }
+
+/* 03 bill of materials */
+.ab[data-ae="blueprint"] .ab-row { grid-template-columns: 30px minmax(0, 1fr) auto minmax(60px, 160px) 4.5ch; gap: 4px clamp(10px, 1.8cqw, 18px); padding: 12px 18px; border-top: 1px solid var(--ab-l3); }
+.ab[data-ae="blueprint"] .ab-row:first-child { border-top: 0; }
+.ab[data-ae="blueprint"] .ab-row:last-child { border-bottom: 0; }
+.ab[data-ae="blueprint"] .ab-row-n { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--ab-l1); border-radius: 50%; font: 500 10px var(--bp-mono); color: var(--ab-ink); }
+.ab[data-ae="blueprint"] .ab-row-name { font: 500 12.5px var(--bp-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.ab[data-ae="blueprint"] .ab-row-status { padding: 2px 9px 2px 8px; border: 1px solid var(--ab-l2); border-radius: 0; background: transparent; font: 500 10px var(--bp-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ab-ink); }
+.ab[data-ae="blueprint"] .ab-row-status::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; background: var(--ab-sec-ui); }
+.ab[data-ae="blueprint"] .ab-row-bar { height: 11px; border-radius: 0; overflow: visible; background: repeating-linear-gradient(90deg, var(--ab-l2) 0 1px, transparent 1px 10%) 0 100% / 100% 4px no-repeat, linear-gradient(var(--ab-l3), var(--ab-l3)) 0 5px / 100% 1px no-repeat; }
+.ab[data-ae="blueprint"] .ab-row-bar i { position: relative; height: 1px; margin-top: 5px; background: var(--ab-l1); }
+.ab[data-ae="blueprint"] .ab-row-bar i::after { content: ""; position: absolute; right: -4px; top: -4px; width: 8px; height: 8px; background: var(--ab-canvas); border: 1px solid var(--ab-ink); transform: rotate(45deg); }
+.ab[data-ae="blueprint"] .ab-row-pct { font: 500 12px var(--bp-mono); }
+
+/* ---- footer: the drawing record strip along the bottom border ---- */
+.ab[data-ae="blueprint"] .ab-foot {
+  display: grid; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: stretch; width: 100%; margin: 30px 0 0; padding: 0; gap: 0; border: 1px solid var(--ab-l1);
+  font: 500 10px/1.45 var(--bp-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ab-ink);
+}
+.ab[data-ae="blueprint"] .ab-foot::before, .ab[data-ae="blueprint"] .ab-foot::after, .ab[data-ae="blueprint"] .ab-motto, .ab[data-ae="blueprint"] .ab-infl { padding: 9px 12px; min-width: 0; overflow-wrap: anywhere; border-left: 1px solid var(--ab-l2); }
+.ab[data-ae="blueprint"] .ab-foot::before { content: "Project · " var(--ab-proj); border-left: 0; order: 0; }
+.ab[data-ae="blueprint"] .ab-motto { order: 1; }
+.ab[data-ae="blueprint"] .ab-motto::before { content: "Note · "; color: var(--ab-muted); }
+.ab[data-ae="blueprint"] .ab-infl { order: 2; color: var(--ab-muted); }
+.ab[data-ae="blueprint"] .ab-infl::before { content: "Ref · "; }
+.ab[data-ae="blueprint"] .ab-foot::after { content: "Issued " var(--ab-date); order: 3; }
+.ab[data-ae="blueprint"] .ab-dot { display: none; }
+
+.ab[data-ae="blueprint"] .ab-seg-btn:focus-visible, .ab[data-ae="blueprint"] .ab-cta:focus-visible, .ab[data-ae="blueprint"] .ab-switch:focus-visible, .ab[data-ae="blueprint"] .ab-type-apply:focus-visible { outline: 1px dashed var(--ab-ink); outline-offset: 5px; }
+
+/* ---- deck cover: the sheet on the left, its title block on the right ---- */
+.ab[data-ae="blueprint"].ab-slide[data-slide="cover"] .ab-deck-cover-meta { display: none; }
+.ab[data-ae="blueprint"].ab-slide[data-slide="cover"][data-hero] .ab-deck-cover .ab-hero {
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); grid-template-areas: "sheet copy"; gap: 18px; align-items: end;
+}
+.ab[data-ae="blueprint"].ab-slide[data-slide="cover"][data-hero] .ab-deck-cover .ab-art { grid-area: sheet; width: 100%; max-width: none; align-self: center; }
+.ab[data-ae="blueprint"].ab-slide[data-slide="cover"][data-hero] .ab-deck-cover .ab-hero-copy { grid-area: copy; width: 100%; margin: 0; align-self: end; }
+
+/* ---- deck: the Material slide's own art (deck.materialArt) is the oblique view and the 2:1 detail ---- */
+.ab[data-ae="blueprint"] .ab-deck-stage[data-stage="own"] .ab-art { aspect-ratio: 266 / 150; }
+.ab[data-ae="blueprint"].ab-slide .ab-deck-mat .ab-label { display: flex; align-items: center; gap: 10px; }
+
+/* ---- narrow boards: one view, cropped to fill the width ---- */
+@container ab (max-width: 600px) {
+  .ab[data-ae="blueprint"] .ab-in { padding: calc(var(--ab-pad) + 8px); }
+  .ab[data-ae="blueprint"]::after { inset: 8px; outline-offset: 3px; }
+  .ab[data-ae="blueprint"] .ab-hero { grid-template-areas: "sheet" "copy"; gap: 18px; padding: 20px 0 26px; }
+  .ab[data-ae="blueprint"] .ab-art { aspect-ratio: 184 / 158; }
+  .ab[data-ae="blueprint"] .bpa-sheet { display: none; }
+  .ab[data-ae="blueprint"] .bpa-crop { display: block; }
+  .ab[data-ae="blueprint"] .bp-t { font-size: 4.9px; }
+  .ab[data-ae="blueprint"] .bp-dt, .ab[data-ae="blueprint"] .bp-s { font-size: 4.7px; }
+  .ab[data-ae="blueprint"] .bp-vt { font-size: 5.2px; }
+  .ab[data-ae="blueprint"] .ab-hero-copy { grid-area: copy; width: 100%; margin: 0; }
+  .ab[data-ae="blueprint"] .ab-headline { font-size: calc(clamp(30px, 10cqw, 44px) * var(--ab-hl-scale, 1) * var(--ab-hs, 1) * var(--ab-display, 1)); }
+  .ab[data-ae="blueprint"] .ab-labelrow { flex-wrap: wrap; row-gap: 4px; }
+  .ab[data-ae="blueprint"] .ab-labelrow .ab-label:first-child { flex: none; }
+  .ab[data-ae="blueprint"] .ab-labelrow .ab-label:first-child:not(:only-child)::after { display: none; }
+  .ab[data-ae="blueprint"] .ab-row-status { grid-column: 2; grid-row: 2; justify-self: start; }
+  .ab[data-ae="blueprint"] .ab-row-pct { grid-column: 3; grid-row: 1; }
+  .ab[data-ae="blueprint"] .ab-type-col { border-left: 0; border-top: 1px solid var(--ab-l2); }
+  .ab[data-ae="blueprint"] .ab-type-col:first-child { border-top: 0; }
+  .ab[data-ae="blueprint"] .ab-row { grid-template-columns: 30px minmax(0, 1fr) 4.5ch; padding: 12px 14px; row-gap: 8px; }
+  .ab[data-ae="blueprint"] .ab-foot { grid-template-columns: minmax(0, 1fr); }
+  .ab[data-ae="blueprint"] .ab-foot::before, .ab[data-ae="blueprint"] .ab-foot::after, .ab[data-ae="blueprint"] .ab-motto, .ab[data-ae="blueprint"] .ab-infl { border-left: 0; border-top: 1px solid var(--ab-l2); }
+  .ab[data-ae="blueprint"] .ab-foot::before { border-top: 0; }
+  .ab[data-ae="blueprint"] .ab-tag { font-size: 9px; }
+  .ab[data-ae="blueprint"] .ab-card, .ab[data-ae="blueprint"] .ab-panel { padding: 22px 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab[data-ae="blueprint"] .ab-cta, .ab[data-ae="blueprint"] .ab-switch::before { transition: none; }
+}
+/* deck Do / Don't: the rule numbers are line work, not the brand colour (the primary is the revision cloud only) */
+.ab[data-ae="blueprint"].ab-slide { --dk-mark-do: var(--ab-ink); }
+
+/* 09 do / don't: the line-type set against a filled, rounded, shaded part (data-URI pair from tokens) */
+.ab[data-ae="blueprint"].ab-slide .ab-deck-col::before {
+  content: ""; display: block; aspect-ratio: 3 / 1; margin-bottom: 18px; background: var(--bp-do) center / 100% 100% no-repeat; box-shadow: inset 0 0 0 1px var(--ab-l3);
+}
+.ab[data-ae="blueprint"].ab-slide .ab-deck-col[data-kind="dont"]::before { background-image: var(--bp-dont); }
+/* the heading face's own weight for its name on the type card (Share Tech Mono has only 400) */
+.ab[data-ae="blueprint"] :is(.ab-type-col[data-role="heading"] .ab-type-cur b, .ab-deck-ptitle, .ab-deck-pchip) { font-weight: var(--bp-hw, 600); }
+/* at 400 the 3:1 highlight chip needs large-text size */
+.ab[data-ae="blueprint"].ab-slide .ab-deck-pchip { font-size: 24px; }
+
+/* ---- Built landing: the title block's buttons and trust line ran flush to its border (the trust line touched the right edge); give them the block's 12px margin ---- */
+.ab.sb-ab[data-ae="blueprint"]:not([data-mode="light"]) .ab-hero-copy .sb-hero-act { margin-top: 14px; padding: 0 12px; }
+.ab.sb-ab[data-ae="blueprint"]:not([data-mode="light"]) .ab-hero-copy .sb-proof { padding: 0 12px; margin: 12px 0 12px !important; font-size: 11px; letter-spacing: 0; }
+/* Built settings: website and email share a row; a long name ends in an ellipsis, not a cut letter */
+.ab.sb-ab[data-ae="blueprint"] .sb-field-row .ab-input { text-overflow: ellipsis; letter-spacing: 0; font-size: 14px; }
+
+/* ---- app UI kit (phone screens + the UI kit tab) ----
+   Signature carried by components, never art: square hairline outlines, mono caps legends, the
+   primary key drawn as a double outline (the same mark as the selected segment), underline fields,
+   a square slide switch, a diamond fader on the slider and the dimension tick line under the
+   highlighted word. No sheet frame, grid paper, title-block captions or legends with invented
+   text ("Detail E", "Bill of materials", "U.S. Patent") in app screens. */
+.ab.sb-ab[data-ae="blueprint"].sb-kit { background-image: none; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit::after { content: none; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-kicker { display: block; padding: 0; border: 0; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-kicker::after,
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-headline::before,
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-hl::after,
+.ab.sb-ab[data-ae="blueprint"].sb-kit :is(.ab-card, .ab-panel, .ab-list)::before { content: none; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-headline { padding: 0; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-subcopy { padding: 0; border-top: 0; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-cta.sb-k-btn { width: 100%; margin: 0; border: 0; box-shadow: var(--bp-sel); font-weight: 700; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-type-apply.sb-k-btn2 { border: 1px solid var(--ab-l1); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit :is(.sb-k-btn, .sb-k-btn2, .sb-k-iconbtn).sb-k-pressed { background: color-mix(in srgb, var(--ab-ink) 9%, transparent); filter: none; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-toggle.sb-tog > span { font: 500 var(--k-body, 17px)/var(--k-body-lh, 24px) var(--bp-mono); letter-spacing: 0.02em; text-transform: none; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-switch:checked::before { background: var(--ab-l1); box-shadow: none; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit input.sb-k-range { height: 28px; margin: 0; background: transparent; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit input.sb-k-range::-webkit-slider-runnable-track { height: 2px; border-radius: 0; background: linear-gradient(90deg, var(--ab-ink) var(--v, 50%), var(--ab-l2) var(--v, 50%)); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit input.sb-k-range::-moz-range-track { height: 2px; border-radius: 0; background: linear-gradient(90deg, var(--ab-ink) var(--v, 50%), var(--ab-l2) var(--v, 50%)); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit input.sb-k-range::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; margin-top: -6.5px; border: 1.5px solid var(--ab-ink); border-radius: 0; background: var(--ab-canvas); box-shadow: none; transform: rotate(45deg); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit input.sb-k-range::-moz-range-thumb { width: 15px; height: 15px; border: 1.5px solid var(--ab-ink); border-radius: 0; background: var(--ab-canvas); box-shadow: none; transform: rotate(45deg); }
+
+/* ---- classic version (blueprint--classic): app UI kit rules (the classic file is generated; these live here) ----
+   Signature carried by components: square hairline outlines, the filled primary key and the
+   corner registration marks on keys, underline fields, [ bracketed ] kickers and the dimension
+   tick line under the highlighted word. No grid paper, sheet frame or legends with invented text. */
+.ab.sb-ab[data-ae="blueprint--classic"].sb-kit { background-image: none; }
+.ab.sb-ab[data-ae="blueprint--classic"].sb-kit::after,
+.ab.sb-ab[data-ae="blueprint--classic"].sb-kit .ab-hl::after,
+.ab.sb-ab[data-ae="blueprint--classic"].sb-kit :is(.ab-card, .ab-panel, .ab-list)::before { content: none; }
+.ab.sb-ab[data-ae="blueprint--classic"].sb-kit .ab-cta.sb-k-btn { width: 100%; margin: 0; }
+.ab.sb-ab[data-ae="blueprint--classic"].sb-kit .ab-type-apply:is(.sb-k-btn2, .sb-k-iconbtn) { margin: 0; }
+.ab.sb-ab[data-ae="blueprint--classic"].sb-kit :is(.sb-k-btn2, .sb-k-iconbtn).sb-k-pressed { background: color-mix(in srgb, var(--ab-ink) 9%, transparent); filter: none; }
+.ab.sb-ab[data-ae="blueprint--classic"].sb-kit .ab-toggle.sb-tog > span { font: 500 var(--k-body, 17px)/var(--k-body-lh, 24px) var(--bp-mono); letter-spacing: 0.02em; text-transform: none; }
+.ab.sb-ab[data-ae="blueprint--classic"].sb-kit input.sb-k-range { height: 28px; margin: 0; background: transparent; }
+.ab.sb-ab[data-ae="blueprint--classic"].sb-kit input.sb-k-range::-webkit-slider-runnable-track { height: 2px; border-radius: 0; background: linear-gradient(90deg, var(--ab-primary) var(--v, 50%), var(--ab-l2) var(--v, 50%)); }
+.ab.sb-ab[data-ae="blueprint--classic"].sb-kit input.sb-k-range::-moz-range-track { height: 2px; border-radius: 0; background: linear-gradient(90deg, var(--ab-primary) var(--v, 50%), var(--ab-l2) var(--v, 50%)); }
+.ab.sb-ab[data-ae="blueprint--classic"].sb-kit input.sb-k-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -7px; border: 1px solid var(--ab-ink); border-radius: 0; background: var(--ab-primary); box-shadow: none; transform: none; }
+.ab.sb-ab[data-ae="blueprint--classic"].sb-kit input.sb-k-range::-moz-range-thumb { width: 16px; height: 16px; border: 1px solid var(--ab-ink); border-radius: 0; background: var(--ab-primary); box-shadow: none; transform: none; }
+
+/* UI kit: NN/g glossary components
+   Blueprint translation: drawing-sheet outlines, never fills. Panes are canvas + a 1px line (floating ones carry a second
+   hairline, the double border of the sheet); legends and controls are mono caps; the selected / active / current state is
+   the double outline (--bp-sel) on the blueprint, the filled primary key on the classic; placeholders and skeletons are
+   hidden-line (dashed) boxes; the spinner turns in square quarter steps. */
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit {
+  --bpk-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --bpk-l1: var(--ab-l1, var(--ab-line)); --bpk-l2: var(--ab-l2, var(--ab-line)); --bpk-l3: var(--ab-l3, var(--ab-line));
+  --bpk-edge: 1px solid var(--bpk-l1);
+  --bpk-float: 0 0 0 3px var(--ab-canvas), 0 0 0 4px var(--bpk-l3);
+  --bpk-on-bg: var(--ab-canvas); --bpk-on-fg: var(--ab-ink);
+  --bpk-on-sh: inset 0 0 0 1.5px var(--ab-ink), inset 0 0 0 3.5px var(--ab-canvas), inset 0 0 0 4.5px var(--ab-ink);
+  --bpk-ind: var(--ab-ink);
+  --bpk-hover: color-mix(in srgb, var(--ab-ink) 9%, transparent);
+}
+.ab.sb-ab[data-ae="blueprint--classic"].sb-kit { --bpk-on-bg: var(--ab-primary); --bpk-on-fg: var(--ab-on-primary); --bpk-on-sh: inset 0 0 0 1px var(--ab-ink); --bpk-ind: var(--ab-primary); }
+
+/* shared pieces */
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-ph { border: 1px dashed var(--bpk-l2); border-radius: 0; background: color-mix(in srgb, var(--ab-ink) 5%, transparent); color: var(--bpk-l1); box-shadow: none; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-scrim { background: color-mix(in srgb, var(--ab-canvas) 78%, transparent); border-radius: 0; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-menu { margin-top: 6px; border: var(--bpk-edge); border-radius: 0; background: var(--ab-canvas); box-shadow: var(--bpk-float); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-menu li { border-radius: 0; font: 500 var(--k-subhead, 15px)/var(--k-subhead-lh, 20px) var(--bpk-mono); letter-spacing: 0.02em; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-menu li:hover { background: var(--bpk-hover); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-menu li[aria-selected="true"], .ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-cmdmenu li.is-open { background: var(--bpk-on-bg); color: var(--bpk-on-fg); box-shadow: var(--bpk-on-sh); font-weight: 700; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-menu li[aria-selected="true"] .sb-ico, .ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-cmdmenu li.is-open .sb-ico { color: inherit; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-listbox .sb-k-box { border-radius: 0; border: 1.5px solid var(--ab-ink); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-listbox .sb-k-box:checked { background: transparent; border-color: var(--ab-ink); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-listbox .sb-k-box[type="checkbox"]:checked::after { border-color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-cmdmenu li.is-danger { color: var(--sb-danger-text, var(--ab-ink)); text-decoration: underline dashed; text-underline-offset: 4px; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-cmdmenu li.sb-k-menu-sep { min-height: 0; height: 1px; margin: 4px 6px; padding: 0; background: var(--bpk-l2); pointer-events: none; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-cmdmenu li.sb-k-menu-sep:hover { background: var(--bpk-l2); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-kbd { padding: 1px 5px; border: 1px solid var(--bpk-l2); border-radius: 0; background: transparent; color: var(--ab-muted); font: 500 10px/1.4 var(--bpk-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-pop-arrow { border-radius: 0; border-color: var(--bpk-l1); background: var(--ab-canvas); box-shadow: none; }
+
+/* buttons and icons */
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-split-more { flex: none; width: var(--k-tap, 44px); padding: 0; justify-content: center; border-radius: 0; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit :is(.sb-k-fab, .sb-k-backtop) { border: 0; border-radius: 0; background: var(--bpk-on-bg); color: var(--bpk-on-fg); box-shadow: var(--bpk-on-sh); font-family: var(--bpk-mono); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit :is(.sb-k-fab, .sb-k-backtop).sb-k-pressed, .ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit :is(.sb-k-fab, .sb-k-backtop):active { background: color-mix(in srgb, var(--ab-ink) 12%, var(--bpk-on-bg)); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-link { color: var(--ab-primary-text); text-decoration: underline solid 1px; text-underline-offset: 3px; font-weight: 600; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-link:hover, .ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-link.sb-k-pressed { color: var(--ab-ink); text-decoration-style: double; text-decoration-thickness: 3px; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-link.sb-k-focus, .ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-link:focus-visible { outline: 1px dashed var(--ab-ink); outline-offset: 3px; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-icon { border: 1px solid var(--bpk-l2); border-radius: 0; background: transparent; color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-icon span { font: 500 10px/1.2 var(--bpk-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ab-muted); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit :is(.sb-k-fab, .sb-k-backtop, .sb-k-step, .sb-k-day, .sb-k-pie-item, .sb-k-rb-btn, .sb-k-lb-close, .sb-k-lb-prev, .sb-k-lb-next, .sb-k-menubar button, .sb-k-acc-sum, .sb-k-nm-item, .sb-k-navbar a):focus-visible { outline: 1px dashed var(--ab-ink); outline-offset: 3px; }
+
+/* inputs */
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-combo .sb-k-combo-in { border-radius: 0; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-menu mark.sb-k-match { background: transparent; color: inherit; font-weight: 700; box-shadow: inset 0 -1.5px 0 var(--ab-ink); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-stepper { border: var(--bpk-edge); border-radius: 0; background: transparent; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-step { border: 0; border-radius: 0; background: transparent; color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-step:hover:not(:disabled), .ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-step:active:not(:disabled) { background: var(--bpk-hover); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-step:disabled { color: var(--ab-muted); opacity: 0.45; cursor: not-allowed; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-step-val { min-width: 3.5em; text-align: center; border-inline: 1px solid var(--bpk-l2); font: 600 var(--k-subhead, 15px)/1 var(--bpk-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-knob-arc { background: conic-gradient(from -135deg, var(--ab-ink) calc(var(--v, 0.5) * 270deg), var(--bpk-l3) 0); border-radius: 50%; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-knob-dial { border: 1.5px solid var(--ab-ink); border-radius: 50%; background: var(--ab-canvas); box-shadow: none; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-knob-ind { border-radius: 0; background: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-knob-val { font: 600 var(--k-subhead, 15px)/1 var(--bpk-mono); letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-datefield .sb-k-date-ico { color: var(--ab-ink); }
+
+/* date and time pickers */
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-cal { border: var(--bpk-edge); border-radius: 0; background: var(--ab-canvas); box-shadow: none; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-cal-head { border-bottom: 1px solid var(--bpk-l2); font: 600 12px/1.2 var(--bpk-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-cal-head .sb-k-plain { border-radius: 0; color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-cal-head .sb-k-plain:hover { background: var(--bpk-hover); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-cal-dow { font: 500 10px/1 var(--bpk-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ab-muted); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-day { border: 1px solid transparent; border-radius: 0; background: transparent; color: var(--ab-ink); font: 500 var(--k-subhead, 15px)/1 var(--bpk-mono); font-variant-numeric: tabular-nums; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-day:hover { border-color: var(--bpk-l2); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-day.is-today { border: 1px dashed var(--ab-ink); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-day.is-out { color: var(--ab-muted); opacity: 0.55; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-day.is-range { background: var(--bpk-hover); border-block: 1px dashed var(--bpk-l2); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-day.is-sel, .ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-day.is-start, .ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-day.is-end { background: var(--bpk-on-bg); color: var(--bpk-on-fg); box-shadow: var(--bpk-on-sh); border-color: transparent; font-weight: 700; opacity: 1; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-wheel { border: var(--bpk-edge); border-radius: 0; background: var(--ab-canvas); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-wheel-item { font: 500 var(--k-subhead, 15px)/1 var(--bpk-mono); letter-spacing: 0.04em; color: var(--ab-muted); font-variant-numeric: tabular-nums; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-wheel-item.is-sel { color: var(--ab-ink); font-weight: 700; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-wheel-band { border-radius: 0; border-block: 1.5px solid var(--ab-ink); background: color-mix(in srgb, var(--ab-ink) 6%, transparent); box-shadow: none; }
+
+/* disclosure and collections */
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-accordion { border-top: var(--bpk-edge); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-acc { border-bottom: var(--bpk-edge); border-radius: 0; background: transparent; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-acc-sum { color: var(--ab-ink); font: 600 var(--k-subhead, 15px)/var(--k-subhead-lh, 20px) var(--bpk-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-acc-chev { color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-acc[open] > .sb-k-acc-sum { box-shadow: inset 3px 0 0 var(--ab-ink); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-acc-body { border-top: 1px dashed var(--bpk-l2); color: var(--ab-muted); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-car-card { border-radius: 0; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-dots > i { border: 1px solid var(--ab-ink); border-radius: 0; background: transparent; transform: rotate(45deg); box-shadow: none; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-dots > i.is-on { background: var(--bpk-ind); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-mx-tile .sb-k-ph, .ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-lb-img { border: 0; border-radius: 0; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-mx-tile { border: var(--bpk-edge); border-radius: 0; background: var(--ab-canvas); overflow: hidden; box-shadow: none; }
+
+/* overlays and containers */
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-overlaybox { border: var(--bpk-edge); border-radius: 0; overflow: hidden; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-sheetbox { border: var(--bpk-edge); border-radius: 0; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-sheetbox::before { background: color-mix(in srgb, var(--ab-canvas) 78%, transparent); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-sheet { border-radius: 0; border-top: 1.5px solid var(--bpk-l1); box-shadow: none; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-dialog { border: 1.5px solid var(--bpk-l1); border-radius: 0; background: var(--ab-canvas); box-shadow: var(--bpk-float); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-dialog-t { padding-bottom: 10px; border-bottom: 1px solid var(--bpk-l2); font: 600 var(--k-subhead, 15px)/var(--k-subhead-lh, 20px) var(--bpk-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-dialog-b { color: var(--ab-muted); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-side { border: 0; border-left: 1.5px solid var(--bpk-l1); border-radius: 0; background: var(--ab-canvas); box-shadow: none; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-drawer { border: 0; border-right: 1.5px solid var(--bpk-l1); border-radius: 0; background: var(--ab-canvas); box-shadow: none; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit :is(.sb-k-pop, .sb-k-tip) { border: var(--bpk-edge); border-radius: 0; background: var(--ab-canvas); box-shadow: var(--bpk-float); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-tip { border: 1.5px solid var(--ab-ink); font-family: var(--bpk-mono); letter-spacing: 0.02em; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-tip .sb-k-pop-arrow { border-color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-tooltip { border: var(--bpk-edge); border-radius: 0; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: none; font: 500 11px/1.3 var(--bpk-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-lightbox { border: var(--bpk-edge); border-radius: 0; background: var(--ab-canvas); box-shadow: none; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit :is(.sb-k-lb-close, .sb-k-lb-prev, .sb-k-lb-next) { border: var(--bpk-edge); border-radius: 0; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: none; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit :is(.sb-k-lb-close, .sb-k-lb-prev, .sb-k-lb-next):hover { background: color-mix(in srgb, var(--ab-ink) 9%, var(--ab-canvas)); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-lb-cap { padding: 8px 12px; border-top: 1px solid var(--bpk-l2); background: var(--ab-canvas); color: var(--ab-ink); font: 500 11px/1.3 var(--bpk-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* navigation */
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-navbar { border-bottom: 3px double var(--bpk-l1); border-radius: 0; background: var(--ab-canvas); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-nb-links a { padding: 0 12px; border-radius: 0; color: var(--ab-muted); font: 500 11px/1 var(--bpk-mono); letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-nb-links a:hover { color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit :is(.sb-k-nb-links a, .sb-k-nm-item)[aria-current] { background: var(--bpk-on-bg); color: var(--bpk-on-fg); box-shadow: var(--bpk-on-sh); font-weight: 700; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-nm-item { border-radius: 0; border-bottom: 1px solid var(--bpk-l3); color: var(--ab-ink); font: 500 var(--k-subhead, 15px)/1 var(--bpk-mono); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-nm-item:hover { background: var(--bpk-hover); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-nm-children { border-left: 1px dashed var(--bpk-l2); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-crumbs ol { font: 500 11px/1.4 var(--bpk-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-crumbs a { color: var(--ab-muted); text-decoration: underline; text-underline-offset: 3px; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-crumbs a:hover { color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-crumbs [aria-current="page"] { color: var(--ab-ink); font-weight: 700; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-crumb-sep { color: var(--bpk-l1); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-anchors { box-shadow: inset 1px 0 0 var(--bpk-l2); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-anchors > :not(a) { font: 500 10px/1.2 var(--bpk-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ab-muted); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-anchors a { border-radius: 0; color: var(--ab-muted); font: 500 12px/1.2 var(--bpk-mono); letter-spacing: 0.04em; text-decoration: none; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-anchors a.is-on { color: var(--ab-ink); font-weight: 700; box-shadow: inset 3px 0 0 var(--ab-ink); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-sbar { border: 1px solid var(--bpk-l2); border-radius: 0; background: transparent; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-sbar-thumb { border-radius: 0; background: var(--ab-ink); box-shadow: none; }
+
+/* menus */
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-dd[aria-expanded="true"] { box-shadow: var(--bpk-on-sh); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-ctxbox { border: 1px dashed var(--bpk-l2); border-radius: 0; background: transparent; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-mega { border: var(--bpk-edge); border-radius: 0; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-mega .sb-k-navbar { border-bottom: 1px solid var(--bpk-l2); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-mega-panel { border-radius: 0; background: var(--ab-canvas); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-mega-col + .sb-k-mega-col { border-left: 1px solid var(--bpk-l3); padding-left: 12px; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-mega-col a { color: var(--ab-ink); font: 500 13px/1.6 var(--bpk-mono); letter-spacing: 0.02em; text-decoration: none; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-mega-col a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-menubar { border: var(--bpk-edge); border-radius: 0; background: transparent; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-menubar button { border: 0; border-radius: 0; background: transparent; color: var(--ab-ink); font: 500 11px/1 var(--bpk-mono); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-menubar button + button { border-left: 1px solid var(--bpk-l2); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-menubar button:hover { background: var(--bpk-hover); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-menubar button[aria-expanded="true"] { background: var(--bpk-on-bg); color: var(--bpk-on-fg); box-shadow: var(--bpk-on-sh); font-weight: 700; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-ribbon { box-sizing: border-box; padding: 0 10px; border: var(--bpk-edge); border-radius: 0; background: var(--ab-canvas); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-rb-group + .sb-k-rb-group { border-left: 1px solid var(--bpk-l2); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-rb-btn { border: 1px solid transparent; border-radius: 0; background: transparent; color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-rb-btn:hover { border-color: var(--bpk-l1); background: var(--bpk-hover); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-rb-label { font: 500 9.5px/1.2 var(--bpk-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ab-muted); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-pie { border: 1px dashed var(--bpk-l2); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-pie-hub { border: 1.5px solid var(--ab-ink); background: var(--ab-canvas); color: var(--ab-ink); box-shadow: none; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-pie-item { border: var(--bpk-edge); border-radius: 0; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: none; }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-pie-item:hover { background: color-mix(in srgb, var(--ab-ink) 9%, var(--ab-canvas)); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-pie-item.is-on { background: var(--bpk-on-bg); color: var(--bpk-on-fg); box-shadow: var(--bpk-on-sh); }
+
+/* loading */
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-spinner { font: 500 11px/1.2 var(--bpk-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-spin { border: 1.5px solid var(--bpk-l3); border-top-color: var(--ab-ink); border-radius: 0; background: transparent; box-shadow: none; animation: bpk-turn 0.9s steps(4, end) infinite; }
+@keyframes bpk-turn { to { transform: rotate(360deg); } }
+.ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit :is(.sb-k-skel-av, .sb-k-skel-line, .sb-k-skel-block) { border: 1px dashed var(--bpk-l2); border-radius: 0; background: transparent; animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ab.sb-ab:is([data-ae="blueprint"], [data-ae="blueprint--classic"]).sb-kit .sb-k-spin { animation: none; }
+}
+
+/* classic: its registration marks sit 5px outside every key; inside the kit they are drawn inside the key so no cell overflows */
+.ab.sb-ab[data-ae="blueprint--classic"].sb-kit :is(.ab-cta, .ab-type-apply, .ab-state-ctl)::before { left: 0; top: 0; }
+.ab.sb-ab[data-ae="blueprint--classic"].sb-kit :is(.ab-cta, .ab-type-apply, .ab-state-ctl)::after { right: 0; bottom: 0; }
+
+/* =====================================================================
+   UI kit signature, round D13 (blueprint, the current version only; the classic file keeps the block above)
+   KIT SIGNATURE: Blueprint, a drafting sheet at component scale.
+   1 Shape: square everywhere; the only curves are the radio and the avatar, drawn as drafting circles and balloons.
+   2 Edge and depth: 1px hairline for containers, a double outline for the focal object, a 3px double rule for
+     sections, a second hairline 4px inside every cell (the sheet border). No shadow, no fill, no glow.
+   3 Surfaces: open. Nothing is filled; cells, cards, menus and tiles are canvas with a line.
+   4 UI type: the mono face for controls, labels, tags and figures, in capitals for legends and keys;
+     body copy keeps the brand body face. Numerals are tabular.
+   5 Fields: an underline with a dimension tick at each end; focus thickens the line and adds a dashed frame.
+   6 Controls: checkbox = square crossed by an X; radio = circle with centre lines and a dot; toggle = slide switch
+     (clear track and outline block off, hatched track and solid block on); slider = scale with ticks and a diamond;
+     stepper = [ - 02 + ] in square brackets; text button = [ bracketed ].
+   7 Selection signal everywhere (tabs, segments, menu items, rows, days, nav items, anchors, accordions, tab bar):
+     the double outline. Segments add hatch behind a clear label plate.
+   8 Pressed = hatch frame around a clear plate; focus = dashed 2px frame 4px out; disabled = dashed hidden-line outline.
+   9 Menus, dialogs, popovers: canvas with a hairline and a second hairline 3px out; sheets and drawers a 1.5px rule.
+   10 Page chrome: title-block header under every name, line-type tags (Native double, Custom single, Web dashed),
+     state labels with a dimension tick, a double rule under each group, a lettered colour-role legend.
+   11 Texture only the existing 45-degree hatch, on pressed frames, segments and the on-state track; never behind text.
+   ===================================================================== */
+.ab.sb-ab[data-ae="blueprint"].sb-kit {
+  --k-r: 0px;
+  --bk-dbl: inset 0 0 0 1px var(--ab-ink), inset 0 0 0 3px var(--ab-canvas), inset 0 0 0 4px var(--ab-ink);
+  --bk-press: linear-gradient(var(--ab-canvas), var(--ab-canvas)) center / calc(100% - 20px) calc(100% - 20px) no-repeat, var(--bp-hatch);
+  --bk-sheet: inset 0 0 0 4px var(--ab-canvas), inset 0 0 0 5px var(--bpk-l3);
+}
+
+/* ---- page chrome ---- */
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-cell, .ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-layout { padding: 20px; border: 1px solid var(--bpk-l1); border-radius: 0; background: transparent; box-shadow: var(--bk-sheet); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-cell:target { border-color: var(--bpk-l1); box-shadow: var(--bp-sel); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-cell-h { gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--bpk-l1); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-name { font: 600 var(--k-headline, 17px)/var(--k-headline-lh, 22px) var(--bpk-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-use { font-family: var(--bpk-mono); letter-spacing: 0.01em; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-ios { gap: 6px 8px; margin-top: 4px !important; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-ios .sb-k-ios-tag { padding: 3px 9px; border: 1px solid var(--bpk-l1); border-radius: 0; background: transparent; box-shadow: none; color: var(--ab-ink); font: 600 10px/1.4 var(--bpk-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-ios[data-ios="native"] .sb-k-ios-tag { padding: 5px 12px; border: 0; box-shadow: var(--bk-dbl); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-ios .sb-k-ios-tag.sb-k-web-tag { padding: 3px 9px; border: 1px dashed var(--bpk-l1); box-shadow: none; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-ios code { font-size: 12px; letter-spacing: 0.02em; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-slabel { display: flex; align-items: center; gap: 8px; font: 500 11px/1.2 var(--bpk-mono); letter-spacing: 0.14em; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-slabel::before { content: ""; flex: none; width: 18px; height: 7px; background: linear-gradient(var(--bpk-l1), var(--bpk-l1)) 0 50% / 100% 1px no-repeat, linear-gradient(var(--bpk-l1), var(--bpk-l1)) 0 50% / 1px 100% no-repeat; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-group > .ab-labelrow { margin-bottom: 20px; padding-bottom: 8px; border-bottom: 3px double var(--bpk-l1); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-group > .ab-labelrow .ab-label:first-child:not(:only-child)::after { display: none; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-group > .ab-labelrow .ab-n { width: 32px; height: 24px; border: 0; box-shadow: var(--bk-dbl); font-weight: 600; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-head + .ab-rule { height: 0; border-top: 3px double var(--bpk-l1); background: none; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-card-title.sb-k-pagetitle { font-family: var(--bpk-mono); font-weight: 600; letter-spacing: 0.1em; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-typescale { border: 1px solid var(--bpk-l1); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-type-row { padding: 14px 16px; border-bottom: 1px solid var(--bpk-l2); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-type-row:last-child { border-bottom: 0; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-type-meta { font-family: var(--bpk-mono); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-type-meta b { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-sizes { font-family: var(--bpk-mono); font-size: 12px; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-swatches { counter-reset: bpk; gap: 20px 16px; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-swatch { counter-increment: bpk; font-family: var(--bpk-mono); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-swatch b { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-swatch b::before { content: counter(bpk, upper-alpha) " \00b7  "; color: var(--ab-muted); font-weight: 500; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-chip { height: 56px; margin: 6px 6px 14px; border: 1px solid var(--bpk-l1); border-radius: 0; outline: 1px solid var(--bpk-l1); outline-offset: 4px; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-swatch span { font-family: var(--bpk-mono); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-gl { border-top: 3px double var(--bpk-l1); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-gl-row { border-bottom: 1px solid var(--bpk-l3); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-gl-term { font-family: var(--bpk-mono); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-gl-term b { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-gl-link { border: 1px solid var(--bpk-l2); border-radius: 0; background: transparent; font: 500 11px/1 var(--bpk-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-gl-link:hover, .ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-gl-link:focus-visible { background: var(--bpk-hover); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-gl-link:focus-visible { outline: 1px dashed var(--ab-ink); outline-offset: 3px; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-rules { list-style: square; font-family: var(--bpk-mono); }
+
+/* ---- buttons: pressed = hatch frame round a clear plate; focus = dashed frame; disabled = hidden-line outline ---- */
+.ab.sb-ab[data-ae="blueprint"].sb-kit :is(.sb-k-btn, .sb-k-btn2, .sb-k-iconbtn, .sb-k-fab, .sb-k-backtop, .sb-k-split-more, .sb-k-danger).sb-k-pressed { background: var(--bk-press); box-shadow: none; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-cta.sb-k-btn.sb-k-pressed, .ab.sb-ab[data-ae="blueprint"].sb-kit .ab-cta.sb-k-fab.sb-k-pressed, .ab.sb-ab[data-ae="blueprint"].sb-kit .ab-cta.sb-k-split-more.sb-k-pressed { box-shadow: var(--bp-sel); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit :is(.sb-k-btn, .sb-k-btn2, .sb-k-danger, .sb-k-iconbtn, .sb-k-textbtn, .sb-k-fab, .sb-k-split-more, .sb-k-backtop, .sb-k-step, .sb-k-pie-item):is(:focus-visible, .sb-k-focus) { outline: 2px dashed var(--ab-ink); outline-offset: 4px; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit :is(.ab-cta.sb-k-btn, .ab-cta.sb-k-split-more, .ab-type-apply.sb-k-btn2, .sb-k-danger):disabled { background: none; border: 1px dashed var(--bpk-l1); box-shadow: none !important; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-danger { border: 2px solid var(--sb-danger-text, var(--ab-ink)); border-radius: 0; background: transparent; color: var(--sb-danger-text, var(--ab-ink)); box-shadow: none; font-family: var(--bpk-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-textbtn { color: var(--k-pri-text, var(--ab-primary-text)); font-family: var(--bpk-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-textbtn::before { content: "[\00a0" / ""; color: var(--ab-ink); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-textbtn::after { content: "\00a0]" / ""; color: var(--ab-ink); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-textbtn:hover { text-decoration: underline double; text-underline-offset: 4px; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-icon { box-sizing: border-box; padding: 8px 12px; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-icon span { white-space: nowrap; }
+
+/* ---- fields: an underline with a dimension tick at each end ---- */
+.ab.sb-ab[data-ae="blueprint"].sb-kit :is(.sb-k-field, .sb-k-search, .sb-k-selectwrap) .ab-input {
+  border: 0; border-bottom: 1px solid var(--bpk-l1); border-radius: 0; padding-left: 6px; padding-right: 6px; font-family: var(--bpk-mono);
+  background: linear-gradient(var(--bpk-l1), var(--bpk-l1)) 0 100% / 1px 10px no-repeat, linear-gradient(var(--bpk-l1), var(--bpk-l1)) 100% 100% / 1px 10px no-repeat;
+}
+.ab.sb-ab[data-ae="blueprint"].sb-kit :is(.sb-k-field, .sb-k-search, .sb-k-selectwrap) .ab-input::placeholder { color: var(--k-muted); opacity: 1; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit :is(.sb-k-field, .sb-k-search).is-focus .ab-input.ab-input, .ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-field .ab-input.ab-input:focus-visible, .ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-selectwrap .ab-input.ab-input:focus-visible { border-bottom-color: var(--ab-ink) !important; box-shadow: inset 0 -2px 0 var(--ab-ink) !important; outline: 1px dashed var(--ab-ink); outline-offset: 4px; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-field.is-error .ab-input.ab-input { border-bottom: 3px double var(--sb-danger-text, var(--ab-ink)) !important; box-shadow: none !important; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-field .ab-input:disabled { opacity: 1; color: var(--k-muted); border-bottom-style: dashed; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-help { font-family: var(--bpk-mono); letter-spacing: 0.02em; }
+
+/* ---- checkbox (X), radio (centre lines and a dot), toggle (slide switch), slider (scale) ---- */
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-box { border: 1.5px solid var(--ab-ink); border-radius: 0; background: transparent; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-box:checked { background: transparent; border-color: var(--ab-ink); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-box[type="checkbox"]:checked::after {
+  width: 100%; height: 100%; border: 0; transform: none;
+  background: linear-gradient(to top right, transparent calc(50% - 1px), var(--ab-ink) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), linear-gradient(to bottom right, transparent calc(50% - 1px), var(--ab-ink) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+}
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-box[type="radio"] { border-radius: 50%; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-box[type="radio"]::after { content: ""; width: 100%; height: 100%; border-radius: 0; background: linear-gradient(var(--bpk-l1), var(--bpk-l1)) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--bpk-l1), var(--bpk-l1)) 0 50% / 100% 1px no-repeat; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-box[type="radio"]:checked::after { width: 100%; height: 100%; border-radius: 0; background: radial-gradient(circle, var(--ab-ink) 0 4.5px, transparent 5px), linear-gradient(var(--ab-ink), var(--ab-ink)) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--ab-ink), var(--ab-ink)) 0 50% / 100% 1px no-repeat; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-box:disabled { border-style: dashed; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-check { font-family: var(--bpk-mono); letter-spacing: 0.01em; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-switch { width: 52px; height: 28px; border: 1.5px solid var(--ab-ink); border-radius: 0; background: transparent; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-switch::before { left: 3px; top: 3px; width: 19px; height: 19px; border-radius: 0; background: transparent; box-shadow: inset 0 0 0 1.5px var(--ab-ink); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-switch:checked { background: var(--bp-hatch); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-switch:checked::before { background: var(--ab-ink); box-shadow: none; transform: translateX(24px); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-switch:disabled { border-style: dashed; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit input.sb-k-range { background: linear-gradient(90deg, var(--bpk-l2) 1px, transparent 1px) 0 100% / 10% 6px repeat-x, linear-gradient(var(--bpk-l1), var(--bpk-l1)) 0 100% / 1px 11px no-repeat, linear-gradient(var(--bpk-l1), var(--bpk-l1)) 100% 100% / 1px 11px no-repeat; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-slider-h span:last-child { font-family: var(--bpk-mono); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-stepper { padding: 0 2px; gap: 0; border: 0; border-left: 2px solid var(--ab-ink); border-right: 2px solid var(--ab-ink); background: linear-gradient(var(--ab-ink), var(--ab-ink)) 0 0 / 8px 2px no-repeat, linear-gradient(var(--ab-ink), var(--ab-ink)) 100% 0 / 8px 2px no-repeat, linear-gradient(var(--ab-ink), var(--ab-ink)) 0 100% / 8px 2px no-repeat, linear-gradient(var(--ab-ink), var(--ab-ink)) 100% 100% / 8px 2px no-repeat; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-step-val { border-inline: 1px dashed var(--bpk-l2); color: var(--ab-ink); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-knob-dial::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(var(--bpk-l2), var(--bpk-l2)) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--bpk-l2), var(--bpk-l2)) 0 50% / 100% 1px no-repeat; }
+
+/* ---- selection = the double outline ---- */
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-row.sb-k-row.is-picked { background: none; box-shadow: var(--bp-sel); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-tabs { gap: 0; border-bottom: 1px solid var(--bpk-l1); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-tabs [role="tab"] { padding: 0 9px; font: 500 var(--k-footnote, 13px)/1 var(--bpk-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-tabs [role="tab"][aria-selected="true"] { color: var(--ab-ink); font-weight: 700; box-shadow: var(--bp-sel); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-tabs [role="tab"][aria-selected="true"]::after { content: none; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-tabs [role="tab"]:focus-visible { outline: 2px dashed var(--ab-ink); outline-offset: 2px; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-anchors a { border-left-color: transparent; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-anchors a.is-on { border-left-color: transparent; box-shadow: var(--bp-sel); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-acc[open] > .sb-k-acc-sum { box-shadow: var(--bp-sel); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-tabs { border-top: 1.5px solid var(--ab-ink); background: var(--ab-canvas); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-tab { padding-top: 7px; padding-bottom: 2px; font-family: var(--bpk-mono); text-transform: uppercase; letter-spacing: 0.08em; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-tab[aria-current] { box-shadow: inset 0 1.5px 0 var(--ab-ink), inset 0 3.5px 0 var(--ab-canvas), inset 0 4.5px 0 var(--ab-ink); font-weight: 700; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-tab[aria-current]::before { content: none; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-tab[aria-current] > .sb-ico { color: var(--ab-ink); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-tab:focus-visible { outline: 2px dashed var(--ab-ink); outline-offset: -3px; }
+
+/* ---- containers, feedback ---- */
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-card:not(.sb-k-dialog, .sb-k-pop) { box-shadow: inset 0 0 0 3px var(--ab-canvas), inset 0 0 0 4px var(--bpk-l3); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-popbox { border: 1px dashed var(--bpk-l2); border-radius: 0; background: transparent; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-av { border: 1.5px solid var(--ab-ink); border-radius: 50%; background: var(--ab-canvas); color: var(--ab-ink); font-family: var(--bpk-mono); font-weight: 600; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-ico { border: 1px solid var(--bpk-l2); border-radius: 0; background: transparent; color: var(--ab-ink); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-emptyico { border: 1px dashed var(--ab-ink); border-radius: 0; background: transparent; color: var(--ab-ink); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-grab { width: 48px; height: 7px; border-radius: 0; border-block: 1px solid var(--bpk-l1); background: var(--bp-hatch); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-callout { border: 1px solid var(--tone-ico); border-radius: 0; background: transparent; box-shadow: none; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-callout[data-tone="success"] { border-width: 2px; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-callout[data-tone="warning"] { border-style: dashed; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-callout[data-tone="error"] { border: 3px double var(--tone-ico); background: transparent; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-callout b { font-family: var(--bpk-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-toast { border: 1.5px solid var(--ab-ink); border-radius: 0; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: var(--bpk-float); font-family: var(--bpk-mono); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-toast button { font-family: var(--bpk-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit :is(.sb-k-badge, .sb-k-count) { padding: 4px 10px; border: 1px solid var(--ab-ink); border-radius: 0; background: transparent; color: var(--ab-ink); font-family: var(--bpk-mono); letter-spacing: 0.06em; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit :is(.sb-k-badge, .sb-k-count.is-accent) { border: 0; box-shadow: var(--bk-dbl); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-badge { border-radius: 0; transform: rotate(45deg); background: var(--ab-ink); box-shadow: 0 0 0 2px var(--ab-canvas); }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-trail { font-family: var(--bpk-mono); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ab.sb-ab[data-ae="blueprint"].sb-kit .ab-switch::before { transition: none; }
+}
+
+/* ---- later fixes ---- */
+.ab.sb-ab[data-ae="blueprint"].sb-kit .ab-cta.sb-k-nb-cta { width: auto; margin-left: auto; }
+.ab.sb-ab[data-ae="blueprint"].sb-kit .sb-k-mx-tile > span { padding: 6px 8px; font-family: var(--bpk-mono); letter-spacing: 0.01em; }

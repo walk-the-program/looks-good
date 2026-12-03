@@ -1,0 +1,24 @@
+{
+ "app": "Blue Hour",
+ "repo": "~/Desktop/Projects/blue-hour",
+ "brandName": "Blue Hour",
+ "style": "sample-blue-hour-sleeve",
+ "blend": null,
+ "primary": "#1d3f73",
+ "scheme": "analogous",
+ "colors": {
+  "primary": "#1d3f73",
+  "secondary": "#d9d3bf",
+  "accent": "#b8903d",
+  "neutralDark": "#0c1a2e",
+  "neutralLight": "#ece9dd"
+ },
+ "heading": "Instrument Serif",
+ "body": "Public Sans",
+ "typography": null,
+ "pureBg": false,
+ "modes": [
+  "light",
+  "dark"
+ ]
+}

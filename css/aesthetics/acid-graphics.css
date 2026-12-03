@@ -1,0 +1,648 @@
+/* ---------------------------------------------------------------------
+   30 Acid Graphics — toxic, warped, loud. Every selector is scoped under
+   .ab[data-ae="acid-graphics"]. Vibrating colour pairs (the acid = client primary pushed
+   to full chroma, --ab-acid; its clash = a fluorescent partner (chartreuse / hot magenta), --ab-clash),
+   a headline stretched tall at the face's natural width (scaleY, with the last word's letters growing taller one by one), op-art ripple, ticket tabs, an event
+   strip, dense mono info, over a hidden 12-column grid. Vars from tokens(): --ab-acid,
+   --ab-clash, --ab-on-acid, --ab-on-clash, --ac-sx (headline squeeze), --ac-fg,
+   --ac-fg2, --ac-on-canvas, --ac-grid, --ac-brand, --ac-spark. The flyer in the hero is HTML built
+   by art() in js/aesthetics/acid-graphics.js (filters #acw and #acr). Hooks: hero
+   'split', palette 'strips', highlight 'custom', states 'button', label face = mono.
+------------------------------------------------------------------------ */
+
+.ab[data-ae="acid-graphics"] { border-radius: 0; --ac-mono: ui-monospace, "SF Mono", Menlo, monospace; --ac-card: var(--ab-canvas); }
+
+/* the hidden calm: 12 columns under everything */
+.ab[data-ae="acid-graphics"]::before {
+  content: ""; position: absolute; inset: 0 var(--ab-pad); z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, var(--ac-grid) 1px, transparent 1px) 0 0 / calc(100% / 12) 100%, linear-gradient(270deg, var(--ac-grid) 1px, transparent 1px);   /* no calc(): html2canvas read calc(100% - 1px) as 0 and filled the export with the line colour */
+}
+
+/* event strip across the top (board only): the clash colour, mono caps, a fixed slice of the marquee */
+.ab[data-ae="acid-graphics"]:not(.ab-slide) > .ab-in::before {
+  content: "✱  " var(--ac-brand) "  ✱  FRI 23.10  ✱  DOORS 23:00  ✱  SIGNAL ROOM  ✱  NO RE-ENTRY  ✱  " var(--ac-brand) "  ✱  FRI 23.10  ✱  DOORS 23:00";
+  display: block; margin: calc(var(--ab-pad) * -1) calc(var(--ab-pad) * -1) var(--ab-pad); padding: 6px 0 5px; background: var(--ab-clash); color: var(--ab-on-clash);
+  font: 700 10.5px/1.4 var(--ac-mono); letter-spacing: 0.12em; white-space: nowrap; overflow: hidden;
+}
+
+/* header: stretched wordmark, the tag as an inverted active nav item */
+.ab[data-ae="acid-graphics"] .ab-brand { font-weight: var(--ac-hw, 700); text-transform: uppercase; letter-spacing: calc(0.02em * var(--ab-tr, 1)); }
+.ab[data-ae="acid-graphics"] .ab-wordmark { display: inline-block; transform: scaleY(1.28); transform-origin: 0 60%; }
+.ab[data-ae="acid-graphics"] .ab-mark { border-radius: 0; background: var(--ab-acid); color: var(--ab-on-acid); box-shadow: 3px 3px 0 var(--ab-clash); font-weight: var(--ac-hw, 700); }
+.ab[data-ae="acid-graphics"] .ab-tag { padding: 3px 9px; background: var(--ab-ink); color: var(--ab-canvas); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; }
+.ab[data-ae="acid-graphics"] .ab-tag b { color: inherit; font-weight: 700; }
+.ab[data-ae="acid-graphics"] .ab-rule { height: 14px; background: none; overflow: hidden; }
+.ab[data-ae="acid-graphics"] .ab-rule::before { content: "✱ ACG-030 ✱ ™ ✱ 1-800-NO-SLEEP ✱ ® ✱ CAT.NO 0230 ✱ NO RE-ENTRY ✱ ™ ✱ ACG-030 ✱ ® ✱ 1-800-NO-SLEEP ✱ ™ ✱ ACG-030 ✱ ® ✱ CAT.NO 0230 ✱ NO RE-ENTRY ✱ ™ ✱ ACG-030 ✱ ® ✱ 1-800-NO-SLEEP ✱ ™ ✱ ACG-030 ✱ ® ✱ CAT.NO 0230 ✱ NO RE-ENTRY"; display: block; white-space: nowrap; font: 700 7.5px/14px var(--ac-mono); letter-spacing: 0.22em; color: var(--ab-muted); }
+
+.ab[data-ae="acid-graphics"] .ab-label { color: var(--ab-ink); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.ab[data-ae="acid-graphics"] .ab-label:last-child:not(:first-child) { color: var(--ab-muted); font-weight: 400; }
+.ab[data-ae="acid-graphics"] .ab-n { display: inline-block; margin-right: 8px; padding: 0 6px; background: var(--ab-acid); color: var(--ab-on-acid); }
+.ab[data-ae="acid-graphics"] .ab-n::after { content: none; }
+/* section titles get the headline treatment, smaller: stretched tall, with an offset echo */
+.ab[data-ae="acid-graphics"] .ab-labelrow:not(.ab-deck-cover-meta) { position: relative; isolation: isolate; flex-wrap: wrap; align-items: flex-end; padding: 18px 0 8px; }
+/* :not(.ab-label ~ .ab-label), not :first-child: the export (html2canvas) inserts the row's ::before as a first child */
+.ab[data-ae="acid-graphics"] .ab-labelrow:not(.ab-deck-cover-meta) > .ab-label:not(.ab-label ~ .ab-label) { display: inline-block; font: var(--ac-hw, 800) clamp(20px, 2.8cqw, 32px)/1 var(--ab-font-h); letter-spacing: calc(-0.01em * var(--ab-tr, 1)); text-transform: uppercase; color: var(--ab-ink); transform: scaleY(1.7); transform-origin: 0 100%; margin-top: 0.7em; text-shadow: 0.06em 0.06em 0 var(--ab-acid), 0.12em 0.12em 0 var(--ab-clash); }
+.ab[data-ae="acid-graphics"] .ab-labelrow > .ab-label:not(.ab-label ~ .ab-label) .ab-n { font-size: 0.5em; vertical-align: 0.5em; text-shadow: none; }
+/* a dense info strip under every section header: catalogue no., BPM, katakana, invented sponsors, a barcode */
+.ab[data-ae="acid-graphics"] .ab-labelrow::after {
+  flex: 1 1 100%; order: 3; margin-top: 8px; padding: 3px 96px 3px 0; white-space: nowrap; overflow: hidden; color: var(--ab-muted);
+  font: 700 9px/1.4 var(--ac-mono); letter-spacing: 0.14em; border-top: 1px solid var(--ab-line);
+  background: repeating-linear-gradient(90deg, var(--ab-ink) 0 1px, transparent 1px 3px, var(--ab-ink) 3px 5px, transparent 5px 6px, var(--ab-ink) 6px 7px, transparent 7px 9px) right 4px / 84px 9px no-repeat;
+}
+.ab[data-ae="acid-graphics"] .ab-labelrow > .ab-label:last-child:not(:first-child) { color: var(--ab-ink); }   /* it sits on a field band: muted grey drops under 4.5:1 */
+.ab[data-ae="acid-graphics"] .ab-palette > .ab-labelrow::after { content: "CAT.NO ACG-030/A ✱ 128 BPM ✱ カラー ✱ HYPERFLUX™ ✱ OUTRA ✱ SIDE A"; }
+.ab[data-ae="acid-graphics"] .ab-type > .ab-labelrow::after { content: "CAT.NO ACG-030/B ✱ 132 BPM ✱ タイプ ✱ DEEPLOOP ✱ KVLT.IO ✱ LINE-UP"; }
+.ab[data-ae="acid-graphics"] .ab-sec-ui > .ab-labelrow::after { content: "ACG-030/C ✱ 140 BPM ✱ シグナル ✱ NOVA® ✱ ROOM 1"; }
+.ab[data-ae="acid-graphics"] .ab-sec-touch > .ab-labelrow::after { content: "ACG-030/D ✱ 124 BPM ✱ ROOM 2"; }
+.ab[data-ae="acid-graphics"] .ab-sec-use > .ab-labelrow::after { content: "ACG-030/E ✱ 136 BPM ✱ ダンス ✱ SYNTHOS ✱ VECTOR-7 ✱ NULLSET ✱ AFTERS"; }
+/* a field band behind every section header, 12-25%: ripple (palette), strobe rays (type), warped check (interface), rings (in use) */
+.ab[data-ae="acid-graphics"] .ab-labelrow::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--ab-pad)) 0 auto; width: 55%; opacity: 0.2; pointer-events: none; }
+.ab[data-ae="acid-graphics"] .ab-palette > .ab-labelrow::before { background: repeating-radial-gradient(circle at 80% 120%, var(--ab-acid) 0 9px, var(--ab-clash) 9px 18px); filter: url(#acr); }
+.ab[data-ae="acid-graphics"] .ab-type > .ab-labelrow::before { background: repeating-conic-gradient(from 0deg at 100% 100%, var(--ab-acid) 0 2.5deg, transparent 2.5deg 6deg); }
+.ab[data-ae="acid-graphics"] .ab-sec-ui > .ab-labelrow::before, .ab[data-ae="acid-graphics"] .ab-sec-touch > .ab-labelrow::before { inset: 0 0 0 auto; width: 70%; background: repeating-conic-gradient(var(--ab-acid) 0 25%, var(--ab-clash) 0 50%) 0 0 / 22px 22px; filter: url(#acw); opacity: 0.16; }
+.ab[data-ae="acid-graphics"] .ab-sec-use > .ab-labelrow::before { background: repeating-radial-gradient(circle at 100% 50%, var(--ab-clash) 0 5px, transparent 5px 12px); }
+
+/* hero: the headline squeezed tall; in light mode the whole hero is one full-bleed acid field */
+.ab[data-ae="acid-graphics"] .ab-hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: clamp(14px, 3cqw, 34px); padding: clamp(26px, 4.4cqw, 48px) 0; }
+.ab[data-ae="acid-graphics"][data-mode="light"] .ab-hero { margin: 0 calc(var(--ab-pad) * -1); padding-left: var(--ab-pad); padding-right: var(--ab-pad); background: var(--ab-acid); }
+.ab[data-ae="acid-graphics"] .ab-kicker { display: inline-block; margin-bottom: 18px !important; padding: 3px 9px; background: var(--ab-clash); color: var(--ab-on-clash); font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; }
+.ab[data-ae="acid-graphics"] .ab-headline {
+  color: var(--ac-fg); font-weight: var(--ac-hw, 800); text-transform: uppercase; letter-spacing: calc(-0.02em * var(--ab-tr, 1)); line-height: 0.9; overflow-wrap: normal;
+}
+.ab[data-ae="acid-graphics"]:not(.ab-slide) .ab-headline { font-size: calc(clamp(64px, 12cqw, 180px) * var(--ab-hl-scale, 1) * var(--ab-hs, 1) * var(--ab-display, 1)); }
+/* every display line is warped (def.headline): the wrapper fits the longest line to the copy column */
+.ab[data-ae="acid-graphics"] .ach { display: block; font-size: min(1em, calc(50cqw / (var(--acn, 10) * var(--ac-cw, 0.72)))); }
+.ab[data-ae="acid-graphics"].ab-slide .ach { font-size: min(1em, calc(52cqw / (var(--acn, 10) * var(--ac-cw, 0.72)))); }
+.ab[data-ae="acid-graphics"] .acl { display: block; width: max-content; padding-top: calc((var(--mx, 1) - 1) * 0.74em); white-space: nowrap; line-height: 0.92; }
+.ab[data-ae="acid-graphics"] .ac-l { display: inline-block; transform-origin: 50% 100%; transform: scaleY(var(--s, 1)); }
+.ab[data-ae="acid-graphics"] .ac-sp { display: inline-block; width: 0.3em; }
+.ab[data-ae="acid-graphics"] .acl-x { transform: scaleX(0.62); transform-origin: 0 100%; margin-right: -38%; }
+.ab[data-ae="acid-graphics"] .acl-out { color: transparent; -webkit-text-stroke: 2px var(--ac-fg2); filter: drop-shadow(0.05em 0.05em 0 var(--ab-acid)) drop-shadow(0.05em 0.05em 0 var(--ab-clash)); letter-spacing: -0.04em; }
+.ab[data-ae="acid-graphics"][data-mode="light"] .acl-out { -webkit-text-stroke-color: var(--ab-ink); filter: drop-shadow(0.05em 0.05em 0 var(--ab-clash)) drop-shadow(0.05em 0.05em 0 var(--ab-ink)); }
+.ab[data-ae="acid-graphics"] .ab-hl { color: inherit; background: none; padding: 0; margin: 0; }
+.ab[data-ae="acid-graphics"] .ab-subcopy { max-width: 28em; margin-top: 20px !important; color: var(--ab-muted); }
+.ab[data-ae="acid-graphics"][data-mode="light"] .ab-subcopy, .ab[data-ae="acid-graphics"][data-mode="light"] .ab-sub-rest, .ab[data-ae="acid-graphics"][data-mode="light"] .ab-sub-lead { color: var(--ab-on-acid); }   /* light mode: the hero is the acid field */
+.ab[data-ae="acid-graphics"] .ab-sub-lead { color: var(--ab-ink); font-weight: var(--ac-bw, 600); }
+.ab[data-ae="acid-graphics"][data-mode="light"] .ab-kicker { background: var(--ab-ink); color: var(--ab-canvas); }
+
+/* art: the flyer */
+.ab[data-ae="acid-graphics"] .ab-art { max-width: none; aspect-ratio: auto; justify-self: stretch; overflow: visible; }
+/* board: the flyer hangs from the top of the hero copy (a tall stacked headline would otherwise leave a hole above it) */
+.ab[data-ae="acid-graphics"]:not(.ab-slide) .ab-hero > .ab-art { align-self: start; margin-top: 8px; }
+.ab[data-ae="acid-graphics"] .aca {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; aspect-ratio: 4 / 5; padding: 4.2cqw 4.2cqw 14cqw; background: #050505; color: #f4f4f4;
+  border: 2px solid var(--ab-acid); box-shadow: 5px 5px 0 var(--ab-clash); font-family: var(--ac-mono);
+}
+/* rip2 comes first in the DOM with z-index -1 over this one at -2: html2canvas 1.4.1 paints equal negative
+   z-indexes in reverse DOM order, so with both at -1 the export hid the small ripple under the big one */
+.ab[data-ae="acid-graphics"] .aca-rip { position: absolute; z-index: -2; left: -45%; top: -25%; width: 190%; aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle at 50% 50%, var(--ab-acid) 0 2.6cqw, var(--ab-clash) 2.6cqw 5.2cqw); filter: url(#acr); opacity: 0.92; }
+.ab[data-ae="acid-graphics"] .aca-top { display: flex; justify-content: space-between; font: 700 max(9px, 2.7cqw)/1 var(--ac-mono); letter-spacing: 0.14em; color: #f4f4f4; }
+.ab[data-ae="acid-graphics"] .aca-top span { padding: 3px 6px; background: #050505; }
+.ab[data-ae="acid-graphics"] .aca-word { margin: auto 0 1.4cqw; line-height: 0.85; overflow: visible; }
+.ab[data-ae="acid-graphics"] .aca-word span {
+  display: block; width: max-content; font: var(--ac-hw, 800) 22cqw/0.9 var(--ab-font-h); text-transform: uppercase; letter-spacing: -0.02em; transform: scaleY(1.45); transform-origin: 0 100%; margin-bottom: 4cqw;
+  color: transparent; -webkit-text-stroke: max(1.5px, 0.35cqw) var(--ab-acid);
+  filter: url(#acw) drop-shadow(0.05em 0.05em 0 var(--ab-clash)) drop-shadow(0.05em 0.05em 0 #f4f4f4);
+}
+.ab[data-ae="acid-graphics"] .aca-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6cqw; margin-right: 3cqw; }
+.ab[data-ae="acid-graphics"] .aca-grid div { padding: 1.8cqw 2cqw; background: #050505; font: 600 max(8.5px, 2.5cqw)/1.3 var(--ac-mono); letter-spacing: 0.04em; color: #f4f4f4; border-left: 3px solid var(--ab-acid); }
+.ab[data-ae="acid-graphics"] .aca-grid div:nth-child(even) { border-left-color: var(--ab-clash); }
+.ab[data-ae="acid-graphics"] .aca-grid b { display: block; margin-bottom: 1px; font-weight: 700; font-size: max(8px, 2.2cqw); letter-spacing: 0.18em; color: #a8a8a8; }
+.ab[data-ae="acid-graphics"] .aca-ticket {
+  position: absolute; right: -1.4cqw; top: 14cqw; display: flex; align-items: center; gap: 1.6cqw; padding: 1.8cqw 5cqw 1.8cqw 6cqw; color: var(--ac-on-spark); font: 700 max(9px, 2.7cqw)/1 var(--ac-mono); letter-spacing: 0.12em; transform: skewX(-8deg);
+  background: radial-gradient(circle at 0 50%, transparent 1.5cqw, var(--ac-spark) calc(1.5cqw + 0.5px)) 0 0 / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 1.5cqw, var(--ac-spark) calc(1.5cqw + 0.5px)) 100% 0 / 51% 100% no-repeat;
+}
+.ab[data-ae="acid-graphics"] .aca-ticket em { padding-left: 1.4cqw; border-left: 2px dotted var(--ac-on-spark); font-style: normal; font-size: 0.82em; letter-spacing: 0.06em; }
+.ab[data-ae="acid-graphics"] .aca-ticket i { font-style: normal; }
+.ab[data-ae="acid-graphics"] .aca-ticket b { padding: 1px 4px; background: var(--ac-on-spark); color: var(--ac-spark); }
+.ab[data-ae="acid-graphics"] .aca-spons { position: absolute; left: 0; right: 0; bottom: 8.6cqw; display: flex; justify-content: space-between; gap: 1cqw; padding: 1.1cqw 4.2cqw; background: #050505; color: #cfcfcf; font: 700 max(6.5px, 1.7cqw)/1 var(--ac-mono); letter-spacing: 0.06em; }
+.ab[data-ae="acid-graphics"] .aca-spons span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.ab[data-ae="acid-graphics"] .aca-spons svg { width: 1.9cqw; height: 1.9cqw; flex: none; }
+.ab[data-ae="acid-graphics"] .aca-rip2 { position: absolute; z-index: -1; right: -8%; bottom: 4%; width: 46%; aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle, var(--ab-clash) 0 1.2cqw, #050505 1.2cqw 2.4cqw); filter: url(#acr); opacity: 0.85; }
+.ab[data-ae="acid-graphics"] .aca-kata { position: absolute; left: 0; top: 27cqw; bottom: 17cqw; width: 4cqw; margin: 0; padding: 1.4cqw 0; background: var(--ab-acid); color: var(--ab-on-acid); writing-mode: vertical-rl; font: 700 max(6px, 1.9cqw)/4cqw var(--ac-mono); letter-spacing: 0.2em; text-align: center; white-space: nowrap; overflow: hidden; }
+.ab[data-ae="acid-graphics"] .aca-picto { position: absolute; left: 6cqw; top: 25cqw; display: flex; gap: 1cqw; padding: 0.8cqw 1cqw; background: #050505; color: #f4f4f4; }
+.ab[data-ae="acid-graphics"] .aca-picto svg { width: 3.4cqw; height: 3.4cqw; }
+.ab[data-ae="acid-graphics"] .aca-spons { flex-wrap: wrap; row-gap: 0.6cqw; }
+.ab[data-ae="acid-graphics"] .aca-spons span:nth-child(3n+1) { font-size: 1.3em; }
+.ab[data-ae="acid-graphics"] .aca-spons span:nth-child(4n+2) { font-size: 0.85em; }
+/* micro-type density: registration crosshairs, barcode, trademark slogan, a vertical catalogue spine */
+.ab[data-ae="acid-graphics"] .aca-reg { position: absolute; left: 1.2cqw; top: 1.2cqw; width: 3cqw; height: 3cqw; }
+.ab[data-ae="acid-graphics"] .aca-reg-b { position: absolute; right: 1.2cqw; bottom: 12.4cqw; width: 3cqw; height: 3cqw; }
+.ab[data-ae="acid-graphics"] .aca-reg-b .aca-reg { position: static; width: 100%; height: 100%; }
+.ab[data-ae="acid-graphics"] .aca-no { display: inline-flex; align-items: center; gap: 1.2cqw; }
+.ab[data-ae="acid-graphics"] .aca-bc { display: inline-block; width: 11cqw; height: 2.7cqw; background: linear-gradient(90deg, #f4f4f4 0 1px, transparent 1px 2px, #f4f4f4 2px 4px, transparent 4px 5px, #f4f4f4 5px 6px, transparent 6px 8px) 0 0 / 8px 100%; }   /* a tiled plain gradient: html2canvas does not repeat repeating-linear-gradient */
+.ab[data-ae="acid-graphics"] .aca-slogan { width: max-content; max-width: 100%; margin: 0 0 1.8cqw; padding: 0.7cqw 1.4cqw; background: #050505; color: #f4f4f4; font: 700 max(6.5px, 1.9cqw)/1.2 var(--ac-mono); letter-spacing: 0.12em; white-space: nowrap; }
+.ab[data-ae="acid-graphics"] .aca-slogan em { font-style: normal; color: var(--ab-acid); margin-left: 1cqw; }
+.ab[data-ae="acid-graphics"] .aca-spine { position: absolute; right: 0; top: 27cqw; bottom: 17cqw; width: 4cqw; margin: 0; padding: 1.4cqw 0; background: #050505; color: #cfcfcf; writing-mode: vertical-rl; font: 700 max(6px, 1.7cqw)/4cqw var(--ac-mono); letter-spacing: 0.14em; text-align: center; white-space: nowrap; overflow: hidden; }
+.ab[data-ae="acid-graphics"] .aca-strip { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.6cqw 0; background: var(--ab-clash); color: var(--ab-on-clash); font: 700 max(8.5px, 2.5cqw)/1 var(--ac-mono); letter-spacing: 0.14em; white-space: nowrap; overflow: hidden; }
+
+/* palette: edge-to-edge colour strips with the labels inside, then the vibrating pair with its measured luminance delta */
+.ab[data-ae="acid-graphics"] .ab-swatches[data-kind="strips"]::after {
+  content: var(--ac-pair); white-space: pre-line; overflow-wrap: anywhere; flex: 0 0 24%; min-width: 0; padding: 12px 14px;
+  font: 700 10px/1.5 var(--ac-mono); letter-spacing: 0.1em; color: var(--ab-clash);
+  background: linear-gradient(90deg, var(--ab-acid) 0 50%, var(--ab-clash) 50% 100%) 0 100% / 100% 16px no-repeat, #050505;
+}
+.ab[data-ae="acid-graphics"] .ab-swatches[data-kind="strips"] { border-radius: 0; box-shadow: 0 0 0 2px var(--ab-ink); }
+.ab[data-ae="acid-graphics"] .ab-swatches[data-kind="strips"] .ab-swatch { min-height: clamp(110px, 14cqw, 160px); }
+.ab[data-ae="acid-graphics"] .ab-sw-role { font-family: var(--ac-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+/* every strip's text is the readable colour chosen for that strip (the primary strip is filled with the brand hex) */
+.ab[data-ae="acid-graphics"] .ab-swatches[data-kind="strips"] .ab-swatch, .ab[data-ae="acid-graphics"] .ab-swatches[data-kind="strips"] .ab-sw-role, .ab[data-ae="acid-graphics"] .ab-swatches[data-kind="strips"] .ab-sw-job, .ab[data-ae="acid-graphics"] .ab-swatches[data-kind="strips"] .ab-sw-hex, .ab[data-ae="acid-graphics"] .ab-swatches[data-kind="strips"] .ab-sw-print { color: var(--sw-on); }
+.ab[data-ae="acid-graphics"] .ab-swatch[data-role="canvas"], .ab[data-ae="acid-graphics"] .ab-swatch[data-role="ink"] { box-shadow: inset 0 0 0 1px var(--ab-line); }
+/* small mono labels on a saturated strip: full strength (the framework's 0.78 drops them under 4.5:1) */
+.ab[data-ae="acid-graphics"] .ab-swatches[data-kind="strips"] .ab-sw-job, .ab[data-ae="acid-graphics"] .ab-swatches[data-kind="strips"] .ab-sw-hex, .ab[data-ae="acid-graphics"] .ab-swatches[data-kind="strips"] .ab-sw-print { opacity: 1; }
+
+/* type recommendations: a line-up bill. Each column is a stage; its faces are billed like DJs, biggest first */
+.ab[data-ae="acid-graphics"] .ab-type-grid { gap: 0; }
+.ab[data-ae="acid-graphics"] .ab-type-col { padding: 14px 16px 16px; border: 0; border-left: 1px solid var(--ab-line); text-align: center; background: none; }
+.ab[data-ae="acid-graphics"] .ab-type-col:first-child { border-left: 0; }
+.ab[data-ae="acid-graphics"] .ab-type-role { color: var(--ab-ink); font-weight: 700; letter-spacing: 0.22em; font-size: 10px; }
+.ab[data-ae="acid-graphics"] .ab-type-role::before { content: "✱ "; color: var(--ac-on-canvas); }
+.ab[data-ae="acid-graphics"] .ab-type-role::after { content: " ✱"; color: var(--ac-on-canvas); }
+.ab[data-ae="acid-graphics"] .ab-type-class { font-family: var(--ac-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+.ab[data-ae="acid-graphics"] .ab-type-picks { display: grid; justify-items: center; gap: 2px; }
+.ab[data-ae="acid-graphics"] .ab-type-pick { text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.05; color: var(--ab-ink); }
+.ab[data-ae="acid-graphics"] .ab-type-pick:nth-child(1) { font-size: clamp(22px, 3.2cqw, 36px); color: var(--ac-on-canvas); }
+.ab[data-ae="acid-graphics"] .ab-type-pick:nth-child(2) { font-size: clamp(15px, 1.9cqw, 21px); }
+.ab[data-ae="acid-graphics"] .ab-type-pick:nth-child(n+3) { font-size: 13px; opacity: 0.85; }
+.ab[data-ae="acid-graphics"] .ab-type-pick:nth-child(n+2)::before { content: "b2b "; font: 700 9px var(--ac-mono); letter-spacing: 0.1em; color: var(--ab-muted); vertical-align: 0.3em; }
+.ab[data-ae="acid-graphics"] .ab-type-fit { justify-items: center; }
+.ab[data-ae="acid-graphics"] .ab-fit { padding: 2px 8px; border: 2px solid var(--ab-ink); border-radius: 0; background: none; font-family: var(--ac-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ab-ink); }
+.ab[data-ae="acid-graphics"] .ab-fit[data-fit="match"] { background: var(--ab-acid); border-color: var(--ab-acid); color: var(--ab-on-acid); }
+.ab[data-ae="acid-graphics"] .ab-fit[data-fit="consider"] { border-style: dashed; }
+.ab[data-ae="acid-graphics"] .ab-fit[data-fit="avoid"] { background: var(--ab-ink); border-color: var(--ab-ink); color: var(--ab-canvas); text-decoration: line-through; }
+.ab[data-ae="acid-graphics"] .ab-type-k { color: var(--ab-ink); font-weight: 700; letter-spacing: 0.14em; }
+.ab[data-ae="acid-graphics"] .ab-type-apply { border: 2px solid var(--ab-clash); border-radius: 0; background: var(--ab-acid); color: var(--ab-on-acid); font-family: var(--ac-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.ab[data-ae="acid-graphics"] .ab-type-apply:hover { background: var(--ab-clash); color: var(--ab-on-clash); border-color: var(--ab-acid); }
+
+/* cards: hard colour blocks, one carries the ripple at 20%, the other stripes */
+.ab[data-ae="acid-graphics"] .ab-card, .ab[data-ae="acid-graphics"] .ab-panel { position: relative; isolation: isolate; overflow: hidden; border-radius: 0; background: var(--ac-card); padding: clamp(18px, 2.8cqw, 26px); }
+.ab[data-ae="acid-graphics"] .ab-card { border: 2px solid var(--ab-acid); box-shadow: 5px 5px 0 var(--ab-clash); }
+.ab[data-ae="acid-graphics"] .ab-panel { border: 2px solid var(--ab-clash); box-shadow: 5px 5px 0 var(--ab-acid); }
+.ab[data-ae="acid-graphics"] .ab-card::before { content: ""; position: absolute; z-index: -1; right: -22%; top: -40%; width: 78%; aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle at 50% 50%, var(--ab-acid) 0 8px, var(--ab-clash) 8px 16px); opacity: 0.2; filter: url(#acr); }
+.ab[data-ae="acid-graphics"] .ab-panel::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto auto; width: 38%; height: 100%; background: repeating-linear-gradient(135deg, var(--ab-secondary) 0 7px, transparent 7px 16px); opacity: 0.14; }
+
+/* tabs: ticket tabs torn along a perforated left edge; the active ticket is printed in the acid */
+.ab[data-ae="acid-graphics"] .ab-seg { gap: 0; padding: 0; border-radius: 0; background: none; }
+.ab[data-ae="acid-graphics"] .ab-seg-btn { position: relative; flex: 1 1 0; min-height: 40px; padding: 10px 6px 10px 12px; border: 2px solid var(--ab-clash); border-left: 3px dotted var(--ab-clash); border-radius: 0; background: none; color: var(--ab-ink); font-family: var(--ac-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; transform: skewX(-8deg); }
+.ab[data-ae="acid-graphics"] .ab-seg-btn + .ab-seg-btn { margin-left: 4px; }
+.ab[data-ae="acid-graphics"] .ab-seg-btn[aria-pressed="true"] { background: var(--ab-acid); color: var(--ab-on-acid); letter-spacing: 0.14em; }
+.ab[data-ae="acid-graphics"] .ab-card-title { margin: 22px 0 6px !important; font-weight: var(--ac-hw, 800); text-transform: uppercase; letter-spacing: calc(-0.01em * var(--ab-tr, 1)); font-size: clamp(20px, 2.7cqw, 27px); line-height: 1.02; }
+.ab[data-ae="acid-graphics"] .ab-card-body { color: var(--ab-ink); margin-bottom: 20px !important; }
+
+/* main action: a stretched block, acid with a clash edge; hover stretches and flips; press melts */
+.ab[data-ae="acid-graphics"] .ab-cta {
+  border: 2px solid var(--ab-clash); border-radius: 0; background: var(--ab-acid); color: var(--ab-on-acid); padding: 13px 16px;
+  font-family: var(--ab-font-h); font-weight: var(--ac-hw, 800); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; transition: transform 0.15s ease, background 0.15s ease; transform-origin: 0 50%;
+}
+.ab[data-ae="acid-graphics"] .ab-cta-arrow::before { content: "✱"; font-size: 16px; }
+.ab[data-ae="acid-graphics"] .ab-cta:hover, .ab[data-ae="acid-graphics"] .ab-cta.is-hover { background: var(--ab-clash); color: var(--ab-on-clash); border-color: var(--ab-acid); }
+.ab[data-ae="acid-graphics"] .ab-cta:hover:not(.ab-state-ctl) { transform: scaleX(1.05); }
+.ab[data-ae="acid-graphics"] .ab-cta:active, .ab[data-ae="acid-graphics"] .ab-cta.is-pressed { transform: skewX(-12deg); text-shadow: 2px 0 var(--ab-clash), -2px 0 var(--ab-ink); }
+.ab[data-ae="acid-graphics"] .ab-state-ctl { padding: 10px 6px; font-size: 12px; }
+.ab[data-ae="acid-graphics"] .ab-state-ctl.is-hover { transform: scaleX(1.08); }
+.ab[data-ae="acid-graphics"] .ab-state-ctl.is-pressed { background: var(--ab-ink); color: var(--ab-canvas); border-color: var(--ab-acid); }
+.ab[data-ae="acid-graphics"] .ab-state { font-family: var(--ac-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ab-ink); }
+
+/* 02 signal: heavy underline field, a stretching switch */
+.ab[data-ae="acid-graphics"] .ab-fieldlabel { font-family: var(--ac-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.ab[data-ae="acid-graphics"] .ab-input { border: 0; border-bottom: 3px solid var(--ab-clash); border-radius: 0; background: none; padding: 9px 2px; font-family: var(--ab-font-h); font-weight: var(--ac-hw, 800); font-size: 15px; text-transform: uppercase; letter-spacing: 0.03em; }
+.ab[data-ae="acid-graphics"] .ab-input:focus { border-bottom-color: var(--ab-acid); box-shadow: 0 5px 0 -2px var(--ab-clash); }
+.ab[data-ae="acid-graphics"] .ab-toggle { font-family: var(--ac-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+/* the toggle is an ON AIR / OFF strobe tab */
+.ab[data-ae="acid-graphics"] .ab-switch { width: 76px; height: 26px; border: 2px solid var(--ab-clash); border-radius: 0; background: none; transition: none; }
+.ab[data-ae="acid-graphics"] .ab-switch::before { content: "OFF"; left: 0; top: 0; width: 100%; height: 100%; display: grid; place-items: center; border-radius: 0; background: none; color: var(--ab-muted); font: 700 10px/1 var(--ac-mono); letter-spacing: 0.16em; transform: none; transition: none; }
+.ab[data-ae="acid-graphics"] .ab-switch:checked { background: repeating-linear-gradient(90deg, var(--ab-acid) 0 6px, var(--ab-clash) 6px 9px); }
+.ab[data-ae="acid-graphics"] .ab-switch:checked::before { content: "ON AIR"; left: 4px; top: 3px; width: calc(100% - 8px); height: calc(100% - 6px); transform: none; color: var(--ab-clash); background: #050505; text-shadow: none; }
+.ab[data-ae="acid-graphics"] .ab-switch:focus-visible, .ab[data-ae="acid-graphics"] .ab-cta:focus-visible, .ab[data-ae="acid-graphics"] .ab-seg-btn:focus-visible, .ab[data-ae="acid-graphics"] .ab-type-apply:focus-visible { outline: 3px solid var(--ab-accent); outline-offset: 3px; }
+.ab[data-ae="acid-graphics"] .ab-status { font-family: var(--ac-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+.ab[data-ae="acid-graphics"] .ab-states { margin-top: 22px; gap: 12px; }
+
+/* 03 line-up: large numerals, mono names, alternating pair tints, the headliner first */
+.ab[data-ae="acid-graphics"] .ab-list { border-top: 3px solid var(--ab-ink); }
+.ab[data-ae="acid-graphics"] .ab-row { grid-template-columns: clamp(46px, 6.4cqw, 62px) minmax(0, 1fr) auto minmax(60px, 150px) 4.5ch; padding: 10px 10px; border-top: 0; border-bottom: 1px solid var(--ab-line); }
+.ab[data-ae="acid-graphics"] .ab-row:nth-child(odd) { background: var(--ac-acid-a); }
+.ab[data-ae="acid-graphics"] .ab-row:nth-child(even) { background: var(--ac-clash-a); }
+.ab[data-ae="acid-graphics"] .ab-row-n { font: var(--ac-hw, 800) clamp(26px, 3.6cqw, 36px)/1 var(--ab-font-h); color: var(--ac-on-canvas); font-variant-numeric: tabular-nums; }
+.ab[data-ae="acid-graphics"] .ab-row-name { font-family: var(--ac-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.ab[data-ae="acid-graphics"] .ab-row:first-child .ab-row-name { font-family: var(--ab-font-h); font-weight: var(--ac-hw, 800); font-size: clamp(18px, 2.6cqw, 24px); letter-spacing: 0; }
+.ab[data-ae="acid-graphics"] .ab-row-status { padding: 2px 8px; border: 2px solid var(--ab-ink); border-radius: 0; background: none; font-family: var(--ac-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.ab[data-ae="acid-graphics"] .ab-row-bar { height: 14px; border-radius: 0; background: none; border-bottom: 1px solid var(--ab-line); }
+.ab[data-ae="acid-graphics"] .ab-row-bar i { height: 14px; border-radius: 0; background: var(--ac-eq) 0 0 / 30px 14px repeat-x; }
+.ab[data-ae="acid-graphics"] .ab-row-pct { font-family: var(--ac-mono); font-weight: 700; }
+
+/* a second, reversed event strip above the footer (board only) */
+.ab[data-ae="acid-graphics"]:not(.ab-slide) .ab-foot::before {
+  content: "✱  CAT.NO ACG-030  ✱  NO PHOTOS  ✱  BRING EARPLUGS  ✱  18+  ✱  " var(--ac-brand) "™  ✱  CAT.NO ACG-030  ✱  NO PHOTOS  ✱  BRING EARPLUGS  ✱  18+";
+  order: -1; flex: 1 1 100%; margin: 0 calc(var(--ab-pad) * -1) 8px; padding: 5px 0 4px; background: var(--ab-acid); color: var(--ab-on-acid);
+  font: 700 10px/1.4 var(--ac-mono); letter-spacing: 0.12em; white-space: nowrap; overflow: hidden;
+}
+/* footer: dense, on the grid */
+.ab[data-ae="acid-graphics"] .ab-foot { border-top: 3px solid var(--ab-ink); color: var(--ab-ink); font-family: var(--ac-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+.ab[data-ae="acid-graphics"] .ab-foot .ab-infl { color: var(--ab-muted); }
+.ab[data-ae="acid-graphics"] .ab-dot { border-radius: 0; width: 9px; height: 9px; background: var(--ab-clash); box-shadow: 3px 3px 0 var(--ab-acid); }
+.ab[data-ae="acid-graphics"]:not(.ab-slide) .ab-foot::after { content: "No refunds · no re-entry · 18+ · ✱ ✱ ✱ · Invented sponsors only"; order: 3; flex: 1 1 100%; font-size: 9px; letter-spacing: 0.1em; color: var(--ab-muted); }
+
+@container ab (max-width: 600px) {
+  .ab[data-ae="acid-graphics"] .ab-hero { grid-template-columns: minmax(0, 1fr); padding: 24px 0 28px; }
+  .ab[data-ae="acid-graphics"][data-mode="light"] .ab-hero { padding-bottom: 28px; }
+  .ab[data-ae="acid-graphics"]:not(.ab-slide) .ab-headline { font-size: calc(clamp(40px, 15cqw, 80px) * var(--ab-hl-scale, 1) * var(--ab-hs, 1) * var(--ab-display, 1)); }
+  .ab[data-ae="acid-graphics"] .ach { font-size: min(1em, calc(84cqw / (var(--acn, 10) * var(--ac-cw, 0.72)))); }
+  .ab[data-ae="acid-graphics"] .ab-swatches[data-kind="strips"]::after { flex: none; }
+  .ab[data-ae="acid-graphics"] .ab-labelrow::after { padding-right: 0; background: none; }
+  .ab[data-ae="acid-graphics"] .ab-type-col { border-left: 0; border-top: 1px solid var(--ab-line); }
+  .ab[data-ae="acid-graphics"] .ab-art { max-width: 340px; }
+  .ab[data-ae="acid-graphics"] .ab-brand { font-size: 13.5px; letter-spacing: 0; }
+  .ab[data-ae="acid-graphics"] .ab-tag { padding: 3px 7px; font-size: 9px; letter-spacing: 0.06em; }
+  .ab[data-ae="acid-graphics"] .ab-row { grid-template-columns: 46px minmax(0, 1fr) 4.5ch; }
+  .ab[data-ae="acid-graphics"] .ab-row-n { grid-row: 1 / span 2; align-self: start; }
+  .ab[data-ae="acid-graphics"]:not(.ab-slide) > .ab-in::before { letter-spacing: 0.06em; }
+  .ab[data-ae="acid-graphics"] .ab-states { gap: 6px; }
+  .ab[data-ae="acid-graphics"] .ab-state-ctl { font-size: 11px; }
+}
+/* Built product screens: the hidden 12-column grid shows as hairlines, the page title is stretched with the
+   acid / clash echo, KPI numerals are stretched display type (one outlined echo), one ripple sits behind the
+   header. Text stays on the black field; only the type accents and hairlines carry the effect. */
+.ab.sb-ab[data-ae="acid-graphics"] .sb-main {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--ab-acid) 13%, transparent) 1px, transparent 1px), linear-gradient(0deg, color-mix(in srgb, var(--ab-clash) 8%, transparent) 1px, transparent 1px);
+  background-size: calc((100% - 56px) / 12) 100%, 100% 44px; background-position: 28px 0, 0 0;
+}
+/* phone welcome headline: the stretched words share lines */
+.ab.sb-ab[data-ae="acid-graphics"] .sb-ob-h .ach { display: block; }
+.ab.sb-ab[data-ae="acid-graphics"] .sb-ob-h .acl { display: inline-block; vertical-align: bottom; margin-right: 0.22em; }
+.ab.sb-ab[data-ae="acid-graphics"] .sb-top { position: relative; isolation: isolate; padding-top: 6px; }
+.ab.sb-ab[data-ae="acid-graphics"] .sb-top::before { content: ""; position: absolute; z-index: -1; left: -6%; top: -90%; width: 150px; aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle at 50% 50%, var(--ab-acid) 0 7px, var(--ab-clash) 7px 14px); opacity: 0.2; filter: url(#acr); pointer-events: none; }
+.ab.sb-ab[data-ae="acid-graphics"] .sb-top .ab-kicker { margin-bottom: 20px !important; }
+.ab.sb-ab[data-ae="acid-graphics"] .ab-card-title.sb-title { text-transform: uppercase; transform: scaleY(1.5); transform-origin: 0 100%; letter-spacing: -0.01em; text-shadow: 0.05em 0.05em 0 var(--ab-acid), 0.1em 0.1em 0 var(--ab-clash); }
+.ab.sb-ab[data-ae="acid-graphics"] .sb-stat .ab-card-title.sb-num { transform: scaleY(1.28); transform-origin: 0 100%; margin: 14px 0 14px !important; font-weight: var(--ac-hw, 800); }
+.ab.sb-ab[data-ae="acid-graphics"] .sb-stat:nth-child(3) .ab-card-title.sb-num { text-shadow: 0.05em 0.05em 0 var(--ab-acid); }
+.ab.sb-ab[data-ae="acid-graphics"][data-mode="light"] .sb-stat:nth-child(3) .ab-card-title.sb-num { text-shadow: 0.05em 0.05em 0 var(--ab-clash); }
+.ab.sb-ab[data-ae="acid-graphics"] .sb-feat-n { color: var(--ac-on-canvas); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ab[data-ae="acid-graphics"] .ab-cta, .ab[data-ae="acid-graphics"] .ab-switch, .ab[data-ae="acid-graphics"] .ab-switch::before { transition: none; }
+}
+
+/* deck In product: the board rows in a narrower column; the bar drops under the name so the name never truncates */
+.ab[data-ae="acid-graphics"] .ab-deck-prod .ab-row { grid-template-columns: 66px minmax(0, 1fr) auto 4.5ch; row-gap: 6px; }
+.ab[data-ae="acid-graphics"] .ab-deck-prod .ab-row:first-child .ab-row-name { font-size: 19px; }
+.ab[data-ae="acid-graphics"] .ab-deck-prod .ab-row-bar { grid-column: 2 / -1; grid-row: 2; }
+.ab[data-ae="acid-graphics"] .ab-row-n, .ab[data-ae="acid-graphics"] .ab-row:first-child .ab-row-name { line-height: 1.2; }
+
+/* only weights the faces have (font-synthesis is off): the line-up's support acts at 400, the headliner at the heading weight */
+.ab[data-ae="acid-graphics"] .ab-type-pick { font-weight: 400; }
+.ab[data-ae="acid-graphics"] .ab-type-col[data-role="heading"] .ab-type-pick:first-child { font-weight: var(--ac-hw, 400); }
+.ab[data-ae="acid-graphics"] .ab-type-cur b { font-weight: inherit; }
+.ab[data-ae="acid-graphics"] .ab-deck-pchip { font-weight: var(--ac-hw, 400); }
+.ab[data-ae="acid-graphics"] .ab-deck-ptitle { font-weight: 400; }
+
+/* deck cover: the headline at display scale in ~60% of the stage, the flyer at a fixed ~330px (its 4:5 page
+   fits the cover height); the stacked lines flow two to a row (GOOD DESIGN / SHOULD FEEL / ALIVE) so five
+   stretched lines do not force the headline down to the floor. The compressed line keeps its stretch but
+   not its 62% squeeze, which needs a block of its own. !important: the cover fit pass must not shrink the flyer. */
+.ab[data-ae="acid-graphics"].ab-slide[data-slide="cover"] .ab-deck-cover .ab-hero { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); column-gap: 4%; }
+.ab[data-ae="acid-graphics"].ab-slide[data-slide="cover"] .ab-deck-cover .ab-art { width: 100% !important; max-width: 330px !important; justify-self: end; }
+.ab[data-ae="acid-graphics"].ab-slide[data-slide="cover"] .ach { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 0.3em; font-size: 1em; }
+.ab[data-ae="acid-graphics"].ab-slide[data-slide="cover"] .acl-x { transform: none; margin-right: 0; }
+.ab[data-ae="acid-graphics"].ab-slide[data-slide="cover"] .acl-out { flex-basis: 100%; }
+.ab[data-ae="acid-graphics"].ab-slide[data-slide="cover"] .ab-hero-copy { padding-bottom: 14px; }
+
+/* PNG / PDF export (js/brand-deck.js clones the slide into .deck-export-host for html2canvas, which ignores
+   filter). The outline words' drop-shadow echoes become two stroked copies of the text (attr() content):
+   ::before is the near echo, ::after the far one. Both sit at z-index -1 inside their letter; html2canvas
+   paints equal negative z-indexes in reverse DOM order, so ::after lands under ::before and both under the
+   letter, as in the filter. The flyer word's turbulence warp (#acw) still does not export. */
+.deck-export-host .ab[data-ae="acid-graphics"] { --ac-e1: var(--ab-acid); --ac-e2: var(--ab-clash); }
+.deck-export-host .ab[data-ae="acid-graphics"][data-mode="light"] { --ac-e1: var(--ab-clash); --ac-e2: var(--ab-ink); }
+.deck-export-host .ab[data-ae="acid-graphics"] .acl-out { filter: none; }
+.deck-export-host .ab[data-ae="acid-graphics"] .acl-out .ac-l { position: relative; z-index: 0; }
+.deck-export-host .ab[data-ae="acid-graphics"] .acl-out .ac-l::before,
+.deck-export-host .ab[data-ae="acid-graphics"] .acl-out .ac-l::after { content: attr(data-c); position: absolute; z-index: -1; left: 0.05em; top: calc(0.05em / var(--s, 1)); -webkit-text-stroke-color: var(--ac-e1); pointer-events: none; }
+.deck-export-host .ab[data-ae="acid-graphics"] .acl-out .ac-l::after { left: 0.1em; top: calc(0.1em / var(--s, 1)); -webkit-text-stroke-color: var(--ac-e2); }
+.deck-export-host .ab[data-ae="acid-graphics"] .aca-word span { position: relative; z-index: 0; filter: none; }
+.deck-export-host .ab[data-ae="acid-graphics"] .aca-word span::before,
+.deck-export-host .ab[data-ae="acid-graphics"] .aca-word span::after { content: attr(data-w); position: absolute; z-index: -1; left: 0.05em; top: 0.05em; -webkit-text-stroke-color: var(--ab-clash); pointer-events: none; }
+.deck-export-host .ab[data-ae="acid-graphics"] .aca-word span::after { left: 0.1em; top: 0.1em; -webkit-text-stroke-color: #f4f4f4; }
+
+/* App UI (phone screens, UI kit tab: roots with .sb-kit). The components keep the acid block, the clash
+   edge and the stretched type, but none of the board's decoration: no ripple behind cards, no stripes,
+   no info strip or field band under section labels, no grid hairlines across the phone screen. */
+.ab.sb-ab.sb-screen[data-ae="acid-graphics"]::before { content: none; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] :is(.ab-card, .ab-panel)::before,
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .ab-labelrow::before,
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .ab-labelrow::after { content: none; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .ab-labelrow.sb-k-section { padding: 8px 0 4px; }
+/* secondary: the same block, outlined (acid edge, ink label), so it never competes with the primary */
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .ab-type-apply.sb-k-btn2 { border: 2px solid var(--ab-acid); background: transparent; color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .ab-type-apply.sb-k-btn2:hover { background: var(--ac-acid-a); color: var(--ab-ink); border-color: var(--ab-acid); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .ab-type-apply.sb-k-btn2.sb-k-pressed { background: var(--ac-acid-a); filter: none; }
+/* fields: the value is typed text in the body face, sentence case; the heavy underline stays, ink
+   (holds 3:1 on either ground) with the clash echoed under it; focus turns it acid, error the danger tone */
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] :is(.sb-k-field, .sb-k-search, .sb-k-selectwrap) .ab-input {
+  font-family: var(--ab-font-b); font-weight: 400; text-transform: none; letter-spacing: 0;
+  border-bottom: 2px solid var(--ab-ink); box-shadow: 0 3px 0 var(--ab-clash);
+}
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-select { font-weight: 600 !important; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] :is(.sb-k-field, .sb-k-search).is-focus .ab-input { border-color: var(--ab-acid) !important; border-bottom-width: 3px; box-shadow: 0 3px 0 var(--ab-clash) !important; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-field.is-error .ab-input { border-color: var(--sb-danger) !important; border-bottom-width: 3px; box-shadow: none !important; }
+/* row icons sit bare on both pair tints (a tinted tile vanished on the acid rows and showed on the clash ones) */
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-ico { background: none; border-radius: 0; color: var(--ab-primary-text); }
+/* the kit's signature: square blocks, the ✱, mono caps on small labels, and the clash as a thin hard echo
+   (3px offset, no blur) on the few things that float; selection is printed in the acid */
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-textbtn { font-family: var(--ab-font-h); font-weight: var(--ac-hw, 800); text-transform: uppercase; letter-spacing: 0.06em; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] :is(.sb-k-badge, .sb-k-count) { border-radius: 0; font-family: var(--ac-mono); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-badge { border-radius: 0; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-callout { border-radius: 0; border-width: 0 0 0 4px; border-color: var(--tone); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-callout b { font-family: var(--ac-mono); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-toast { border-radius: 0; box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-toast button { font-family: var(--ac-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-menu { border: 2px solid var(--ab-ink); border-radius: 0; box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-menu li { border-radius: 0; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-menu li[aria-selected="true"] { background: var(--ac-acid-a); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-sheet { border-radius: 0; border-top: 3px solid var(--ab-acid); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-grab { border-radius: 0; background: var(--ab-acid); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-sheetbox { border-radius: 0; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] :is(.sb-k-emptyico) { border-radius: 0; background: var(--ab-acid); color: var(--ab-on-acid); box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-av { border-radius: 0; font-family: var(--ac-mono); font-weight: 700; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-box[type="checkbox"] { border-radius: 0; border: 2px solid var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-box[type="radio"] { border: 2px solid var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-box:checked { background: var(--ab-acid); border-color: var(--ab-acid); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-box[type="checkbox"]:checked::after { border-color: var(--ab-on-acid); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-box[type="radio"]:checked::after { background: var(--ab-on-acid); border-radius: 0; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-range::-webkit-slider-runnable-track { height: 6px; border-radius: 0; background: linear-gradient(90deg, var(--ab-acid) var(--v, 50%), color-mix(in srgb, var(--ab-ink) 22%, transparent) var(--v, 50%)); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-range::-webkit-slider-thumb { width: 22px; height: 28px; margin-top: -11px; border-radius: 0; border: 2px solid var(--ab-ink); background: var(--ab-acid); box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-slider-h { font-family: var(--ac-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-tb-title { font-family: var(--ab-font-h); font-weight: var(--ac-hw, 800); text-transform: uppercase; letter-spacing: 0.02em; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-topbar { border-bottom: 3px solid var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-tabs { border-bottom: 1px solid var(--ab-line); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-tabs [role="tab"] { font-family: var(--ac-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-tabs [role="tab"][aria-selected="true"]::after { height: 4px; bottom: -2px; background: var(--ab-acid); box-shadow: 0 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-tabs { border-top: 3px solid var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-tab { font-family: var(--ac-mono); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-tab[aria-current]::before { width: 18px; height: 4px; margin-left: -9px; border-radius: 0; background: var(--ab-acid); box-shadow: 2px 2px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-tabbarbox { border-radius: 0; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .sb-k-ios-tag { border-radius: 0; }
+/* the divider is a plain heavy rule in the app (the board prints its catalogue ticker in it) */
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .ab-rule { height: 3px; background: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics"] .ab-rule::before { content: none; }
+
+/* Classic copy of the current version's app UI block (same rules, classic key). */
+/* App UI (phone screens, UI kit tab: roots with .sb-kit). The components keep the acid block, the clash
+   edge and the stretched type, but none of the board's decoration: no ripple behind cards, no stripes,
+   no info strip or field band under section labels, no grid hairlines across the phone screen. */
+.ab.sb-ab.sb-screen[data-ae="acid-graphics--classic"]::before { content: none; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] :is(.ab-card, .ab-panel)::before,
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .ab-labelrow::before,
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .ab-labelrow::after { content: none; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .ab-labelrow.sb-k-section { padding: 8px 0 4px; }
+/* secondary: the same block, outlined (acid edge, ink label), so it never competes with the primary */
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .ab-type-apply.sb-k-btn2 { border: 2px solid var(--ab-acid); background: transparent; color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .ab-type-apply.sb-k-btn2:hover { background: var(--ac-acid-a); color: var(--ab-ink); border-color: var(--ab-acid); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .ab-type-apply.sb-k-btn2.sb-k-pressed { background: var(--ac-acid-a); filter: none; }
+/* fields: the value is typed text in the body face, sentence case; the heavy underline stays, ink
+   (holds 3:1 on either ground) with the clash echoed under it; focus turns it acid, error the danger tone */
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] :is(.sb-k-field, .sb-k-search, .sb-k-selectwrap) .ab-input {
+  font-family: var(--ab-font-b); font-weight: 400; text-transform: none; letter-spacing: 0;
+  border-bottom: 2px solid var(--ab-ink); box-shadow: 0 3px 0 var(--ab-clash);
+}
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-select { font-weight: 600 !important; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] :is(.sb-k-field, .sb-k-search).is-focus .ab-input { border-color: var(--ab-acid) !important; border-bottom-width: 3px; box-shadow: 0 3px 0 var(--ab-clash) !important; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-field.is-error .ab-input { border-color: var(--sb-danger) !important; border-bottom-width: 3px; box-shadow: none !important; }
+/* row icons sit bare on both pair tints (a tinted tile vanished on the acid rows and showed on the clash ones) */
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-ico { background: none; border-radius: 0; color: var(--ab-primary-text); }
+/* the kit's signature: square blocks, the ✱, mono caps on small labels, and the clash as a thin hard echo
+   (3px offset, no blur) on the few things that float; selection is printed in the acid */
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-textbtn { font-family: var(--ab-font-h); font-weight: var(--ac-hw, 800); text-transform: uppercase; letter-spacing: 0.06em; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] :is(.sb-k-badge, .sb-k-count) { border-radius: 0; font-family: var(--ac-mono); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-badge { border-radius: 0; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-callout { border-radius: 0; border-width: 0 0 0 4px; border-color: var(--tone); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-callout b { font-family: var(--ac-mono); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-toast { border-radius: 0; box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-toast button { font-family: var(--ac-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-menu { border: 2px solid var(--ab-ink); border-radius: 0; box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-menu li { border-radius: 0; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-menu li[aria-selected="true"] { background: var(--ac-acid-a); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-sheet { border-radius: 0; border-top: 3px solid var(--ab-acid); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-grab { border-radius: 0; background: var(--ab-acid); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-sheetbox { border-radius: 0; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] :is(.sb-k-emptyico) { border-radius: 0; background: var(--ab-acid); color: var(--ab-on-acid); box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-av { border-radius: 0; font-family: var(--ac-mono); font-weight: 700; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-box[type="checkbox"] { border-radius: 0; border: 2px solid var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-box[type="radio"] { border: 2px solid var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-box:checked { background: var(--ab-acid); border-color: var(--ab-acid); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-box[type="checkbox"]:checked::after { border-color: var(--ab-on-acid); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-box[type="radio"]:checked::after { background: var(--ab-on-acid); border-radius: 0; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-range::-webkit-slider-runnable-track { height: 6px; border-radius: 0; background: linear-gradient(90deg, var(--ab-acid) var(--v, 50%), color-mix(in srgb, var(--ab-ink) 22%, transparent) var(--v, 50%)); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-range::-webkit-slider-thumb { width: 22px; height: 28px; margin-top: -11px; border-radius: 0; border: 2px solid var(--ab-ink); background: var(--ab-acid); box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-slider-h { font-family: var(--ac-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-tb-title { font-family: var(--ab-font-h); font-weight: var(--ac-hw, 800); text-transform: uppercase; letter-spacing: 0.02em; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-topbar { border-bottom: 3px solid var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-tabs { border-bottom: 1px solid var(--ab-line); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-tabs [role="tab"] { font-family: var(--ac-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-tabs [role="tab"][aria-selected="true"]::after { height: 4px; bottom: -2px; background: var(--ab-acid); box-shadow: 0 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-tabs { border-top: 3px solid var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-tab { font-family: var(--ac-mono); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-tab[aria-current]::before { width: 18px; height: 4px; margin-left: -9px; border-radius: 0; background: var(--ab-acid); box-shadow: 2px 2px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-tabbarbox { border-radius: 0; }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .sb-k-ios-tag { border-radius: 0; }
+/* the divider is a plain heavy rule in the app (the board prints its catalogue ticker in it) */
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .ab-rule { height: 3px; background: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="acid-graphics--classic"] .ab-rule::before { content: none; }
+/* light mode prints the board hero's copy in the on-acid colour (the hero is an acid field); app screens have no field */
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"])[data-mode="light"] :is(.ab-subcopy, .ab-sub-rest, .ab-sub-lead) { color: var(--ab-muted); }
+
+/* UI kit: NN/g glossary components
+   Acid Graphics: square blocks, 2px ink edges, the clash as a hard 3px echo on whatever floats, selection
+   printed as an acid block (a tint for lists), mono caps on small labels, the heading face on commands.
+   Covers the Classic copy too. No ripple, stripes or art; the placeholder is a plain tinted block. */
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-ph { border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ac-acid-a); color: var(--ab-ink); }
+/* shared menu pieces: command menus are mono caps, the open parent and the danger row are marked, kbd is a keycap */
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-cmdmenu li { font-family: var(--ac-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-cmdmenu li.is-open { background: var(--ab-acid); color: var(--ab-on-acid); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-cmdmenu li.is-open .sb-ico { color: var(--ab-on-acid); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-cmdmenu li.is-danger { color: var(--sb-danger-text, var(--sb-danger)); box-shadow: inset 4px 0 0 var(--sb-danger); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-menu li.sb-k-menu-sep { min-height: 0; height: 3px; margin: 4px 0; padding: 0; background: var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-kbd { padding: 1px 6px; border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-canvas); color: var(--ab-ink); font-family: var(--ac-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-pop-arrow { border-color: var(--ab-ink); border-width: 2px 0 0 2px; border-radius: 0; background: var(--ab-canvas); box-shadow: none; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-pop-arrow.is-down { border-width: 0 2px 2px 0; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-scrim { box-shadow: inset 0 0 0 4px var(--ab-acid); }
+/* buttons */
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-split-main, .ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-split-more { border-radius: 0; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-split > .sb-k-split-more { border-left: 3px solid var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-fab { border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-acid); color: var(--ab-on-acid); box-shadow: 4px 4px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-fab.sb-k-pressed { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-fab:focus-visible { outline: 3px solid var(--ab-ink); outline-offset: 3px; }
+/* back to top is a labelled outline button that floats over the list: opaque, ink edge, the clash echo */
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .ab-type-apply.sb-k-backtop { border-color: var(--ab-ink); background: var(--ab-canvas); box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .ab-type-apply.sb-k-btn2.sb-k-backtop:hover, .ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .ab-type-apply.sb-k-btn2.sb-k-backtop.sb-k-pressed { background: color-mix(in srgb, var(--ab-acid) 12%, var(--ab-canvas)); border-color: var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-link { color: var(--ab-primary-text); font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--ab-clash); text-underline-offset: 3px; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-link.sb-k-pressed { background: var(--ac-acid-a); box-shadow: none; text-decoration-color: var(--ab-acid); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-link.sb-k-focus { outline: 2px solid var(--ab-ink); outline-offset: 3px; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-icon { padding: 10px 12px; border: 2px solid var(--ab-ink); background: var(--ac-acid-a); box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-icon svg { color: var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-icon span { font-family: var(--ac-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--k-muted); }
+/* inputs */
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-combo .ab-input { font-family: var(--ab-font-b); font-weight: 400; text-transform: none; letter-spacing: 0; border-bottom: 2px solid var(--ab-ink); box-shadow: 0 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-combo .ab-input:focus { border-color: var(--ab-acid); border-bottom-width: 3px; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-match { background: var(--ab-acid); color: var(--ab-on-acid); font-weight: 700; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-listbox li { font-family: var(--ab-font-b); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-listbox li[aria-selected="true"] { background: var(--ac-acid-a); box-shadow: inset 4px 0 0 var(--ab-acid); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-stepper { border: 2px solid var(--ab-ink); border-radius: 0; box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-step { border: 0; border-radius: 0; background: var(--ab-acid); color: var(--ab-on-acid); font-weight: 800; cursor: pointer; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-step:first-child { border-right: 2px solid var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-step:last-child { border-left: 2px solid var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-step:hover:not(:disabled) { background: var(--ab-clash); color: var(--ab-on-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-step:disabled { background: transparent; color: var(--k-muted); cursor: not-allowed; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-step:focus-visible { outline: 3px solid var(--ab-ink); outline-offset: -5px; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-step-val { font-family: var(--ac-mono); font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; color: var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-knob-dial { border: 2px solid var(--ab-ink); background: var(--ab-acid); box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-knob-ind { border-radius: 0; background: var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-knob-val { font-family: var(--ac-mono); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-date-ico { color: var(--ab-primary-text); }
+/* pickers */
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-cal { border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-canvas); box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-cal-head { border-bottom: 3px solid var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-cal-t { font-family: var(--ab-font-h); font-weight: var(--ac-hw, 800); letter-spacing: 0.02em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-cal-dow { font-family: var(--ac-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--k-muted); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-day { border-radius: 0; font-family: var(--ac-mono); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-day.is-today { box-shadow: inset 0 0 0 2px var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-day.is-range { background: var(--ac-acid-a); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) :is(.sb-k-day.is-sel, .sb-k-day.is-start, .sb-k-day.is-end) { background: var(--ab-acid); color: var(--ab-on-acid); box-shadow: inset 0 -4px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-day.is-out { color: var(--k-muted); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-wheel { border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-canvas); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-wheel-item { font-family: var(--ac-mono); font-weight: 700; color: var(--k-muted); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-wheel-item.is-sel { color: var(--ab-ink); font-weight: 800; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-wheel-band { border-radius: 0; background: var(--ac-acid-a); box-shadow: inset 0 2px 0 var(--ab-acid), inset 0 -2px 0 var(--ab-acid); }
+/* content */
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-accordion { border-top: 3px solid var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-acc { border-bottom: 2px solid var(--ab-ink); border-radius: 0; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-acc-sum { font-family: var(--ab-font-h); font-weight: var(--ac-hw, 800); letter-spacing: 0.04em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-acc[open] > .sb-k-acc-sum { background: var(--ab-acid); color: var(--ab-on-acid); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-acc-body { box-shadow: inset 4px 0 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-car-card { border: 2px solid var(--ab-ink); border-radius: 0; box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-dots i { width: 10px; height: 10px; border: 2px solid var(--ab-ink); border-radius: 0; background: transparent; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-dots i.is-on { background: var(--ab-acid); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-mx-tile { border: 2px solid var(--ab-ink); border-radius: 0; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-mx-tile .sb-k-ph { border: 0; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-scrollbox { border: 2px solid var(--ab-ink); border-radius: 0; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-sbar { border-radius: 0; background: color-mix(in srgb, var(--ab-ink) 10%, transparent); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-sbar-thumb { border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-acid); }
+/* overlays */
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-overlaybox { border: 2px solid var(--ab-ink); border-radius: 0; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-dialog { border: 2px solid var(--ab-ink); border-top: 4px solid var(--ab-acid); border-radius: 0; background: var(--ab-canvas); box-shadow: 4px 4px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-dialog-t { font-family: var(--ab-font-h); font-weight: var(--ac-hw, 800); letter-spacing: 0.02em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-side { border-left: 4px solid var(--ab-acid); border-radius: 0; background: var(--ab-canvas); box-shadow: -3px 0 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-drawer { border-right: 4px solid var(--ab-acid); border-radius: 0; background: var(--ab-canvas); box-shadow: 3px 0 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-pop { border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-canvas); box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-tip { border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-acid); color: var(--ab-on-acid); box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-tip .sb-k-textbtn { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) :is(.sb-k-tip .sb-k-pop-arrow, .sb-k-tip + .sb-k-pop-arrow) { background: var(--ab-acid); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-tooltip { border: 0; border-radius: 0; background: var(--ab-ink); color: var(--ab-canvas); box-shadow: 3px 3px 0 var(--ab-clash); font-family: var(--ac-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) :is(.sb-k-tooltip .sb-k-pop-arrow, .sb-k-tooltip + .sb-k-pop-arrow) { background: var(--ab-ink); border-color: var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-lightbox { border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-ink); color: var(--ab-canvas); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-lightbox .sb-k-lb-img { border: 0; background: color-mix(in srgb, var(--ab-canvas) 14%, var(--ab-ink)); color: var(--ab-canvas); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) :is(.sb-k-lb-close, .sb-k-lb-prev, .sb-k-lb-next) { border: 0; border-radius: 0; background: var(--ab-acid); color: var(--ab-on-acid); box-shadow: 3px 3px 0 var(--ab-clash); cursor: pointer; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-lb-cap { color: var(--ab-canvas); font-family: var(--ac-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+/* navigation */
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-navbar { border-top: 3px solid var(--ab-acid); border-bottom: 3px solid var(--ab-ink); border-radius: 0; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-nb-links a { font-family: var(--ac-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-nb-links a[aria-current] { box-shadow: inset 0 -4px 0 var(--ab-acid), 0 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-nm-item { border-radius: 0; font-family: var(--ab-font-h); font-weight: var(--ac-hw, 800); letter-spacing: 0.04em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-nm-item[aria-current="page"] { background: var(--ab-acid); color: var(--ab-on-acid); box-shadow: inset 4px 0 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-nm-item[aria-current="page"] .sb-ico { color: inherit; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-expmenu .sb-k-nm-children { box-shadow: inset 3px 0 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-nm-children .sb-k-nm-item { font-family: var(--ac-mono); letter-spacing: 0.06em; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-crumbs ol { font-family: var(--ac-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-crumbs a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-crumbs [aria-current="page"] { color: var(--ab-ink); font-weight: 800; box-shadow: inset 0 -4px 0 var(--ab-acid); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-crumb-sep { color: var(--ab-primary-text); font-weight: 800; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-anchors { border-left: 2px solid var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) :is(.sb-k-anchors a, .sb-k-anchors-label) { font-family: var(--ac-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-anchors a { margin-left: -2px; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-anchors a.is-on { border-left: 4px solid var(--ab-acid); background: var(--ac-acid-a); color: var(--ab-ink); }
+/* menus built from the menu list */
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-ctxbox { border: 2px solid var(--ab-ink); border-radius: 0; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-ctx { box-shadow: 4px 4px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-dd[aria-expanded="true"] { background: var(--ac-acid-a); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-menubar { border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-canvas); box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-menubar [role="menuitem"] { border-radius: 0; font-family: var(--ab-font-h); font-weight: var(--ac-hw, 800); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-menubar [role="menuitem"][aria-expanded="true"] { background: var(--ab-acid); color: var(--ab-on-acid); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-mega-panel { border: 2px solid var(--ab-ink); border-top: 4px solid var(--ab-acid); border-radius: 0; background: var(--ab-canvas); box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-mega-col a { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--ab-acid); text-underline-offset: 3px; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-ribbon { padding: 0 12px; border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-canvas); box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-rb-groups { border-bottom: 2px solid var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-rb-group + .sb-k-rb-group { border-left: 2px solid var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-rb-btn { border: 2px solid transparent; border-radius: 0; background: transparent; color: var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-rb-btn:hover { background: var(--ac-acid-a); border-color: var(--ab-ink); color: var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-rb-btn.sb-k-pressed, .ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-rb-btn[aria-pressed="true"] { background: var(--ab-acid); border-color: var(--ab-ink); color: var(--ab-on-acid); box-shadow: inset 0 -4px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-rb-label { font-family: var(--ac-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--k-muted); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-pie::before { border: 2px solid var(--ab-ink); background: var(--ac-acid-a); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-pie-hub { border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-acid); box-shadow: 2px 2px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-pie > .sb-k-pie-item { border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-canvas); color: var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-pie > .sb-k-pie-item:hover { background: var(--ac-acid-a); color: var(--ab-ink); border-color: var(--ab-ink); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-pie > .sb-k-pie-item.is-on { background: var(--ab-acid); color: var(--ab-on-acid); box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-subwrap .sb-k-menu + .sb-k-menu { border-top: 4px solid var(--ab-acid); box-shadow: 4px 4px 0 var(--ab-clash); }
+/* loading: a square ring that turns in 45-degree steps, blocks that blink in steps (acid already animates in jumps) */
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-spinner { font-family: var(--ac-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-spin { border: 4px solid var(--ac-acid-a); border-top-color: var(--ab-acid); border-right-color: var(--ab-clash); border-radius: 0; animation: ac-kit-spin 0.9s steps(8) infinite; }
+.ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) :is(.sb-k-skel-av, .sb-k-skel-line, .sb-k-skel-block) { max-width: 100%; border-radius: 0; background: var(--ac-acid-a); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--ab-acid) 55%, transparent); animation: ac-kit-blink 1.2s steps(2) infinite; }
+@keyframes ac-kit-spin { to { transform: rotate(360deg); } }
+@keyframes ac-kit-blink { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) {
+  .ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) .sb-k-spin, .ab.sb-ab.sb-kit:is([data-ae="acid-graphics"], [data-ae="acid-graphics--classic"]) :is(.sb-k-skel-av, .sb-k-skel-line, .sb-k-skel-block) { animation: none; }
+}
+
+/* ===== Round 14 kit signature: Acid Graphics (current version) =====
+   1 Shape: square blocks; one skew (-8deg) reserved for commands that switch (segments, tabs, toggle).
+   2 Edge/depth: 2px ink edge, the clash colour as a hard 4px echo under anything raised; no blur.
+   3 Surfaces: each kit cell is a flyer ticket on the canvas: ink edge, clash echo, an acid stub along the top.
+   4 Type: names in the heading face, uppercase and stretched tall; labels, tags and states in mono caps.
+   5 Fields: open underline (ink, clash under it), acid under it on focus.
+   6 Controls: checkbox = square that floods acid with an ink X; radio = ring with a square acid core.
+   7 Selection: the acid block (a tint for long lists), always with the ink edge.
+   8 Pressed: the echo collapses (piece drops onto it). Focus: 3px dashed ink. Disabled: clash hatch, no echo.
+   9 Overlays: square, ink edge, clash echo, acid title stub.
+  10 Chrome: tickets numbered "N°01..65", tags as ticket tabs, states as "✱ REST". No ripple or art in the kit. */
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-kitpage { counter-reset: ack; }
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-cell {
+  counter-increment: ack; position: relative; border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-canvas);
+  box-shadow: 4px 4px 0 var(--ab-clash); padding-top: 26px;
+}
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-cell::before {
+  content: "N°" counter(ack, decimal-leading-zero); position: absolute; top: 0; left: 0; right: 0; height: 18px; padding: 0 10px;
+  background: var(--ab-acid); color: var(--ab-on-acid); font: 700 10px/18px var(--ac-mono); letter-spacing: 0.14em;
+}
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-name {
+  display: inline-block; font-family: var(--ab-font-h); font-weight: var(--ac-hw, 800); text-transform: uppercase;
+  letter-spacing: 0.01em; transform: scaleY(1.22); transform-origin: 0 70%;
+}
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-use { font-family: var(--ac-mono); font-size: 12px; color: var(--ac-fg2, var(--k-muted)); }
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-ios-tag,
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-web-tag {
+  border-radius: 0; border: 2px solid var(--ab-ink); padding: 1px 7px; font: 700 10px/1.4 var(--ac-mono); letter-spacing: 0.12em; text-transform: uppercase;
+}
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-ios[data-ios="native"] .sb-k-ios-tag { background: var(--ab-ink); color: var(--ab-canvas); }
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-ios[data-ios="custom"] .sb-k-ios-tag { background: var(--ab-canvas); color: var(--ab-ink); }
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-web-tag { background: var(--ab-clash); color: var(--ab-on-clash); }
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-slabel { font: 700 10px/1.4 var(--ac-mono); letter-spacing: 0.14em; color: var(--ab-ink); }
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-slabel::before { content: "✱ "; color: var(--ab-ink); }
+/* controls */
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-box { border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-canvas); }
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-box[type="checkbox"]:checked { background: var(--ab-acid); border-color: var(--ab-ink); box-shadow: 3px 3px 0 var(--ab-clash); }
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-box[type="checkbox"]:checked::after {
+  width: 14px; height: 14px; border: 0; transform: none;
+  background: linear-gradient(45deg, transparent 43%, var(--ab-ink) 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--ab-ink) 43% 57%, transparent 57%);
+}
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-box[type="radio"] { border-radius: 50%; }
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-box[type="radio"]:checked { background: var(--ab-canvas); border-color: var(--ab-ink); }
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-box[type="radio"]:checked::after { width: 10px; height: 10px; border-radius: 0; background: var(--ab-acid); outline: 2px solid var(--ab-ink); }
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-box:disabled { box-shadow: none; background-image: repeating-linear-gradient(45deg, var(--ab-clash) 0 2px, transparent 2px 5px); }
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit :is(.ab-cta, .ab-type-apply).sb-k-pressed { box-shadow: none !important; transform: translate(3px, 3px); }
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit :is(button, input, a, [tabindex]):focus-visible { outline: 3px dashed var(--ab-ink); outline-offset: 3px; }
+/* tabs: skewed tickets, the open one is the acid block */
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-tabs { gap: 6px; border-bottom: 2px solid var(--ab-ink); }
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-tabs [role="tab"] { padding: 0 12px; border: 2px solid var(--ab-ink); border-bottom: 0; transform: skewX(-8deg); font: 700 12px/1 var(--ac-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ab-ink); }
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-tabs [role="tab"][aria-selected="true"] { background: var(--ab-acid); color: var(--ab-on-acid); }
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit .sb-k-tabs [role="tab"][aria-selected="true"]::after { display: none; }
+/* overlays get the acid stub too */
+.ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit :is(.sb-k-dialog, .sb-k-side, .sb-k-drawer, .sb-k-sheet) { border: 2px solid var(--ab-ink); border-radius: 0; box-shadow: 4px 4px 0 var(--ab-clash); border-top-width: 8px; border-top-color: var(--ab-acid); }
+@media (prefers-reduced-motion: reduce) { .ab.ab.sb-ab[data-ae="acid-graphics"].sb-kit :is(.ab-cta, .ab-type-apply).sb-k-pressed { transform: none; } }

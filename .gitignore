@@ -1,0 +1,16 @@
+.DS_Store
+.playwright-cli/
+/brief-*.md
+.claude/scheduled_tasks.lock
+mac/build/
+/ptrn/
+
+# Owner-only work stays on this machine: real app styles, logos, taste notes, history backups.
+# GitHub ships only the made-up sample-* app styles.
+/private/
+/custom-aesthetics/*
+!/custom-aesthetics/index.json
+!/custom-aesthetics/darkroom/
+!/custom-aesthetics/starters/
+!/custom-aesthetics/sample-*/
+/.claude/skills/ui-direction/references/*.local.md

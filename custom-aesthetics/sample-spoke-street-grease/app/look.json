@@ -1,0 +1,24 @@
+{
+ "app": "Spoke Street",
+ "repo": "~/Desktop/Projects/spoke-street",
+ "brandName": "Spoke Street",
+ "style": "sample-spoke-street-grease",
+ "blend": null,
+ "primary": "#f2c500",
+ "scheme": "analogous",
+ "colors": {
+  "primary": "#f2c500",
+  "secondary": "#d6342b",
+  "accent": "#ece7d8",
+  "neutralDark": "#0e0e0d",
+  "neutralLight": "#f1ede0"
+ },
+ "heading": "Archivo Black",
+ "body": "Barlow",
+ "typography": null,
+ "pureBg": false,
+ "modes": [
+  "dark",
+  "light"
+ ]
+}

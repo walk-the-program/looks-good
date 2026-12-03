@@ -1,0 +1,591 @@
+/* ---------------------------------------------------------------------
+   01 Soft Form — same-color raised and recessed surfaces, one iridescent
+   glass panel, a glossy primary, a strong ink-filled selected segment.
+   Fixed top-left light. Variables --ab-hi / --ab-lo / --ab-rim / --ab-gloss
+   come from js/aesthetics/soft-form.js tokens().
+------------------------------------------------------------------------ */
+
+.ab[data-ae="soft-form"] {
+  /* the 1px inset top rim keeps relief legible on the dark fallback */
+  --sf-raised: 6px 6px 13px var(--ab-lo), -6px -6px 13px var(--ab-hi), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --sf-raised-s: 3px 3px 7px var(--ab-lo), -3px -3px 7px var(--ab-hi);
+  --sf-inset: inset 6px 6px 13px var(--ab-lo), inset -6px -6px 13px var(--ab-hi);
+  --sf-inset-s: inset 3px 3px 6px var(--ab-lo), inset -3px -3px 6px var(--ab-hi);
+  border-radius: 24px;
+}
+
+/* header */
+.ab[data-ae="soft-form"] .ab-brand { font-weight: 600; letter-spacing: calc(-0.03em * var(--ab-tr, 1)); }
+.ab[data-ae="soft-form"] .ab-mark {
+  position: relative; width: 30px; height: 30px; border-radius: 10px;
+  background: var(--ab-canvas); box-shadow: var(--sf-raised-s);
+}
+.ab[data-ae="soft-form"] .ab-mark span { display: none; }
+.ab[data-ae="soft-form"] .ab-mark::after {
+  content: ""; position: absolute; left: 8px; top: 8px; width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 27%, rgba(255, 255, 255, 0.4), transparent 45%), var(--ab-primary);
+  box-shadow: 2px 3px 4px rgba(0, 0, 0, 0.2);
+}
+.ab[data-ae="soft-form"] .ab-tag { letter-spacing: 0.14em; }
+
+/* hero: one big object and micro labels (TE / Braun scale contrast). The headline
+   is large and tight; the well grows and bleeds past the right gutter. */
+.ab[data-ae="soft-form"] .ab-hero { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.ab[data-ae="soft-form"] .ab-kicker { letter-spacing: 0.17em; }
+.ab[data-ae="soft-form"] .ab-headline { font-weight: 600; letter-spacing: calc(-0.045em * var(--ab-tr, 1)); line-height: 0.95; word-spacing: 0.04em; }
+.ab[data-ae="soft-form"] .ab-subcopy { max-width: 30em; }
+.ab[data-ae="soft-form"] .ab-art { max-width: 440px; margin-right: -6%; }
+
+/* signature art: a recessed well, a raised canvas disc off-centre inside it, a
+   primary semicircle, and a slim glass bar lens that refracts a duplicate of
+   the scene while crossing the semicircle and the well rim */
+.ab[data-ae="soft-form"] .sfa { position: absolute; inset: 0; }
+.ab[data-ae="soft-form"] .sfa-scene { position: absolute; inset: 0; }
+.ab[data-ae="soft-form"] .sfa i { position: absolute; display: block; }
+.ab[data-ae="soft-form"] .sfa-well {
+  left: 5%; top: 5%; width: 90%; height: 90%; border-radius: 50%; background: var(--ab-canvas);
+  box-shadow: inset 4cqw 4cqw 8.5cqw var(--ab-lo), inset -4cqw -4cqw 8.5cqw var(--ab-hi);
+}
+.ab[data-ae="soft-form"] .sfa-disc {
+  left: 15%; top: 16%; width: 37%; height: 37%; border-radius: 50%; background: var(--ab-canvas);
+  box-shadow: 3.8cqw 4.4cqw 7.5cqw var(--ab-lo), -3cqw -3cqw 6.5cqw var(--ab-hi);
+}
+.ab[data-ae="soft-form"] .sfa-semi {
+  left: 44%; top: 53%; width: 40%; height: 20%; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: var(--ab-primary);
+  box-shadow: 2cqw 2.6cqw 4.5cqw rgba(0, 0, 0, 0.2), inset 0.8cqw 0.8cqw 2cqw rgba(255, 255, 255, 0.22);
+}
+/* the lens is tilted; its duplicate scene is counter-rotated about the same
+   centre so the refracted copy stays upright (individual rotate property) */
+.ab[data-ae="soft-form"] .sfa-lens {
+  rotate: 18deg; border-radius: 999px; border: 1px solid var(--ab-rim); background: var(--ab-canvas-a);
+  box-shadow: inset 3px 2px 4px rgba(255, 255, 255, 0.7), inset -3px -2px 5px rgba(203, 187, 242, 0.7),
+    inset 8px 0 14px rgba(178, 238, 227, 0.2), 2.4cqw 3cqw 5.5cqw rgba(0, 0, 0, 0.16);
+}
+.ab[data-ae="soft-form"] .sfa-lens .ab-lens-scene { rotate: -18deg; filter: saturate(1.3); }
+.ab[data-ae="soft-form"] .sfa-lens::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.04) 22%, rgba(155, 231, 230, 0.16) 40%,
+    rgba(183, 188, 250, 0.3) 54%, rgba(239, 175, 211, 0.24) 68%, rgba(244, 228, 165, 0.3) 82%, rgba(255, 255, 255, 0.34) 100%);
+}
+.ab[data-ae="soft-form"] .sfa-lens::after {
+  content: ""; position: absolute; inset: 3px; z-index: 2; border-radius: inherit; pointer-events: none;
+  border-left: 2px solid rgba(255, 255, 255, 0.55); border-right: 2px solid rgba(236, 212, 242, 0.4);
+}
+
+/* palette: each color is a raised pad seated in a recessed socket, the same
+   vocabulary as the materials above; only the primary pad carries the gloss */
+.ab[data-ae="soft-form"] .ab-palette { padding: clamp(30px, 4.6cqw, 50px) 0; }
+.ab[data-ae="soft-form"] .ab-swatches { gap: clamp(12px, 2.4cqw, 26px); }
+.ab[data-ae="soft-form"] .ab-chip {
+  position: relative; border-radius: 14px; height: clamp(46px, 6cqw, 62px);
+  background: var(--ab-canvas) !important; box-shadow: var(--sf-inset-s);   /* !important: the board sets the chip color inline */
+}
+.ab[data-ae="soft-form"] .ab-chip::after {
+  content: ""; position: absolute; inset: 5px; border-radius: 9px; background: var(--sw);
+  box-shadow: 2px 3px 5px var(--ab-lo), -1px -1px 3px var(--ab-hi), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+}
+.ab[data-ae="soft-form"] .ab-swatch[data-role="primary"] .ab-chip::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 55%), var(--sw);
+}
+.ab[data-ae="soft-form"] .ab-swatch[data-role="canvas"] .ab-chip::after { box-shadow: var(--sf-raised-s), inset 0 0 0 1px rgba(128, 128, 128, 0.2); }
+.ab[data-ae="soft-form"] .ab-sw-role { font-weight: 600; }
+
+/* type block: the apply button is a raised key, fit tags are muted text with a dot */
+.ab[data-ae="soft-form"] .ab-type-col { border-top-color: transparent; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ab-line) 70%, transparent); }
+.ab[data-ae="soft-form"] .ab-type-apply {
+  border: 0; border-radius: 10px; background: var(--ab-canvas); box-shadow: var(--sf-raised-s);
+  transition: box-shadow 0.14s;
+}
+.ab[data-ae="soft-form"] .ab-type-apply:hover { background: var(--ab-canvas); }
+.ab[data-ae="soft-form"] .ab-type-apply:active { box-shadow: var(--sf-inset-s); }
+.ab[data-ae="soft-form"] .ab-fit,
+.ab[data-ae="soft-form"] .ab-fit[data-fit] {
+  display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; border-radius: 0;
+  background: none; box-shadow: none; color: var(--ab-muted); font-weight: 500;
+}
+.ab[data-ae="soft-form"] .ab-fit::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ab-primary); }
+.ab[data-ae="soft-form"] .ab-fit[data-fit="avoid"] { color: var(--ab-ink); }
+.ab[data-ae="soft-form"] .ab-fit[data-fit="avoid"]::before { background: var(--ab-ink); }
+
+/* 01 / interface: the one glass panel */
+.ab[data-ae="soft-form"] .ab-card {
+  position: relative; isolation: isolate; border-radius: 24px;
+  /* the iridescent ring is the border-box layer under the padding-box fill (no mask, so it exports) */
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(135deg, var(--ab-gloss), transparent 48%) padding-box,
+    linear-gradient(var(--ab-canvas), var(--ab-canvas)) padding-box,
+    linear-gradient(125deg, #ffffffdd 0%, #ffffff55 28%, #b6dce7aa 45%, #d6b9edcc 64%, #efcfbbcc 79%, #ffffffaa) border-box;
+  box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.5), inset -1px -1px 2px rgba(255, 255, 255, 0.15),
+    6px 9px 20px var(--ab-lo), -4px -4px 12px var(--ab-hi);
+}
+.ab[data-ae="soft-form"] .ab-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(ellipse at 100% 0%, rgba(214, 189, 255, 0.24), transparent 45%),
+    radial-gradient(ellipse at 0% 100%, rgba(164, 230, 232, 0.24), transparent 48%);
+}
+.ab[data-ae="soft-form"] .ab-seg { border-radius: 12px; background: var(--ab-canvas); box-shadow: var(--sf-inset-s); }
+.ab[data-ae="soft-form"] .ab-seg-btn { border-radius: 9px; transition: background 0.18s, color 0.18s; }
+.ab[data-ae="soft-form"] .ab-seg-btn[aria-pressed="true"] {
+  background: var(--ab-ink); color: var(--ab-canvas); font-weight: 500; box-shadow: 2px 3px 5px rgba(0, 0, 0, 0.16);
+}
+.ab[data-ae="soft-form"] .ab-card-title { font-weight: 500; letter-spacing: calc(-0.03em * var(--ab-tr, 1)); }
+.ab[data-ae="soft-form"] :is(.ab-card-body, .ab-card .ab-label, .ab-panel .ab-status, .ab-panel .ab-state) { color: var(--sf-muted-strong); }
+.ab[data-ae="soft-form"] .ab-cta {
+  border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.27);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 55%), var(--ab-primary);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.44), 3px 5px 9px rgba(0, 0, 0, 0.16);
+  transition: transform 0.14s, box-shadow 0.14s;
+}
+.ab[data-ae="soft-form"] .ab-cta:active { transform: translateY(1px) scale(0.99); box-shadow: inset 1px 2px 4px rgba(0, 0, 0, 0.25); }
+
+/* 02 / touch & depth */
+.ab[data-ae="soft-form"] .ab-input {
+  border: 1px solid transparent; border-radius: 12px; padding: 15px; background: var(--ab-canvas); box-shadow: var(--sf-inset);
+  transition: border-color 0.18s;
+}
+.ab[data-ae="soft-form"] .ab-input:focus { border-color: var(--ab-primary-text); }
+.ab[data-ae="soft-form"] .ab-input::placeholder { color: var(--ab-muted); opacity: 1; }
+.ab[data-ae="soft-form"] .ab-switch { background: var(--ab-canvas); box-shadow: var(--sf-inset-s); }
+.ab[data-ae="soft-form"] .ab-switch::before {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 55%), var(--ab-muted);
+  box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.7), 1px 2px 4px rgba(0, 0, 0, 0.25);
+}
+.ab[data-ae="soft-form"] .ab-switch:checked { background: var(--ab-canvas); }
+.ab[data-ae="soft-form"] .ab-switch:checked::before {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 55%), var(--ab-primary);
+  box-shadow: inset 0 0 0 1.5px var(--sf-on-rim), inset 1px 1px 2px rgba(255, 255, 255, 0.7), 1px 2px 4px rgba(0, 0, 0, 0.25);
+}
+/* the recessed slider under the status line (real markup from def.panels.panel):
+   an 8px recessed track, an ink fill and a raised 22px thumb */
+.ab[data-ae="soft-form"] .sf-slider { position: relative; height: 24px; margin: 12px 0 2px; }
+.ab[data-ae="soft-form"] .sf-slider::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 8px; border-radius: 4px;
+  background: var(--ab-canvas); box-shadow: var(--sf-inset-s);
+}
+.ab[data-ae="soft-form"] .sf-slider i { position: absolute; display: block; }
+.ab[data-ae="soft-form"] .sf-slider-fill { left: 2px; top: 10px; width: 62%; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ab-ink) 55%, var(--ab-canvas)); }
+.ab[data-ae="soft-form"] .sf-slider-thumb {
+  left: calc(62% - 11px); top: 1px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--ab-canvas); box-shadow: var(--sf-raised-s);
+}
+/* the three materials themselves: raised, recessed, glass circle (skill recipe) */
+.ab[data-ae="soft-form"] .ab-states {
+  padding: 22px 12px 16px; border-radius: 22px; background: var(--ab-canvas);
+  box-shadow: var(--sf-inset); justify-content: space-around; gap: 8px;
+}
+.ab[data-ae="soft-form"] .ab-disc { position: relative; border: 0; background: var(--ab-canvas); width: 84px; height: 84px; max-width: 100%; aspect-ratio: 1; }
+.ab[data-ae="soft-form"] .ab-disc[data-s="0"] { box-shadow: var(--sf-raised); }
+.ab[data-ae="soft-form"] .ab-disc[data-s="1"] { box-shadow: var(--sf-inset); }
+.ab[data-ae="soft-form"] .ab-disc[data-s="2"] {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(197, 234, 229, 0.18) 30%, rgba(215, 190, 243, 0.34) 62%, rgba(245, 214, 168, 0.35) 83%, rgba(255, 255, 255, 0.53)), var(--ab-canvas);
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  box-shadow: inset 2px 2px 3px rgba(255, 255, 255, 0.75), inset -2px -2px 4px rgba(197, 173, 235, 0.6), 5px 7px 14px var(--ab-lo), -4px -4px 10px var(--ab-hi);
+}
+.ab[data-ae="soft-form"] .ab-disc[data-s="2"]::after {
+  content: ""; position: absolute; inset: 6px; border-radius: 50%;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.75); border-left: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-right: 1px solid rgba(214, 189, 255, 0.35); border-bottom: 1px solid rgba(164, 230, 232, 0.35);
+}
+
+/* 03 / in use: the list sits in one recessed well and stays flat inside it; the
+   progress fill is ink in a recessed channel, the status is muted text (one
+   colour, one gloss: only the CTA and the switch knob carry colour) */
+.ab[data-ae="soft-form"] .ab-list {
+  padding: 6px clamp(14px, 2.2cqw, 24px); border-radius: 22px; background: var(--ab-canvas); box-shadow: var(--sf-inset);
+}
+.ab[data-ae="soft-form"] .ab-row { border-color: color-mix(in srgb, var(--ab-line) 70%, transparent); }
+.ab[data-ae="soft-form"] .ab-row:first-child { border-top: 0; }
+.ab[data-ae="soft-form"] .ab-row:last-child { border-bottom: 0; }
+.ab[data-ae="soft-form"] .ab-row-status { background: none; box-shadow: none; padding: 0; color: var(--ab-muted); }
+.ab[data-ae="soft-form"] .ab-row-bar {
+  display: flex; align-items: center; height: 10px; padding: 0 2px; border-radius: 6px;
+  background: var(--ab-canvas); box-shadow: var(--sf-inset-s); overflow: hidden;
+}
+.ab[data-ae="soft-form"] .ab-row-bar i { height: 6px; border-radius: 3px; background: var(--ab-ink); opacity: 0.55; box-shadow: none; }
+
+/* narrow: the well stays the hero object and still bleeds off the edge */
+@container ab (max-width: 600px) {
+  /* the progress channel gets its own full-width line under the name and status (it collapsed to a stub) */
+  .ab[data-ae="soft-form"] .ab-row-bar { grid-column: 1 / -1; grid-row: 3; margin-top: 2px; }
+  .ab[data-ae="soft-form"] .ab-hero { grid-template-columns: minmax(0, 1fr); }
+  .ab[data-ae="soft-form"] .ab-art { justify-self: end; max-width: 320px; margin-right: -10%; }
+  .ab[data-ae="soft-form"] .ab-disc { width: 68px; height: 68px; }
+}
+
+/* deck: the art is the cover's object (big), and the material names are set
+   large on slide 06 instead of tracked micro caps */
+.ab[data-ae="soft-form"].ab-slide[data-slide="cover"] .ab-art { max-width: 470px; margin-right: 0; }
+.ab[data-ae="soft-form"].ab-slide .ab-deck-mat { padding: 16px 0; }
+.ab[data-ae="soft-form"].ab-slide .ab-deck-mat .ab-label {
+  font-family: var(--ab-font-h); font-size: 30px; font-weight: 600; line-height: 1.1;
+  letter-spacing: -0.03em; text-transform: none;
+}
+.ab[data-ae="soft-form"].ab-slide .ab-deck-mat .ab-n { font-family: var(--ab-font-label, var(--ab-font-b)); font-size: 12px; font-weight: 400; letter-spacing: 0.1em; color: var(--ab-muted); margin-right: 14px; }
+.ab[data-ae="soft-form"].ab-slide .ab-deck-mat .ab-n::after { content: ""; }
+
+/* footer */
+.ab[data-ae="soft-form"] .ab-foot { font-size: 11px; letter-spacing: 0.02em; }
+
+/* focus and motion */
+.ab[data-ae="soft-form"] .ab-seg-btn:focus-visible, .ab[data-ae="soft-form"] .ab-cta:focus-visible, .ab[data-ae="soft-form"] .ab-switch:focus-visible {
+  outline: 2px solid var(--ab-primary-text); outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab[data-ae="soft-form"] .ab-cta:active { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ab[data-ae="soft-form"] .ab-card::before { display: none; }
+}
+@media (prefers-contrast: more) {
+  .ab[data-ae="soft-form"] .ab-card { border-color: var(--ab-ink); }
+  .ab[data-ae="soft-form"] .ab-seg-btn[aria-pressed="false"] { color: var(--ab-ink); }
+}
+
+/* ---------------------------------------------------------------------
+   App UI (phone screens and the UI kit tab: roots with .sb-kit). Soft Form
+   lives in the components here, never in art: cards are raised controls with
+   no line border, list groups are flat rows in a recessed well, fields and
+   tracks are recessed, the primary is the one glossy solid, pressed parts sink.
+   Relief uses the app pair --sfk-hi / --sfk-lo (js tokens(); stronger in dark).
+   The Classic copy (generated, never hand-edited) gets the same app UI from here;
+   it has no --sfk-* tokens, so it falls back to its own --ab-hi / --ab-lo.
+   .ab.sb-ab...sb-kit outranks the shared kit rules in css/see-built.css.
+------------------------------------------------------------------------ */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit {
+  --sfk-raised: 5px 5px 12px var(--sfk-lo, var(--ab-lo)), -5px -5px 12px var(--sfk-hi, var(--ab-hi)), inset 0 1px 0 var(--sfk-rim, transparent);
+  --sfk-raised-s: 3px 3px 7px var(--sfk-lo, var(--ab-lo)), -3px -3px 7px var(--sfk-hi, var(--ab-hi)), inset 0 1px 0 var(--sfk-rim, transparent);
+  --sfk-inset: inset 4px 4px 9px var(--sfk-lo, var(--ab-lo)), inset -4px -4px 9px var(--sfk-hi, var(--ab-hi));
+  --sfk-inset-s: inset 2px 2px 5px var(--sfk-lo, var(--ab-lo)), inset -2px -2px 5px var(--sfk-hi, var(--ab-hi));
+  --sfk-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 55%);
+}
+
+/* cards: a raised control on the canvas (no ring, no glass wash) */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-card {
+  border: 0 !important; border-radius: 22px; background: var(--ab-canvas) !important; box-shadow: var(--sfk-raised) !important;
+}
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-card::before,
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-card::after { content: none; }
+
+/* segmented: recessed track, ink-filled selected segment nested at track radius minus padding */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-seg { border: 0; border-radius: 14px; padding: 5px; background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-seg-btn { border-radius: 9px; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-seg-btn[aria-pressed="true"] { background: var(--ab-ink); color: var(--ab-canvas); box-shadow: 2px 2px 6px var(--sfk-lo, var(--ab-lo)); }
+
+/* buttons: glossy solid primary, raised canvas secondary and icon keys; pressed sinks */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-cta {
+  border-radius: 12px; background: var(--sfk-gloss), var(--ab-primary);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 3px 4px 10px var(--sfk-lo, var(--ab-lo));
+}
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-type-apply { border: 0; border-radius: 12px; background: var(--ab-canvas); box-shadow: var(--sfk-raised-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-pressed { filter: none; transform: translateY(1px); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-cta.sb-k-pressed { filter: brightness(0.92); box-shadow: inset 2px 3px 6px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-danger.sb-k-pressed { filter: brightness(0.9); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-type-apply.sb-k-pressed { transform: none; box-shadow: var(--sfk-inset-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-textbtn.sb-k-pressed { transform: none; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-type-apply:disabled { box-shadow: 2px 2px 5px var(--sfk-lo, var(--ab-lo)), -2px -2px 5px var(--sfk-hi, var(--ab-hi)); filter: none; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-danger { border-radius: 12px; }
+
+/* fields, search and select: recessed; focus and error keep the recess and add a ring */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-input { border: 1px solid transparent; border-radius: 12px; background: var(--ab-canvas); box-shadow: var(--sfk-inset); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit :is(.sb-k-field, .sb-k-search).is-focus .ab-input {
+  border-color: var(--ab-primary-text) !important; box-shadow: var(--sfk-inset-s), 0 0 0 3px color-mix(in srgb, var(--ab-primary) 22%, transparent) !important;
+}
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-field.is-error .ab-input {
+  border-color: var(--sb-danger) !important; box-shadow: var(--sfk-inset-s), 0 0 0 3px color-mix(in srgb, var(--sb-danger) 18%, transparent) !important;
+}
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-menu { border: 0; border-radius: 16px; padding: 6px; box-shadow: var(--sfk-raised); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-menu li { border-radius: 10px; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-menu li[aria-selected="true"] { background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); }
+
+/* checkbox and radio: recessed sockets; on = the glossy primary (box) or a raised primary dot (radio) */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-box {
+  border: 0; border-radius: 8px; background: var(--ab-canvas);
+  box-shadow: var(--sfk-inset-s), inset 0 0 0 1px color-mix(in srgb, var(--ab-ink) 30%, transparent);   /* the ring keeps an empty socket findable */
+}
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-box[type="radio"] { border-radius: 50%; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-box[type="checkbox"]:checked { background: var(--sfk-gloss), var(--ab-primary); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 1px 2px 4px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-box[type="radio"]:checked { background: var(--ab-canvas); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-box[type="radio"]:checked::after {
+  width: 12px; height: 12px; background: var(--sfk-gloss), var(--ab-primary); box-shadow: 1px 1px 3px var(--sfk-lo, var(--ab-lo));
+}
+
+/* switch (the board recipe): recessed track, glossy knob, muted off / primary on */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-switch { background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-switch::before { box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.6), 1px 2px 4px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-switch:checked::before { box-shadow: inset 0 0 0 1.5px var(--sf-on-rim, transparent), inset 1px 1px 2px rgba(255, 255, 255, 0.6), 1px 2px 4px var(--sfk-lo, var(--ab-lo)); }
+
+/* slider: 8px recessed track, ink fill at 55%, raised canvas thumb */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit input.sb-k-range { height: 28px; margin: 0; background: transparent; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit input.sb-k-range::-webkit-slider-runnable-track {
+  height: 8px; border-radius: 4px; box-shadow: var(--sfk-inset-s);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ab-ink) 55%, var(--ab-canvas)) var(--v, 50%), var(--ab-canvas) var(--v, 50%));
+}
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit input.sb-k-range::-webkit-slider-thumb {
+  width: 24px; height: 24px; margin-top: -8px; border: 0; border-radius: 50%; background: var(--ab-canvas); box-shadow: var(--sfk-raised-s); transform: none;
+}
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit input.sb-k-range::-moz-range-track {
+  height: 8px; border-radius: 4px; box-shadow: var(--sfk-inset-s);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ab-ink) 55%, var(--ab-canvas)) var(--v, 50%), var(--ab-canvas) var(--v, 50%));
+}
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit input.sb-k-range::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--ab-canvas); box-shadow: var(--sfk-raised-s); transform: none; }
+
+/* progress: the same recessed channel with an ink fill */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-row-bar.sb-k-bar {
+  display: flex !important; align-items: center; height: 10px !important; padding: 0 2px; border-radius: 5px;
+  background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); overflow: hidden;
+}
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-bar i { height: 6px; border-radius: 3px; background: var(--ab-ink); opacity: 0.55; box-shadow: none; }
+
+/* list groups: flat rows in one recessed well (rows sit 16pt in, the shared kit insets the hairlines) */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-list.sb-k-list {
+  padding: 4px 0 !important; border: 0; border-radius: 20px; background: var(--ab-canvas); box-shadow: var(--sfk-inset);
+}
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-row.sb-k-row { border-color: color-mix(in srgb, var(--ab-ink) 13%, transparent); background: none; box-shadow: none; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-row.sb-k-row.is-picked { margin: 0 4px; padding-left: 12px !important; padding-right: 12px !important; border-radius: 14px; background: color-mix(in srgb, var(--ab-ink) 7%, var(--ab-canvas)); }
+/* feature-row icon chips: small raised keys inside the well */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-ico { border-radius: 10px; background: var(--ab-canvas); box-shadow: 2px 2px 5px var(--sfk-lo, var(--ab-lo)), -2px -2px 5px var(--sfk-hi, var(--ab-hi)); }
+
+/* tab bar: no hairline; a soft lift off the content. The kit sample sits in a raised box. */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-tabs { border-top: 0; background: var(--ab-canvas); box-shadow: 0 -1px 0 var(--sfk-hi, var(--ab-hi)), 0 -8px 16px -12px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-tabbarbox { border: 0; border-radius: 22px; box-shadow: var(--sfk-raised); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-tabbarbox .sb-tabs { box-shadow: none; background: none; }
+
+/* feedback: toast and sheet shadows from the relief pair; the empty-state icon sits in a recessed socket */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-toast { border-radius: 14px; box-shadow: 4px 6px 16px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-sheet { box-shadow: 0 -8px 24px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-emptyico { background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); }
+/* callouts: a tinted recess instead of a line box (the tone itself comes from the shared kit) */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-callout { border-color: transparent; border-radius: 16px; box-shadow: var(--sfk-inset-s); }
+
+/* UI kit: NN/g glossary components (Soft Form): same-colour surfaces lit from the top-left.
+   Controls are raised, wells and fields recessed, the selected state sinks (or fills with ink),
+   the one glossy solid is the primary. Relief comes from --sfk-*; no borders, no art. */
+
+/* shared: placeholder tile, command-menu items, popover arrow, scrim */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-ph { border-radius: 14px; background: var(--ab-canvas); color: var(--k-muted); box-shadow: var(--sfk-inset-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-cmdmenu li.is-danger { color: var(--sb-danger-text, var(--sb-danger)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-cmdmenu li.is-danger .sb-ico { color: inherit; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-cmdmenu li.has-sub.is-open { background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-cmdmenu .sb-k-kbd { padding: 2px 7px; border-radius: 7px; background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); font-family: inherit; font-size: 12px; color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-cmdmenu li.sb-k-menu-sep { height: 3px; min-height: 0; padding: 0; margin: 4px 8px; border-radius: 3px; background: var(--ab-canvas); box-shadow: inset 1px 1px 2px var(--sfk-lo, var(--ab-lo)), inset -1px -1px 2px var(--sfk-hi, var(--ab-hi)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-pop-arrow { background: var(--ab-canvas); box-shadow: 3px 3px 5px -3px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-scrim { background: color-mix(in srgb, var(--ab-ink) 24%, transparent); backdrop-filter: blur(3px); }
+
+/* buttons: split (glossy primary pair), floating action (glossy disc), back to top (raised disc), text link */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-split { gap: 2px; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-cta.sb-k-split-main { border-radius: 12px 4px 4px 12px; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-cta.sb-k-split-more { border-radius: 4px 12px 12px 4px; background: var(--sfk-gloss), var(--ab-primary); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 3px 4px 10px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .ab-cta.sb-k-split-more:active { filter: brightness(0.92); box-shadow: inset 2px 3px 6px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-fab { border: 0; border-radius: 50%; background: var(--sfk-gloss), var(--ab-primary); color: var(--ab-on-primary); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 4px 6px 14px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-fab.sb-k-pressed, .ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-fab:active { filter: brightness(0.92); transform: translateY(1px); box-shadow: inset 2px 3px 6px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-backtop { border: 0; border-radius: 50%; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: var(--sfk-raised); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-backtop:active { box-shadow: var(--sfk-inset-s); transform: translateY(1px); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-link { color: var(--ab-primary-text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ab-primary-text) 40%, transparent); text-underline-offset: 3px; border-radius: 6px; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-link.sb-k-pressed { color: var(--ab-ink); text-decoration-color: currentColor; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-link.sb-k-focus, .ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-link:focus-visible { outline: 2px solid var(--ab-primary-text); outline-offset: 3px; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-icon { padding: 12px 14px 10px; border-radius: 14px; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: var(--sfk-raised-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-icon > span { color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit :is(.sb-k-fab, .sb-k-backtop, .sb-k-step, .sb-k-day, .sb-k-nm-item, .sb-k-rb-btn, .sb-k-pie-item, .sb-k-lb-close, .sb-k-lb-prev, .sb-k-lb-next, .sb-k-acc-sum, .sb-k-menubar button, .sb-k-nb-links a, .sb-k-anchors a):focus-visible { outline: 2px solid var(--ab-primary-text); outline-offset: 3px; }
+
+/* inputs: combo match, listbox well, stepper, knob, date field, calendar, wheel */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-match { background: color-mix(in srgb, var(--ab-ink) 9%, transparent); border-radius: 4px; color: inherit; font-weight: 700; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-listbox { border-radius: 18px; background: var(--ab-canvas); box-shadow: var(--sfk-inset); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-listbox li[aria-selected="true"] { background: var(--ab-canvas); box-shadow: var(--sfk-raised-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-stepper { padding: 4px; border-radius: 14px; background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-step { border: 0; border-radius: 10px; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: var(--sfk-raised-s); cursor: pointer; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-step:active { box-shadow: var(--sfk-inset-s); transform: translateY(1px); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-step:disabled { box-shadow: none; color: var(--k-muted); cursor: not-allowed; transform: none; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-step-val { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-knob-dial { background: var(--ab-canvas); box-shadow: var(--sfk-raised); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-knob-ind { background: var(--sfk-gloss), var(--ab-primary); border-radius: 3px; box-shadow: 1px 1px 3px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-knob-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-date-ico { border-radius: 8px; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: 0 0 0 4px var(--ab-canvas), 2px 2px 6px 3px var(--sfk-lo, var(--ab-lo)), -2px -2px 6px 3px var(--sfk-hi, var(--ab-hi)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-cal { padding: 14px; border-radius: 22px; background: var(--ab-canvas); box-shadow: var(--sfk-raised); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-cal-head { font-weight: 600; color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-cal-dow { font-size: 12px; letter-spacing: 0.02em; color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-day { border: 0; border-radius: 12px; background: none; box-shadow: none; color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-day.is-today { box-shadow: var(--sfk-inset-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit :is(.sb-k-day.is-sel, .sb-k-day.is-start, .sb-k-day.is-end) { background: var(--ab-ink); color: var(--ab-canvas); box-shadow: 2px 2px 6px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-day.is-range:not(.is-start):not(.is-end) { border-radius: 0; background: color-mix(in srgb, var(--ab-ink) 7%, var(--ab-canvas)); box-shadow: none; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-day.is-start { border-radius: 12px 0 0 12px; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-day.is-end { border-radius: 0 12px 12px 0; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-day.is-out { color: var(--k-muted); opacity: 0.55; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-wheel { border-radius: 18px; background: var(--ab-canvas); box-shadow: var(--sfk-inset); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-wheel-item { color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-wheel-item.is-sel { color: var(--ab-ink); font-weight: 600; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-wheel-band { border-radius: 12px; background: color-mix(in srgb, var(--ab-canvas) 55%, transparent); box-shadow: var(--sfk-raised-s); }
+
+/* content: accordion, carousel, matrix */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-acc { border-radius: 16px; background: var(--ab-canvas); box-shadow: var(--sfk-raised-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-acc[open] { box-shadow: var(--sfk-inset-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-acc-sum { font-weight: 600; border-radius: 16px; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-acc-chev { color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-acc-body { color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-dots i { border-radius: 50%; background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-dots i.is-on { background: var(--sfk-gloss), var(--ab-primary); box-shadow: 1px 1px 3px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-mx-row > :is(.ab-label, .sb-k-slabel, .sb-k-mx-label) { color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-mx-tile { border-radius: 14px; overflow: hidden; background: var(--ab-canvas); box-shadow: var(--sfk-raised-s); }
+
+/* overlays: overlay, dialog, side sheet, popovers, tooltip, lightbox */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-overlaybox { border-radius: 22px; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-dialog { border-radius: 22px; background: var(--ab-canvas); box-shadow: var(--sfk-raised); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-dialog-t { font-weight: 600; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-dialog-b { color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-side { border-radius: 22px 0 0 22px; background: var(--ab-canvas); box-shadow: -8px 0 24px -12px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-drawer { border-radius: 0 22px 22px 0; background: var(--ab-canvas); box-shadow: 8px 0 24px -12px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-pop { border: 0; border-radius: 16px; background: var(--ab-canvas); box-shadow: var(--sfk-raised); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-tip { border: 0; border-radius: 16px; background: var(--ab-canvas); box-shadow: var(--sfk-raised); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-tooltip { border: 0; border-radius: 10px; background: var(--ab-ink); color: var(--ab-canvas); box-shadow: 2px 3px 8px var(--sfk-lo, var(--ab-lo)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-tooltip .sb-k-pop-arrow { background: var(--ab-ink); box-shadow: none; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-lightbox { border-radius: 22px; background: var(--ab-canvas); box-shadow: var(--sfk-inset); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-lb-img { box-shadow: var(--sfk-raised-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit :is(.sb-k-lb-close, .sb-k-lb-prev, .sb-k-lb-next) { border: 0; border-radius: 50%; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: var(--sfk-raised-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit :is(.sb-k-lb-close, .sb-k-lb-prev, .sb-k-lb-next):active { box-shadow: var(--sfk-inset-s); transform: translateY(1px); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-lb-cap { color: var(--k-muted); }
+
+/* navigation: navbar, nav menu, drawer, breadcrumbs, anchors, scrollbar */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-navbar { border: 0; border-radius: 18px; background: var(--ab-canvas); box-shadow: var(--sfk-raised-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-nb-links a { border-radius: 10px; color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-nb-links a[aria-current] { background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); font-weight: 600; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-nm-item { border-radius: 12px; color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-nm-item[aria-current="page"] { background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); font-weight: 600; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-nm-children { border-radius: 14px; background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-crumbs a { color: var(--k-muted); text-decoration: none; border-radius: 6px; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-crumbs [aria-current="page"] { color: var(--ab-ink); font-weight: 600; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-crumb-sep { color: var(--k-muted); opacity: 0.7; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-anchors > :is(.ab-label, .sb-k-slabel, .sb-k-anchors-label, span) { color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-anchors a { border-radius: 10px; color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-anchors a.is-on { background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); color: var(--ab-ink); font-weight: 600; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-sbar { border-radius: 999px; background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-sbar-thumb { border-radius: 999px; background: color-mix(in srgb, var(--ab-ink) 55%, var(--ab-canvas)); box-shadow: none; }
+
+/* menus: dropdown, context, submenu, mega, menubar, ribbon, pie */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-dd[aria-expanded="true"] { box-shadow: var(--sfk-inset-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-cmdmenu { border-radius: 16px; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-ctxbox { border-radius: 16px; box-shadow: var(--sfk-inset-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-ctx { box-shadow: var(--sfk-raised); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-mega-panel { border-radius: 18px; background: var(--ab-canvas); box-shadow: var(--sfk-raised); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-mega-col > .ab-label { color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-mega-col a { color: var(--ab-ink); border-radius: 8px; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-menubar { padding: 4px; border-radius: 14px; background: var(--ab-canvas); box-shadow: var(--sfk-raised-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-menubar button { border: 0; border-radius: 10px; background: none; color: var(--ab-ink); font-family: inherit; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-menubar button[aria-expanded="true"] { background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-ribbon { border-radius: 18px; background: var(--ab-canvas); box-shadow: var(--sfk-raised); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-rb-group { padding: 6px; border-radius: 14px; box-shadow: var(--sfk-inset-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-rb-btn { border: 0; border-radius: 10px; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: var(--sfk-raised-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-rb-btn:active { box-shadow: var(--sfk-inset-s); transform: translateY(1px); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-rb-label { font-size: 11px; letter-spacing: 0.02em; color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-pie-hub { background: var(--ab-canvas); color: var(--ab-ink); box-shadow: var(--sfk-raised); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-pie-item { border: 0; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: var(--sfk-raised-s); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-pie-item.is-on { background: var(--sfk-gloss), var(--ab-primary); color: var(--ab-on-primary); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 2px 3px 8px var(--sfk-lo, var(--ab-lo)); }
+
+/* feedback: spinner (raised ring, ink arc), skeleton (recessed shapes, still) */
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-spin { background: none; -webkit-mask: none; mask: none; border: 5px solid color-mix(in srgb, var(--ab-ink) 10%, var(--ab-canvas)); border-top-color: color-mix(in srgb, var(--ab-ink) 55%, var(--ab-canvas)); border-radius: 50%; box-shadow: 2px 2px 5px var(--sfk-lo, var(--ab-lo)), -2px -2px 5px var(--sfk-hi, var(--ab-hi)); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-spinner { color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit :is(.sb-k-skel-av, .sb-k-skel-line, .sb-k-skel-block) { background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); animation: none; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit :is(.sb-k-skel-av, .sb-k-skel-line, .sb-k-skel-block)::after { content: none; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-skel-av { border-radius: 50%; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-skel-line { border-radius: 6px; }
+.ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-skel-block { border-radius: 14px; }
+@media (prefers-reduced-motion: reduce) {
+  .ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-spin { animation: none; }
+  .ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit :is(.sb-k-fab, .sb-k-step, .sb-k-backtop, .sb-k-rb-btn, .sb-k-lb-close, .sb-k-lb-prev, .sb-k-lb-next):active { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ab.sb-ab:is([data-ae="soft-form"], [data-ae="soft-form--classic"]).sb-kit .sb-k-scrim { backdrop-filter: none; }
+}
+
+/* ---------------------------------------------------------------------
+   UI kit signature (Soft Form, modern only; the Classic copy keeps the rules above)
+   - Shape: soft and continuous. Containers 26-28, fields and keys 12-16, dots and discs round.
+   - Depth: one material. Everything is the canvas colour; depth is only raised or recessed, lit
+     from the top-left. No hairline rules anywhere: seams are engraved (a dark line over a light one).
+   - Surfaces: cells and screen figures are raised plates; fields, tracks, wells and tags that
+     only label are recessed; the primary is the one glossy solid.
+   - Type: the brand faces, tighter and heavier on names (600, -0.02em), micro labels stay tracked caps.
+   - Control anatomy: unchecked checkbox is a raised key that turns glossy when on; radio is a socket
+     with a glossy pin; slider thumb carries a centre dimple; the toggle track warms when on.
+   - Selection: sink (recessed tab-bar pill, menu item, nav item), a raised key in a recessed track
+     (in-page tabs), or ink fill (segments, days).
+   - Press: the key sinks. Disabled: the relief is taken away (flush with the surface).
+   - Page chrome: raised plates, a recessed lamp before every state label, Native tags sunk and
+     Custom tags raised, engraved seams under group labels and between type scale rows.
+------------------------------------------------------------------------ */
+.ab.sb-ab[data-ae="soft-form"].sb-kit {
+  --sfk-seam-lo: color-mix(in srgb, var(--sfk-lo, var(--ab-lo)) 75%, transparent);
+  --sfk-seam-hi: var(--sfk-hi, var(--ab-hi));
+}
+
+/* page chrome */
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-pagetitle { font-weight: 600; letter-spacing: calc(-0.045em * var(--ab-tr, 1)); }
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-head + .ab-rule {
+  height: 2px; margin: 0; border: 0; box-shadow: none;
+  background: linear-gradient(180deg, var(--sfk-seam-lo) 0 1px, var(--sfk-seam-hi) 1px 2px);
+}
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-group > .ab-labelrow {
+  padding-bottom: 14px; margin-bottom: 24px; border: 0;
+  background:
+    linear-gradient(var(--sfk-seam-lo), var(--sfk-seam-lo)) 0 calc(100% - 1px) / 100% 1px no-repeat,
+    linear-gradient(var(--sfk-seam-hi), var(--sfk-seam-hi)) 0 100% / 100% 1px no-repeat;
+}
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-grid, .ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-layouts { gap: 26px; }
+.ab.sb-ab[data-ae="soft-form"].sb-kit :is(.sb-k-cell, .sb-k-layout) {
+  gap: 20px; padding: 24px; border: 0; border-radius: 28px; background: var(--ab-canvas); box-shadow: var(--sfk-raised);
+}
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-cell:target { box-shadow: var(--sfk-raised), 0 0 0 2px color-mix(in srgb, var(--ab-primary) 55%, transparent); }
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-name { font-weight: 600; letter-spacing: calc(-0.02em * var(--ab-tr, 1)); }
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-ios .sb-k-ios-tag {
+  padding: 3px 11px; border: 0; background: var(--ab-canvas); font-weight: 600; letter-spacing: 0.06em;
+  box-shadow: 2px 2px 4px var(--sfk-lo, var(--ab-lo)), -2px -2px 4px var(--sfk-hi, var(--ab-hi));
+}
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-ios[data-ios="native"] .sb-k-ios-tag {
+  background: var(--ab-canvas); box-shadow: inset 1px 1px 3px var(--sfk-lo, var(--ab-lo)), inset -1px -1px 3px var(--sfk-hi, var(--ab-hi));
+}
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-ios .sb-k-ios-tag.sb-k-web-tag {
+  background: var(--ab-canvas); box-shadow: inset 1px 1px 3px var(--sfk-lo, var(--ab-lo)), inset -1px -1px 3px var(--sfk-hi, var(--ab-hi)), inset 0 0 0 1px color-mix(in srgb, var(--ab-ink) 28%, transparent);
+}
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-slabel { display: inline-flex; align-items: center; gap: 9px; letter-spacing: 0.14em; }
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-slabel::before {
+  content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ab-canvas);
+  box-shadow: inset 1px 1px 2px var(--sfk-lo, var(--ab-lo)), inset -1px -1px 2px var(--sfk-hi, var(--ab-hi));
+}
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-typescale { border-top: 1px solid var(--sfk-seam-lo); box-shadow: 0 1px 0 var(--sfk-seam-hi); }
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-type-row { border-bottom: 1px solid var(--sfk-seam-lo); box-shadow: 0 1px 0 var(--sfk-seam-hi); }
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-type-meta b { font-weight: 600; letter-spacing: -0.01em; }
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-chip { margin: 4px 4px 10px; border: 0; border-radius: 18px; box-shadow: var(--sfk-raised-s), inset 0 1px 1px rgba(255, 255, 255, 0.3); }
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-swatch b { font-weight: 600; }
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-gl { border-top: 1px solid var(--sfk-seam-lo); box-shadow: 0 1px 0 var(--sfk-seam-hi); }
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-gl-row { border-bottom: 1px solid var(--sfk-seam-lo); box-shadow: 0 1px 0 var(--sfk-seam-hi); }
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-gl-link {
+  min-height: 30px; padding: 0 12px; border: 0; background: var(--ab-canvas);
+  box-shadow: 2px 2px 5px var(--sfk-lo, var(--ab-lo)), -2px -2px 5px var(--sfk-hi, var(--ab-hi));
+}
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-gl-link:hover, .ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-gl-link:focus-visible { background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); }
+
+/* UI type: names and labels in the brand faces, sentence case, a touch tighter */
+.ab.sb-ab[data-ae="soft-form"].sb-kit :is(.ab-cta, .ab-type-apply) { font-weight: 600; letter-spacing: -0.01em; text-transform: none; }
+
+/* control anatomy */
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-box[type="checkbox"]:not(:checked):not(:disabled) {
+  box-shadow: 2px 2px 5px var(--sfk-lo, var(--ab-lo)), -2px -2px 5px var(--sfk-hi, var(--ab-hi)), inset 0 0 0 1px color-mix(in srgb, var(--ab-ink) 30%, transparent);
+}
+.ab.sb-ab[data-ae="soft-form"].sb-kit .ab-switch:checked { background: color-mix(in srgb, var(--ab-primary) 16%, var(--ab-canvas)); }
+.ab.sb-ab[data-ae="soft-form"].sb-kit input.sb-k-range::-webkit-slider-thumb {
+  background: radial-gradient(circle, color-mix(in srgb, var(--ab-ink) 38%, var(--ab-canvas)) 0 2.5px, transparent 3px), var(--ab-canvas);
+}
+.ab.sb-ab[data-ae="soft-form"].sb-kit input.sb-k-range::-moz-range-thumb {
+  background: radial-gradient(circle, color-mix(in srgb, var(--ab-ink) 38%, var(--ab-canvas)) 0 2.5px, transparent 3px), var(--ab-canvas);
+}
+/* tab bar: the current tab sits in a recessed pill (no primary underline) */
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-tab[aria-current]::before {
+  top: 0; bottom: auto; width: 54px; margin-left: -27px; height: 30px; border-radius: 15px; background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); z-index: -1;
+}
+/* in-page tabs: a recessed track, the selected tab is a raised key with an ink label (no underline, no hairline) */
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-tabs { gap: 4px; padding: 5px; border: 0; border-radius: 16px; background: var(--ab-canvas); box-shadow: var(--sfk-inset-s); }
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-tabs [role="tab"] { border-radius: 11px; padding-left: 14px; padding-right: 14px; }
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-tabs [role="tab"][aria-selected="true"] { background: var(--ab-canvas); box-shadow: var(--sfk-raised-s); }
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-tabs [role="tab"][aria-selected="true"]::after { content: none; }
+/* destructive: a raised key with the danger tone in the label (no outline box); pressed sinks */
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-danger:not(.sb-k-split-more) { border: 0; background: var(--ab-canvas); color: var(--sb-danger-text, var(--sb-danger)); font-weight: 600; box-shadow: var(--sfk-raised-s); }
+.ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-danger.sb-k-pressed:not(:disabled), .ab.sb-ab[data-ae="soft-form"].sb-kit .sb-k-danger:active:not(:disabled) { filter: none; box-shadow: var(--sfk-inset-s); }

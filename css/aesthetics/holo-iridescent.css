@@ -1,0 +1,543 @@
+/* ---------------------------------------------------------------------
+   06 Holo Iridescent — a pearl ground and one large foil plane: interference
+   fringes in the fixed thin-film order plus an angle sweep, so the hue drifts in
+   bands across the surface (Cru+ / Black & Bone / thin-film physics). A soap
+   bubble (SVG, export-safe) overlaps one corner. Panels are solid with a plain
+   hairline; only the featured 01 card keeps a spectral edge. The spectrum is
+   decorative and fixed; variables (--ab-pearl, --ab-spec-conic, --ab-card-solid,
+   --ab-chrome ...) come from js/aesthetics/holo-iridescent.js tokens().
+   Nothing here moves. Layout hooks: hero 'split', palette 'strips', states 'chip'.
+------------------------------------------------------------------------ */
+
+.ab[data-ae="holo-iridescent"] {
+  --ho-edge: linear-gradient(var(--ab-card-solid), var(--ab-card-solid)) padding-box, var(--ab-spec-conic) border-box;
+  --ho-knob: radial-gradient(circle at 35% 28%, #fff 0, #eceef2 32%, #c9ccd4 72%, #f4f4f6);
+  /* the foil recipe, reused by the hero plane, the Foil sample disc and the mark */
+  /* stops carry their own alpha (normal blending) so html2canvas exports the same foil */
+  --ho-fringe: repeating-radial-gradient(circle at 28% 118%, rgba(255, 154, 213, 0.62) 0 2.2cqw, rgba(143, 227, 255, 0.62) 3.4cqw, rgba(183, 156, 255, 0.62) 4.6cqw, rgba(139, 245, 196, 0.62) 5.8cqw, rgba(255, 224, 143, 0.62) 7cqw, rgba(255, 154, 213, 0.62) 8.2cqw);
+  --ho-angle: conic-gradient(from 200deg at 72% 30%, rgba(255, 154, 213, 0.4), rgba(143, 227, 255, 0.4), rgba(183, 156, 255, 0.4), rgba(139, 245, 196, 0.4), rgba(255, 224, 143, 0.4), rgba(255, 154, 213, 0.4));
+  --ho-fringe-s: repeating-radial-gradient(circle at 20% 120%, #ff9ad5 0 3px, #8fe3ff 5px, #b79cff 7px, #8bf5c4 9px, #ffe08f 11px, #ff9ad5 13px);
+  /* restrained foil for the UI: a pale spectral wash (stops carry alpha, so it exports) used on the selected tab, the nav pill and the avatar */
+  --ho-foil-s: linear-gradient(115deg, rgba(255, 154, 213, 0.58), rgba(143, 227, 255, 0.58) 30%, rgba(183, 156, 255, 0.54) 55%, rgba(139, 245, 196, 0.54) 78%, rgba(255, 224, 143, 0.58));
+  --ho-sheen: linear-gradient(115deg, rgba(255, 154, 213, 0.16), rgba(143, 227, 255, 0.16) 30%, rgba(183, 156, 255, 0.14) 55%, rgba(139, 245, 196, 0.14) 78%, rgba(255, 224, 143, 0.16));
+  border-radius: 24px;
+  background: var(--ab-pearl), var(--ab-canvas);
+}
+
+/* header */
+.ab[data-ae="holo-iridescent"] .ab-brand { font-weight: 600; letter-spacing: calc(-0.02em * var(--ab-tr, 1)); }
+.ab[data-ae="holo-iridescent"] .ab-mark {
+  width: 30px; height: 30px; border-radius: 50%; color: var(--ab-chrome-ink); font-weight: 700;
+  background: radial-gradient(circle at 32% 26%, #fff 0, rgba(255, 255, 255, 0.55) 22%, transparent 46%), var(--ab-spec-conic);
+  box-shadow: inset -2px -3px 5px rgba(80, 60, 140, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 5px 12px -4px rgba(120, 90, 200, 0.5);
+}
+.ab[data-ae="holo-iridescent"] .ab-tag { font-size: 10px; letter-spacing: 0.24em; }
+.ab[data-ae="holo-iridescent"] .ab-rule { background: var(--ab-hair); }
+
+/* labels */
+.ab[data-ae="holo-iridescent"] .ab-label { font-size: 10.5px; font-weight: 500; letter-spacing: 0.24em; }
+.ab[data-ae="holo-iridescent"] .ab-n { color: var(--ab-ink); }
+
+/* hero: copy left, light and wide; the foil plane bleeds off the right edge */
+.ab[data-ae="holo-iridescent"] .ab-hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.ab[data-ae="holo-iridescent"] .ab-kicker { letter-spacing: 0.28em; font-size: 10.5px; }
+.ab[data-ae="holo-iridescent"] .ab-headline { font-weight: 300; letter-spacing: calc(-0.02em * var(--ab-tr, 1)); line-height: 1.04; position: relative; z-index: 2; }
+.ab[data-ae="holo-iridescent"] .ab-subcopy { margin-top: clamp(14px, 2cqw, 22px) !important; }
+.ab[data-ae="holo-iridescent"] .ab-hl {
+  color: var(--ho-hl-solid);
+  background: var(--ab-hl-fill); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  padding-right: 0.06em;
+}
+
+/* art: the foil plane and the bubble */
+.ab[data-ae="holo-iridescent"] .ab-art {
+  max-width: none; aspect-ratio: 1 / 0.92; justify-self: stretch;
+  margin-right: calc(var(--ab-pad) * -1);
+}
+.ab[data-ae="holo-iridescent"] .hoa { position: absolute; inset: 0; }
+.ab[data-ae="holo-iridescent"] .hof {
+  /* 100cqw: the plane still runs to the board edge, but no longer past it (124cqw cut the initial) */
+  position: absolute; left: 6cqw; top: 8cqw; width: 100cqw; aspect-ratio: 1.6; border-radius: 2.4cqw;
+  overflow: hidden; isolation: isolate; background: #ece8f1;
+  transform: perspective(900px) rotateX(16deg) rotate(-8deg); transform-origin: 0 50%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(120, 100, 160, 0.25),
+    0 3cqw 6cqw -2cqw rgba(60, 40, 110, 0.32), 0 1px 2px rgba(60, 40, 110, 0.2);
+}
+.ab[data-ae="holo-iridescent"] .hof > i { position: absolute; inset: 0; display: block; }
+.ab[data-ae="holo-iridescent"] .hof-fringe { background: var(--ho-fringe); }
+.ab[data-ae="holo-iridescent"] .hof-angle { background: var(--ho-angle); }
+/* a soft specular band, fixed to the card (not animated) */
+.ab[data-ae="holo-iridescent"] .hof-sheen { background: linear-gradient(118deg, transparent 30%, rgba(255, 255, 255, 0.45) 42%, transparent 56%); }
+.ab[data-ae="holo-iridescent"] .hof-mark {
+  position: absolute; right: 22%; bottom: 8%; font-family: var(--ab-font-h); font-weight: 600; font-size: 22cqw; line-height: 1;
+  color: transparent; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7), 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+.ab[data-ae="holo-iridescent"] .hob {
+  position: absolute; left: 0; top: 56cqw; width: 34cqw; height: 34cqw; overflow: visible;
+  filter: drop-shadow(0 1.2cqw 2cqw rgba(80, 60, 140, 0.16));
+}
+
+/* dark mode: strict black; the foil object stays pearl, the bubble reads brighter */
+.ab[data-ae="holo-iridescent"][data-mode="dark"] .hof { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3cqw 7cqw -2cqw rgba(0, 0, 0, 0.8); }
+
+/* palette: flat planes (strips), quiet hairline, no rainbow */
+.ab[data-ae="holo-iridescent"] .ab-swatches[data-kind="strips"] { border-radius: 16px; box-shadow: 0 0 0 1px var(--ab-hair); }
+.ab[data-ae="holo-iridescent"] .ab-sw-role { font-weight: 600; }
+/* strip captions: the "·" never ends a line, and they print at 0.92 so 11px holds on a bright primary */
+.ab[data-ae="holo-iridescent"] .ab-swatches[data-kind="strips"] :is(.ab-sw-job, .ab-sw-hex) { opacity: 0.92; }
+.ab[data-ae="holo-iridescent"] .ab-swatches[data-kind="strips"] .ab-sw-job { overflow-wrap: normal; text-wrap: balance; }
+
+/* panels: solid with a plain hairline; only the featured 01 card keeps the spectral edge */
+.ab[data-ae="holo-iridescent"] .ab-panel, .ab[data-ae="holo-iridescent"] .ab-list {
+  border: 1px solid var(--ab-hair); border-radius: 20px; background: var(--ab-card-solid);
+  box-shadow: inset 0 1px 0 var(--ab-hl-line);
+}
+.ab[data-ae="holo-iridescent"] .ab-card {
+  border: 2px solid transparent; border-radius: 20px; background: var(--ho-edge);
+  box-shadow: inset 0 1px 0 var(--ab-hl-line), var(--ab-lift);
+}
+.ab[data-ae="holo-iridescent"] .ab-panel { padding: clamp(18px, 2.8cqw, 26px); }
+
+/* 01 interface */
+.ab[data-ae="holo-iridescent"] .ab-seg { padding: 4px; border: 1px solid var(--ab-hair-strong); border-radius: 999px; background: transparent; }
+.ab[data-ae="holo-iridescent"] .ab-seg-btn { border-radius: 999px; color: var(--ab-muted); letter-spacing: 0.02em; }
+.ab[data-ae="holo-iridescent"] .ab-seg-btn[aria-pressed="true"] {
+  background: var(--ho-foil-s), var(--ab-chrome); color: var(--ab-chrome-ink); font-weight: 600;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(255, 255, 255, 0.7), 0 3px 8px -2px rgba(20, 20, 50, 0.3);
+}
+.ab[data-ae="holo-iridescent"] .ab-card-title { font-weight: 500; letter-spacing: calc(-0.03em * var(--ab-tr, 1)); }
+/* the main action: a solid primary with a thin spectral line along the top edge */
+.ab[data-ae="holo-iridescent"] .ab-cta {
+  /* solid primary (the label sits on it unchanged, sheen at 16% alpha) inside a 2px foil rim */
+  position: relative; overflow: hidden; padding: 12px 16px; border: 2px solid transparent; border-radius: 12px; font-weight: 600; letter-spacing: 0.02em;
+  background: var(--ho-sheen) padding-box, linear-gradient(var(--ab-primary), var(--ab-primary)) padding-box, var(--ab-spec-linear) border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 24px -12px var(--ab-cta-glow);
+  transition: filter 0.15s, transform 0.12s;
+}
+.ab[data-ae="holo-iridescent"] .ab-cta::before {
+  /* inset by the corner radius so the straight line never pokes past the rounded corners */
+  content: ""; position: absolute; left: 12px; right: 12px; top: 0; height: 1.5px;
+  background: var(--ab-spec-linear); pointer-events: none; display: none;
+}
+.ab[data-ae="holo-iridescent"] .ab-cta:hover { filter: brightness(1.08) saturate(1.05); }
+.ab[data-ae="holo-iridescent"] .ab-cta:active { transform: translateY(1px); filter: brightness(0.94); }
+
+/* 02 finish */
+.ab[data-ae="holo-iridescent"] .ab-fieldlabel { font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ab-muted); }
+.ab[data-ae="holo-iridescent"] .ab-input {
+  padding: 13px 16px; border: 1px solid var(--ab-hair-strong); border-radius: 12px;
+  background: color-mix(in srgb, var(--ab-canvas) 55%, var(--ab-card-solid));
+}
+.ab[data-ae="holo-iridescent"] .ab-input:focus {
+  border-color: transparent;
+  background: linear-gradient(var(--ab-card-solid), var(--ab-card-solid)) padding-box, var(--ab-spec-conic) border-box;
+  box-shadow: 0 0 0 3px rgba(183, 156, 255, 0.28);
+}
+.ab[data-ae="holo-iridescent"] .ab-switch {
+  width: 54px; height: 30px; border: 1px solid var(--ab-hair-strong);
+  background: color-mix(in srgb, var(--ab-ink) 7%, transparent);
+  transition: background-color 0.2s;
+}
+.ab[data-ae="holo-iridescent"] .ab-switch::before {
+  left: 3px; top: 3px; width: 22px; height: 22px; background: var(--ho-knob);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 5px rgba(20, 20, 50, 0.32);
+}
+.ab[data-ae="holo-iridescent"] .ab-switch:checked { background: var(--ab-primary); border-color: transparent; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25); }
+.ab[data-ae="holo-iridescent"] .ab-switch:checked::before { transform: translateX(24px); }
+/* states: three finishes shown as material samples, a 28px disc each (matte, pearl, foil) */
+.ab[data-ae="holo-iridescent"] .ab-states { gap: 10px; margin-top: 22px; }
+.ab[data-ae="holo-iridescent"] .ab-state-chip {
+  gap: 10px; padding: 6px 16px 6px 6px; font-size: 12px; font-weight: 500; letter-spacing: 0.04em; color: var(--ab-ink);
+  border: 1px solid var(--ab-hair); background: var(--ab-card-solid);
+}
+.ab[data-ae="holo-iridescent"] .ab-state-chip::before {
+  content: ""; flex: none; width: 28px; height: 28px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 1px 3px rgba(40, 30, 80, 0.2);
+}
+.ab[data-ae="holo-iridescent"] .ab-state-chip[data-s="0"]::before { background: color-mix(in srgb, var(--ab-ink) 12%, var(--ab-canvas)); }
+.ab[data-ae="holo-iridescent"] .ab-state-chip[data-s="1"]::before { background: radial-gradient(circle at 34% 28%, #fff, transparent 50%), linear-gradient(135deg, #ffffff, #efe6ff 40%, #e2f8ff 70%, #fff4f9); }
+.ab[data-ae="holo-iridescent"] .ab-state-chip[data-s="2"]::before {
+  background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.7), transparent 45%), var(--ho-fringe-s);
+}
+
+/* 03 in use: chrome hairlines, tiny spectral dots */
+.ab[data-ae="holo-iridescent"] .ab-list { padding: 4px clamp(16px, 2.6cqw, 24px); }
+.ab[data-ae="holo-iridescent"] .ab-row {
+  grid-template-columns: 9px minmax(0, 1fr) auto minmax(60px, 150px) 4.5ch;
+  gap: 4px clamp(12px, 2.2cqw, 20px); padding: 14px 2px; border: 0;
+  background:
+    linear-gradient(90deg, transparent, var(--ab-hair-strong) 18%, var(--ab-hair-strong) 82%, transparent) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, var(--ab-hl-line) 18%, var(--ab-hl-line) 82%, transparent) 0 1px / 100% 1px no-repeat;
+}
+.ab[data-ae="holo-iridescent"] .ab-row:first-child { background: none; }
+.ab[data-ae="holo-iridescent"] .ab-row:last-child { border: 0; }
+.ab[data-ae="holo-iridescent"] .ab-row-n { display: none; }
+.ab[data-ae="holo-iridescent"] .ab-av {
+  display: block; width: 9px; height: 9px; border-radius: 50%; font-size: 0; overflow: hidden;
+  background: var(--ab-spec-conic); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+.ab[data-ae="holo-iridescent"] .ab-row:nth-child(2) .ab-av { filter: hue-rotate(120deg); }
+.ab[data-ae="holo-iridescent"] .ab-row:nth-child(3) .ab-av { filter: hue-rotate(240deg); }
+.ab[data-ae="holo-iridescent"] .ab-row-name { font-weight: 500; }
+.ab[data-ae="holo-iridescent"] .ab-row-status { border: 1px solid var(--ab-hair-strong); background: transparent; font-size: 10.5px; letter-spacing: 0.04em; }
+.ab[data-ae="holo-iridescent"] .ab-row-bar { height: 4px; background: var(--ab-hair); }
+.ab[data-ae="holo-iridescent"] .ab-row-bar i { background: var(--ab-secondary); }
+
+/* footer */
+.ab[data-ae="holo-iridescent"] .ab-foot { border-top-color: var(--ab-hair); }
+.ab[data-ae="holo-iridescent"] .ab-dot {
+  width: 9px; height: 9px;
+  background: radial-gradient(circle at 34% 28%, #fff, transparent 55%), var(--ab-accent);
+  box-shadow: 0 0 0 2px var(--ab-card-solid), 0 0 0 3px var(--ab-hair-strong);
+}
+
+.ab[data-ae="holo-iridescent"] .ab-seg-btn:focus-visible, .ab[data-ae="holo-iridescent"] .ab-cta:focus-visible, .ab[data-ae="holo-iridescent"] .ab-switch:focus-visible {
+  outline: 2px solid var(--ab-primary-text); outline-offset: 3px;
+}
+
+@container ab (max-width: 600px) {
+  .ab[data-ae="holo-iridescent"] .ab-hero { grid-template-columns: minmax(0, 1fr); }
+  .ab[data-ae="holo-iridescent"] .ab-art { max-width: none; aspect-ratio: 1 / 0.78; margin-right: calc(var(--ab-pad) * -1); }
+  .ab[data-ae="holo-iridescent"] .hof { left: 6cqw; top: 8cqw; width: 108cqw; }
+  .ab[data-ae="holo-iridescent"] .hob { top: 40cqw; width: 32cqw; height: 32cqw; }
+  .ab[data-ae="holo-iridescent"] .ab-tag { letter-spacing: 0.1em; }
+  .ab[data-ae="holo-iridescent"] .ab-label, .ab[data-ae="holo-iridescent"] .ab-kicker { letter-spacing: 0.16em; }
+  .ab[data-ae="holo-iridescent"] .ab-row { grid-template-columns: 9px minmax(0, 1fr) auto 4.5ch; }
+  .ab[data-ae="holo-iridescent"] .ab-headline { text-wrap: balance; }
+}
+
+/* Built product screens: the same restrained foil on the nav pill, the avatar and the stat card rims; text stays on solid pearl */
+.ab.sb-ab[data-ae="holo-iridescent"] .sb-navi[aria-current] { background: var(--ho-foil-s), var(--ab-pri-tint); box-shadow: inset 3px 0 0 var(--ab-primary), inset 0 0 0 1px rgba(255, 255, 255, 0.6); color: var(--ab-ink); }
+.ab.sb-ab[data-ae="holo-iridescent"] .sb-me-av { background: var(--ho-foil-s), var(--ab-chrome); color: var(--ab-chrome-ink); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ab[data-ae="holo-iridescent"] .ab-cta:active { transform: none; }
+}
+
+/* deck: the foil plane carries the cover; on slide 06 it is shown at full size */
+.ab[data-ae="holo-iridescent"].ab-slide[data-slide="cover"] .ab-art { margin-right: 0; aspect-ratio: 1 / 0.8; }
+.ab[data-ae="holo-iridescent"].ab-slide .ab-deck-stage .ab-art { margin-right: 0; overflow: hidden; border-radius: 18px; }
+
+/* deck cover: the bubble moves to the plane's top-left corner, clear of the meta row below the art */
+.ab[data-ae="holo-iridescent"].ab-slide[data-slide="cover"] .hob { top: 0; left: 0; width: 28cqw; height: 28cqw; }
+/* deck 05: the Matte / Pearl / Foil chips sit in a fourth panel of their own (they floated unframed) */
+.ab[data-ae="holo-iridescent"].ab-slide .ab-deck-uistates {
+  padding: 16px 20px; border: 1px solid var(--ab-hair); border-radius: 20px; background: var(--ab-card-solid);
+  box-shadow: inset 0 1px 0 var(--ab-hl-line);
+}
+
+/* PNG / PDF export (js/brand-deck.js clones the slide into .deck-export-host for html2canvas). It cannot
+   draw the repeating radial fringes or the conic angle term, so the foil plane exported as a flat lilac
+   card: the export draws the fringes as a banded linear sweep of the same five film colors instead. */
+.deck-export-host .ab[data-ae="holo-iridescent"] .hof-fringe {
+  background: linear-gradient(118deg, rgba(255, 154, 213, 0.62), rgba(143, 227, 255, 0.62) 11%, rgba(183, 156, 255, 0.62) 22%,
+    rgba(139, 245, 196, 0.62) 33%, rgba(255, 224, 143, 0.62) 44%, rgba(255, 154, 213, 0.62) 55%, rgba(143, 227, 255, 0.62) 66%,
+    rgba(183, 156, 255, 0.62) 77%, rgba(139, 245, 196, 0.62) 88%, rgba(255, 224, 143, 0.62));
+}
+.deck-export-host .ab[data-ae="holo-iridescent"] .hof-angle { display: none; }
+/* html2canvas has no 3D transforms and offsets a transformed element's clipped children from its frame:
+   the export lays the plane flat so frame and fill line up */
+.deck-export-host .ab[data-ae="holo-iridescent"] .hof { transform: none; }
+
+/* ---- app UI (phone screens and the UI kit): the foil lives on components only (the selected
+   segment, the primary's spectral rim, the featured card's edge, avatars, the current tab). The
+   pearl wash behind the screen is board atmosphere, not app UI: phones sit on the plain canvas. ---- */
+.ab.sb-ab[data-ae="holo-iridescent"].sb-kit { background: var(--ab-canvas); }
+/* secondary and icon buttons: solid pearl with the chrome hairline, the primary's 12px corner */
+.ab.sb-ab[data-ae="holo-iridescent"].sb-kit .ab-type-apply {
+  border: 1px solid var(--ab-hair-strong); border-radius: 12px; background: var(--ab-card-solid); color: var(--ab-ink);
+  box-shadow: inset 0 1px 0 var(--ab-hl-line), 0 1px 2px rgba(20, 20, 50, 0.06);
+}
+.ab.sb-ab[data-ae="holo-iridescent"].sb-kit .ab-type-apply.sb-k-iconbtn { border-radius: 50%; }
+/* the primary's glow stays low on a phone */
+.ab.sb-ab[data-ae="holo-iridescent"].sb-kit .ab-cta { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 14px -8px var(--ab-cta-glow); }
+.ab.sb-ab[data-ae="holo-iridescent"].sb-kit .ab-seg-btn[aria-pressed="true"] { box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(255, 255, 255, 0.7), 0 2px 6px -2px rgba(20, 20, 50, 0.2); }
+/* avatars: the restrained foil over chrome, as the product screens' account avatar */
+.ab.sb-ab[data-ae="holo-iridescent"].sb-kit .sb-k-av { background: var(--ho-foil-s), var(--ab-chrome); color: var(--ab-chrome-ink); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7); }
+.ab.sb-ab[data-ae="holo-iridescent"].sb-kit .sb-k-avs .sb-k-av { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 0 0 2px var(--ab-canvas); }
+/* the foil word no longer clones its box per line: a cloned box stopped text-wrap: balance and left
+   "your pocket" as a short second line under a full first one */
+.ab.sb-ab[data-ae="holo-iridescent"].sb-kit .ab-hl { -webkit-box-decoration-break: slice; box-decoration-break: slice; }
+
+/* ==== classic version (data-ae="holo-iridescent--classic"): its app UI rules live here, since css/aesthetics/classic/ is generated ==== */
+/* ---- app UI (phone screens and the UI kit): foil only on components; phones sit on the plain
+   canvas, not the board's pearl wash. Secondary and icon buttons take the chrome hairline (the
+   1.5px ink outline read as a hard box); the foil word stops cloning its box so titles balance. ---- */
+.ab.sb-ab[data-ae="holo-iridescent--classic"].sb-kit { background: var(--ab-canvas); }
+.ab.sb-ab[data-ae="holo-iridescent--classic"].sb-kit .ab-type-apply {
+  border: 1px solid var(--ab-hair-strong); background: var(--ab-card-solid); color: var(--ab-ink);
+  box-shadow: inset 0 1px 0 var(--ab-hl-line), 0 1px 2px rgba(20, 20, 50, 0.06);
+}
+.ab.sb-ab[data-ae="holo-iridescent--classic"].sb-kit .ab-type-apply.sb-k-iconbtn { border-radius: 50%; }
+.ab.sb-ab[data-ae="holo-iridescent--classic"].sb-kit .ab-hl { -webkit-box-decoration-break: slice; box-decoration-break: slice; }
+
+/* UI kit: NN/g glossary components
+   Holo Iridescent: solid pearl surfaces with the chrome hairline, 12px controls and 16-20px panels, the
+   restrained foil wash only on selected / current states (the nav pill recipe), the spectral rim on the
+   one focal surface per component (dialog, pie), no shadow beyond the soft low lift. Static: the only
+   motion is the spinner's turn. */
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit {
+  --hk-foil: linear-gradient(115deg, rgba(255, 154, 213, 0.58), rgba(143, 227, 255, 0.58) 30%, rgba(183, 156, 255, 0.54) 55%, rgba(139, 245, 196, 0.54) 78%, rgba(255, 224, 143, 0.58));
+  --hk-sheen: linear-gradient(115deg, rgba(255, 154, 213, 0.16), rgba(143, 227, 255, 0.16) 30%, rgba(183, 156, 255, 0.14) 55%, rgba(139, 245, 196, 0.14) 78%, rgba(255, 224, 143, 0.16));
+  --hk-panel: 1px solid var(--ab-hair-strong);
+  --hk-lift: 0 14px 28px -14px rgba(20, 20, 50, 0.28);
+  --hk-sel-ring: inset 0 1px 0 #fff, 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+/* shared pieces */
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-ph { border-radius: 12px; background: var(--ab-pri-tint); color: var(--ab-primary-text); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-scrim { background: var(--hk-sheen), color-mix(in srgb, var(--ab-ink) 34%, transparent); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit :is(.sb-k-menu.sb-k-cmdmenu, .sb-k-listbox, .sb-k-combo .sb-k-menu) { border: var(--hk-panel); border-radius: 16px; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line), var(--hk-lift); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-cmdmenu li { border-radius: 10px; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-cmdmenu li:hover { background: color-mix(in srgb, var(--ab-pri-tint) 60%, transparent); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit :is(.sb-k-cmdmenu li.is-open, .sb-k-listbox li[aria-selected="true"]) { background: var(--hk-foil), var(--ab-pri-tint); box-shadow: inset 3px 0 0 var(--ab-primary), inset 0 0 0 1px rgba(255, 255, 255, 0.6); color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-cmdmenu li.is-danger { color: var(--sb-danger-text, var(--sb-danger)); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-cmdmenu li.sb-k-menu-sep { min-height: 0; height: 1px; padding: 0; margin: 6px 4px; border-radius: 0; background: var(--ab-hair-strong); box-shadow: 0 1px 0 var(--ab-hl-line); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-kbd { padding: 2px 7px; border: 1px solid var(--ab-hair-strong); border-radius: 6px; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line); color: var(--k-muted); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-pop-arrow { background: var(--ab-card-solid); border-color: var(--ab-hair-strong); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit mark.sb-k-match { border-radius: 4px; background: var(--hk-foil); color: inherit; font-weight: 600; }
+/* buttons and links */
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-split-main { border-radius: 12px 0 0 12px; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-split-more { min-width: 44px; border-radius: 0 12px 12px 0; border-left-color: rgba(255, 255, 255, 0.45); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-fab { display: grid; place-items: center; min-width: 56px; min-height: 56px; padding: 0; border: 2px solid transparent; border-radius: 50%; color: var(--ab-on-primary); cursor: pointer;
+  background: var(--hk-sheen) padding-box, linear-gradient(var(--ab-primary), var(--ab-primary)) padding-box, var(--ab-spec-linear) border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 20px -10px var(--ab-cta-glow); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-fab.sb-k-pressed { filter: brightness(0.94); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-link { color: var(--ab-primary-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--ab-primary-text) 55%, transparent); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-link.sb-k-pressed { color: var(--ab-ink); text-decoration-color: currentColor; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-link.sb-k-focus, .ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-link:focus-visible { border-radius: 4px; outline: 2px solid var(--ab-primary-text); outline-offset: 3px; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-icon { box-sizing: border-box; padding: 10px 14px; border: var(--hk-panel); border-radius: 14px; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-icon svg { color: var(--ab-primary-text); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-icon span { color: var(--k-muted); letter-spacing: 0.02em; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-backtop { min-height: 44px; border: 0; border-radius: 999px; background: var(--hk-foil), var(--ab-chrome); color: var(--ab-chrome-ink); cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 8px 16px -8px rgba(20, 20, 50, 0.4); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit :is(.sb-k-split-more, .sb-k-fab, .sb-k-backtop, .sb-k-step, .sb-k-day, .sb-k-pie-item, .sb-k-rb-btn, .sb-k-lb-close, .sb-k-lb-prev, .sb-k-lb-next):is(:focus-visible, .sb-k-focus) { outline: 2px solid var(--ab-primary-text); outline-offset: 3px; }
+/* inputs: stepper, knob, date field */
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-stepper { border: var(--hk-panel); border-radius: 999px; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line), 0 1px 2px rgba(20, 20, 50, 0.06); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-step { min-width: 44px; min-height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--ab-ink); cursor: pointer; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-step:hover:not(:disabled) { background: var(--ab-pri-tint); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-step:disabled { color: var(--k-muted); opacity: 0.5; cursor: not-allowed; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-step-val { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-knob-dial { border: 0; background: var(--ho-knob); box-shadow: var(--hk-sel-ring), 0 6px 12px -6px rgba(20, 20, 50, 0.4); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-knob-ind { border-radius: 999px; background: var(--ab-primary); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-knob-val { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-date-ico { color: var(--ab-primary-text); }
+/* calendar and wheel */
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-cal { border: var(--hk-panel); border-radius: 20px; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-cal-dow { color: var(--k-muted); letter-spacing: 0.16em; text-transform: uppercase; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-day { border: 0; border-radius: 50%; background: transparent; color: var(--ab-ink); font-variant-numeric: tabular-nums; cursor: pointer; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-day.is-out { color: var(--k-muted); opacity: 0.55; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-day.is-today { box-shadow: inset 0 0 0 1px var(--ab-primary-text); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-day.is-range { border-radius: 0; background: var(--hk-sheen), var(--ab-pri-tint); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-day:is(.is-sel, .is-start, .is-end) { background: var(--hk-foil), var(--ab-chrome); color: var(--ab-chrome-ink); font-weight: 600; box-shadow: var(--hk-sel-ring), 0 2px 6px -2px rgba(20, 20, 50, 0.2); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-day.is-start { border-radius: 50% 0 0 50%; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-day.is-end { border-radius: 0 50% 50% 0; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-wheel { border: var(--hk-panel); border-radius: 16px; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line); overflow: hidden; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-wheel-item { color: var(--k-muted); font-variant-numeric: tabular-nums; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-wheel-item.is-sel { color: var(--ab-ink); font-weight: 600; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-wheel-band { border-block: var(--hk-panel); border-radius: 10px; background: var(--hk-sheen); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); }
+/* disclosure and collections */
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-accordion { border: var(--hk-panel); border-radius: 20px; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line); overflow: hidden; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-acc + .sb-k-acc { border-top: var(--hk-panel); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-acc-sum { font-weight: 600; color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-acc[open] > .sb-k-acc-sum { background: var(--hk-sheen); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-acc-chev { color: var(--ab-primary-text); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-acc-body { color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-car-card { border: var(--hk-panel); border-radius: 16px; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line); overflow: hidden; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-dots i { background: var(--ab-hair-strong); border-radius: 999px; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-dots i.is-on { background: var(--ab-primary); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-mx-tile { border: var(--hk-panel); border-radius: 14px; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line); overflow: hidden; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-mx-tile > :not(.sb-k-ph) { box-sizing: border-box; padding: 4px 8px; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-lightbox { border-radius: 16px; background: color-mix(in srgb, var(--ab-ink) 88%, transparent); color: var(--ab-canvas); overflow: hidden; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-lb-img.sb-k-ph { border-radius: 12px; background: color-mix(in srgb, var(--ab-canvas) 10%, var(--ab-ink)); color: var(--ab-canvas); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit :is(.sb-k-lb-close, .sb-k-lb-prev, .sb-k-lb-next) { min-width: 44px; min-height: 44px; border: 0; border-radius: 50%; background: var(--ab-chrome); color: var(--ab-chrome-ink); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7); cursor: pointer; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-lb-cap { color: var(--ab-canvas); letter-spacing: 0.02em; }
+/* floating surfaces */
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-dialog { border: 2px solid transparent; border-radius: 20px; background: var(--ho-edge); box-shadow: inset 0 1px 0 var(--ab-hl-line), var(--hk-lift); color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-dialog-t { font-weight: 500; letter-spacing: calc(-0.03em * var(--ab-tr, 1)); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-side { border: var(--hk-panel); border-right: 0; border-radius: 20px 0 0 20px; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line), -12px 0 24px -16px rgba(20, 20, 50, 0.3); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-pop { border: var(--hk-panel); border-radius: 16px; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line), var(--hk-lift); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-tip { border-radius: 16px; box-shadow: inset 0 3px 0 -1px var(--ab-primary), var(--hk-lift); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-tooltip { border: var(--hk-panel); border-radius: 10px; background: var(--ab-card-solid); color: var(--ab-ink); font-weight: 500; box-shadow: inset 0 1px 0 var(--ab-hl-line), 0 8px 16px -10px rgba(20, 20, 50, 0.3); }
+/* navigation */
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-navbar { border: var(--hk-panel); border-radius: 16px; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-nb-links a { border-radius: 999px; color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit :is(.sb-k-nb-links a, .sb-k-nm-item, .sb-k-anchors a)[aria-current], .ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-anchors a.is-on { background: var(--hk-foil), var(--ab-pri-tint); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); color: var(--ab-ink); font-weight: 600; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-nm-item { border-radius: 12px; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-nm-item[aria-current] { box-shadow: inset 3px 0 0 var(--ab-primary), inset 0 0 0 1px rgba(255, 255, 255, 0.6); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-nm-children { margin-left: 18px; border-left: var(--hk-panel); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-drawer { border: var(--hk-panel); border-left: 0; border-radius: 0 20px 20px 0; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line), 12px 0 24px -16px rgba(20, 20, 50, 0.3); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-crumbs { display: inline-block; max-width: 100%; box-sizing: border-box; padding: 0 12px; border: var(--hk-panel); border-radius: 999px; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-crumbs a { color: var(--ab-primary-text); letter-spacing: 0.02em; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-crumbs [aria-current="page"] { padding: 2px 10px; border-radius: 999px; background: var(--hk-foil), var(--ab-chrome); color: var(--ab-chrome-ink); font-weight: 600; box-shadow: var(--hk-sel-ring); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-crumb-sep { color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-anchors a { border-radius: 999px; color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-sbar { border-radius: 999px; background: color-mix(in srgb, var(--ab-ink) 8%, var(--ab-canvas)); box-shadow: inset 0 0 0 1px var(--ab-hair); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-sbar-thumb { border-radius: 999px; background: var(--hk-foil), var(--ab-chrome); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 1px 3px rgba(20, 20, 50, 0.25); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-mega-panel { border: var(--hk-panel); border-radius: 16px; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line), var(--hk-lift); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-mega-col a { color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-menubar { border: var(--hk-panel); border-radius: 999px; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-menubar [role="menuitem"] { border: 0; border-radius: 999px; background: transparent; color: var(--ab-ink); cursor: pointer; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-menubar [role="menuitem"][aria-expanded="true"] { background: var(--hk-foil), var(--ab-chrome); color: var(--ab-chrome-ink); font-weight: 600; box-shadow: var(--hk-sel-ring), 0 2px 6px -2px rgba(20, 20, 50, 0.2); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-ribbon { border: var(--hk-panel); border-radius: 16px; background: var(--ab-card-solid); box-shadow: inset 0 1px 0 var(--ab-hl-line); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-ribbon .sb-k-tabs { padding-inline: 14px; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-rb-groups { padding: 8px 14px; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-rb-group + .sb-k-rb-group { border-left: var(--hk-panel); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-rb-btn { border: 0; border-radius: 12px; background: transparent; color: var(--ab-ink); cursor: pointer; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-rb-btn:hover { background: var(--ab-pri-tint); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-rb-label { color: var(--k-muted); letter-spacing: 0.02em; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-pie { border: 2px solid transparent; border-radius: 50%; background: var(--ho-edge); box-shadow: inset 0 1px 0 var(--ab-hl-line), var(--hk-lift); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-pie-hub { border-radius: 50%; background: var(--ho-knob); box-shadow: var(--hk-sel-ring); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-pie-item { border: var(--hk-panel); border-radius: 50%; background: var(--ab-card-solid); color: var(--ab-ink); box-shadow: inset 0 1px 0 var(--ab-hl-line); cursor: pointer; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-pie-item.is-on { border-color: transparent; background: var(--hk-foil), var(--ab-chrome); color: var(--ab-chrome-ink); box-shadow: var(--hk-sel-ring); }
+/* loading: a spectral ring that turns, and a static pearl skeleton (nothing shimmers) */
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-spin { border: 3px solid transparent; border-radius: 50%; background: linear-gradient(var(--ab-canvas), var(--ab-canvas)) padding-box, var(--ab-spec-conic) border-box; animation: sbhk-turn 1.2s linear infinite; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-spinner > span { color: var(--k-muted); letter-spacing: 0.02em; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit :is(.sb-k-skel-av, .sb-k-skel-line, .sb-k-skel-block) { background: var(--hk-sheen), color-mix(in srgb, var(--ab-ink) 7%, var(--ab-canvas)); box-shadow: inset 0 0 0 1px var(--ab-hair); }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-skel-av { border-radius: 50%; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-skel-line { border-radius: 999px; }
+.ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-skel-block { border-radius: 14px; }
+@keyframes sbhk-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .ab.sb-ab:is([data-ae="holo-iridescent"], [data-ae="holo-iridescent--classic"]).sb-kit .sb-k-spin { animation: none; }
+}
+
+/* ---------------------------------------------------------------------
+   UI kit signature (Holo Iridescent; the plain key only, Classic keeps the rules above)
+   Shape:     machined pearl. 10-12px on controls and fields (not pills), 22px containers; pills only for the
+              small selected lozenges and the badges. Checkbox and radio are 7px / round beads.
+   Edge:      a chrome hairline (--ab-hair-strong) plus a white bevel on the top edge. The one focal element
+              of a component gets the spectral rim (a 1px foil border).
+   Surface:   pearl fill (--ab-card-solid); fields are recessed pearl wells (inset shadow); cells are pearl
+              plates with a foil hairline across the top.
+   Type:      widest tracking in the kit: caps at 0.14-0.16em on field labels, state labels, tags and group
+              labels; weights 500 / 600; tabular numerals.
+   Field:     recessed well with a bevel; focus swaps the rim for the foil.
+   Controls:  checkbox = pearl bevel, foil fill with an ink tick; radio = pearl bead, foil ring with an ink
+              dot; toggle = chrome groove with a pearl bead, foil when on; slider = chrome groove, foil
+              fill, chrome bead with a spectral ring; stepper = pearl capsule split by hairlines;
+              segmented = recessed groove, selected is a raised pearl with the foil rim.
+   Selection: one signal, the foil wash (--hk-foil over the primary tint) with the white rim; vertical lists
+              add the 3px primary edge.
+   Pressed / focus / disabled: sink (inset bevel reverses) / ink ring + foil halo / matte (no bevel, flat chrome).
+   Overlays:  pearl plates with the spectral rim on the focal one, 20px corners, the low lift.
+------------------------------------------------------------------------ */
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] { --hk-well: color-mix(in srgb, var(--ab-ink) 4.5%, var(--ab-card-solid)); --hk-well-sh: inset 0 2px 4px rgba(20, 20, 50, 0.12), inset 0 -1px 0 rgba(255, 255, 255, 0.7); --hk-bevel: inset 0 1px 0 var(--ab-hl-line), inset 0 -1px 0 rgba(20, 20, 50, 0.06); --sb-focus-offset: 2px; }
+
+/* page chrome: pearl plates with a foil hairline across the top */
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-group > .ab-labelrow .ab-label { letter-spacing: 0.16em; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-cell, .ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-layout { gap: 18px; padding: 22px; border: var(--hk-panel); border-radius: 22px; background: var(--ab-spec-linear) top / 100% 2px no-repeat, var(--ab-card-solid); box-shadow: var(--hk-bevel); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-cell:target { border-color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-name { font-weight: 600; letter-spacing: calc(-0.02em * var(--ab-tr, 1)); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-ios-tag { padding: 3px 9px; border: var(--hk-panel); border-radius: 999px; background: var(--ab-card-solid); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; box-shadow: var(--hk-bevel); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-ios .sb-k-ios-tag { background: var(--ab-card-solid); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-ios[data-ios="native"] .sb-k-ios-tag { border-color: transparent; background: var(--hk-foil), var(--ab-chrome); color: var(--ab-chrome-ink); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-ios .sb-k-ios-tag.sb-k-web-tag { background: var(--ab-card-solid); border-color: var(--ab-hair-strong); border-style: dashed; box-shadow: none; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-slabel { font-weight: 600; letter-spacing: 0.16em; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-slabel::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; vertical-align: 1px; background: var(--ab-spec-linear); box-shadow: 0 0 0 1px var(--ab-hair-strong); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-typescale { border-top: var(--hk-panel); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-type-meta b, .ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-swatch b, .ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-gl-term b { letter-spacing: 0.04em; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-chip { border: var(--hk-panel); border-radius: 14px; box-shadow: var(--hk-bevel); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-gl { border-top: var(--hk-panel); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-gl-link { border: var(--hk-panel); background: var(--ab-card-solid); box-shadow: var(--hk-bevel); letter-spacing: 0.04em; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-gl-link:hover, .ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-gl-link:focus-visible { background: var(--hk-foil), var(--ab-pri-tint); }
+
+/* actions: pearl keys; the primary keeps its spectral rim */
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .ab-type-apply.sb-k-btn2 { border-radius: 12px; background: var(--ab-card-solid); box-shadow: var(--hk-bevel), 0 1px 2px rgba(20, 20, 50, 0.08); font-weight: 600; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .ab-type-apply.sb-k-iconbtn { border-radius: 12px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .ab-cta.sb-k-btn { border-radius: 12px; font-weight: 600; letter-spacing: 0.01em; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] :is(.ab-cta.sb-k-btn, .ab-type-apply.sb-k-btn2, .ab-type-apply.sb-k-iconbtn).sb-k-pressed { box-shadow: inset 0 3px 6px rgba(20, 20, 50, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.3); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] :is(.ab-type-apply.sb-k-btn2, .ab-type-apply.sb-k-iconbtn).sb-k-pressed { background: var(--hk-well); box-shadow: var(--hk-well-sh); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] :is(.ab-cta.sb-k-btn, .ab-type-apply.sb-k-btn2):disabled { background: var(--hk-well); background-image: none; border-color: var(--ab-hair); box-shadow: none !important; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-danger { border-radius: 12px; font-weight: 600; box-shadow: var(--hk-bevel); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-textbtn { font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 15px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-fab { border-radius: 50%; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-fabbox { border: var(--hk-panel); border-radius: 22px; background: var(--hk-well); box-shadow: var(--hk-well-sh); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-icon span { text-transform: uppercase; letter-spacing: 0.12em; font-size: 10px; }
+
+/* inputs: recessed wells, the foil rim on focus */
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-field .ab-fieldlabel, .ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-selectwrap .ab-fieldlabel { letter-spacing: 0.16em; font-weight: 600; text-transform: uppercase; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] :is(.sb-k-field, .sb-k-search, .sb-k-selectwrap) .ab-input { border: 1px solid var(--ab-hair-strong); border-radius: 10px; background: var(--hk-well); box-shadow: var(--hk-well-sh); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] :is(.sb-k-field, .sb-k-search).is-focus .ab-input { border-color: transparent !important; background: linear-gradient(var(--ab-card-solid), var(--ab-card-solid)) padding-box, var(--ab-spec-linear) border-box; box-shadow: 0 0 0 2px var(--ab-card-solid), 0 0 0 3px var(--ab-ink), 0 0 14px color-mix(in srgb, var(--ab-primary) 30%, transparent) !important; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-field.is-error .ab-input { box-shadow: var(--hk-well-sh), 0 0 0 3px color-mix(in srgb, var(--sb-danger) 22%, transparent) !important; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-field .ab-input:disabled { background: var(--ab-card-solid); box-shadow: none; border-style: dashed; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-menu { border-radius: 14px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-menu li { border-radius: 10px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-listbox { background: var(--hk-well); box-shadow: var(--hk-well-sh); }
+/* checkbox and radio: pearl beads, foil when chosen */
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-box { border: 1px solid color-mix(in srgb, var(--ab-ink) 52%, transparent); background: var(--ab-card-solid); box-shadow: var(--hk-bevel), 0 1px 2px rgba(20, 20, 50, 0.12); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-box[type="checkbox"] { border-radius: 7px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-box:checked { border-color: var(--ab-ink); background: var(--hk-foil), var(--ab-pri-tint); box-shadow: var(--hk-bevel); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-box[type="checkbox"]:checked::after { border-color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-box[type="radio"]:checked::after { background: var(--ab-ink); }
+/* toggle: a chrome groove with a pearl bead */
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .ab-switch { width: 52px; height: 30px; border-radius: 999px; background: var(--hk-well); box-shadow: var(--hk-well-sh), 0 0 0 1px var(--ab-hair-strong); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .ab-switch::before { left: 3px; top: 3px; width: 24px; height: 24px; background: var(--ho-knob); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 0 0 1px var(--ab-hair-strong), 0 2px 4px rgba(20, 20, 50, 0.3); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .ab-switch:checked { background: var(--hk-foil), var(--ab-pri-tint); box-shadow: var(--hk-well-sh), 0 0 0 1px var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .ab-switch:checked::before { transform: translateX(22px); background: var(--ho-knob); }
+/* segmented: a recessed groove, the selected segment a raised pearl */
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .ab-seg { padding: 4px; border: 1px solid var(--ab-hair-strong); border-radius: 14px; background: var(--hk-well); box-shadow: var(--hk-well-sh); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .ab-seg-btn { border-radius: 10px; font-weight: 500; letter-spacing: 0.04em; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .ab-seg-btn[aria-pressed="true"] { background: var(--hk-foil), var(--ab-card-solid); color: var(--ab-ink); font-weight: 600; box-shadow: var(--hk-bevel), 0 0 0 1px var(--ab-hair-strong), 0 2px 5px -1px rgba(20, 20, 50, 0.22); }
+/* stepper: a pearl capsule split by hairlines */
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-stepper { gap: 0; border-radius: 14px; box-shadow: var(--hk-bevel); overflow: hidden; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-step { border-radius: 0; background: var(--ab-card-solid); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-step-val { align-self: stretch; display: grid; place-items: center; min-width: 48px; border-inline: var(--hk-panel); background: var(--hk-well); box-shadow: var(--hk-well-sh); }
+/* slider: a chrome groove, foil fill, a chrome bead with the spectral ring */
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] input.sb-k-range::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--ab-primary-text) 0, var(--ab-primary-text) 0) 0 0 / var(--v, 50%) 2px no-repeat, linear-gradient(90deg, color-mix(in srgb, var(--ab-primary) 38%, var(--ab-pri-tint)) var(--v, 50%), var(--hk-well) var(--v, 50%)); box-shadow: inset 0 1px 3px rgba(20, 20, 50, 0.22), 0 0 0 1px var(--ab-hair-strong); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] input.sb-k-range::-moz-range-track { height: 8px; border-radius: 999px; background: linear-gradient(90deg, color-mix(in srgb, var(--ab-primary) 38%, var(--ab-pri-tint)) var(--v, 50%), var(--hk-well) var(--v, 50%)); box-shadow: inset 0 1px 3px rgba(20, 20, 50, 0.22), 0 0 0 1px var(--ab-hair-strong); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] input.sb-k-range::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -10px; border: 3px solid transparent; border-radius: 50%; background: var(--ho-knob) padding-box, var(--ab-spec-conic) border-box; box-shadow: 0 0 0 1px var(--ab-hair-strong), 0 2px 6px rgba(20, 20, 50, 0.3); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] input.sb-k-range::-moz-range-thumb { width: 22px; height: 22px; border: 3px solid transparent; border-radius: 50%; background: var(--ho-knob) padding-box, var(--ab-spec-conic) border-box; box-shadow: 0 0 0 1px var(--ab-hair-strong), 0 2px 6px rgba(20, 20, 50, 0.3); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-slider-h span:first-child { letter-spacing: 0.04em; font-weight: 500; }
+
+/* pickers */
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-cal, .ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-wheel { border-radius: 22px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-day { border-radius: 12px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-day.is-start { border-radius: 12px 0 0 12px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-day.is-end { border-radius: 0 12px 12px 0; }
+
+/* containers */
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .ab-card.sb-k-card { border-radius: 22px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] :is(.ab-list.sb-k-list, .sb-k-accordion) { border-radius: 22px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-av { border-radius: 14px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-car-card { border-radius: 22px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-mx-tile { border-radius: 16px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-ph { border-radius: 12px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-callout { border: var(--hk-panel); border-left: 4px solid var(--tone-ico); border-radius: 14px; background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 14%, var(--ab-card-solid)), var(--ab-card-solid)); box-shadow: var(--hk-bevel); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-callout b { letter-spacing: 0.02em; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-divider .ab-rule { height: 2px; background: var(--ab-spec-linear); opacity: 0.8; }
+
+/* overlays */
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-sheet { border: var(--hk-panel); border-bottom: 0; border-radius: 26px 26px 0 0; background: var(--ab-spec-linear) top / 100% 2px no-repeat, var(--ab-card-solid); box-shadow: var(--hk-bevel), var(--hk-lift); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-grab { width: 44px; height: 5px; background: var(--ab-spec-linear); box-shadow: 0 0 0 1px var(--ab-hair-strong); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-toast { border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), var(--hk-lift); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-tooltip { letter-spacing: 0.04em; }
+
+/* navigation: the foil wash marks the current item; tabs are a recessed rail */
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-topbar { border-bottom: var(--hk-panel); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-tabbarbox { border: var(--hk-panel); border-radius: 22px; background: var(--ab-card-solid); box-shadow: var(--hk-bevel); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-tab[aria-current]::before { background: var(--ab-spec-linear); box-shadow: 0 0 0 1px var(--ab-ink); width: 22px; margin-left: -11px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-tabs { flex-wrap: nowrap; gap: 2px; padding: 4px; width: auto; max-width: 100%; border: 1px solid var(--ab-hair-strong); border-radius: 14px; background: var(--hk-well); box-shadow: var(--hk-well-sh); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-tabs [role="tab"] { padding: 0 10px; border-radius: 10px; font-weight: 500; letter-spacing: 0.02em; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-tabs [role="tab"][aria-selected="true"] { background: var(--hk-foil), var(--ab-card-solid); box-shadow: var(--hk-bevel), 0 0 0 1px var(--ab-hair-strong), 0 2px 5px -1px rgba(20, 20, 50, 0.22); font-weight: 600; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-tabs [role="tab"][aria-selected="true"]::after { content: none; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-navbar { border-radius: 14px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-nb-links a { border-radius: 10px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-backtop { border-radius: 14px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-scrollbox { border: var(--hk-panel); border-radius: 18px; box-shadow: var(--hk-well-sh); }
+
+/* menus */
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] :is(.sb-k-cmdmenu, .sb-k-combo .sb-k-menu) { border-radius: 14px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-ctxbox { border: var(--hk-panel); border-radius: 22px; background: var(--hk-well); box-shadow: var(--hk-well-sh); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-menubar { border-radius: 14px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-menubar [role="menuitem"] { border-radius: 10px; letter-spacing: 0.02em; }
+
+/* feedback */
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] :is(.sb-k-badge, .sb-k-count) { letter-spacing: 0.1em; text-transform: uppercase; font-size: 11px; box-shadow: var(--hk-bevel); border: var(--hk-panel); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-badge { background: var(--hk-foil), var(--ab-chrome); color: var(--ab-chrome-ink); border-color: transparent; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-count.is-accent { background: var(--hk-foil), var(--ab-chrome); color: var(--ab-chrome-ink); border-color: transparent; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-count { background: var(--ab-card-solid); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-row-inline .ab-fit { border: var(--hk-panel); box-shadow: var(--hk-bevel); letter-spacing: 0.08em; text-transform: uppercase; font-size: 11px; }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .ab-row-bar.sb-k-bar { border-radius: 999px; background: var(--hk-well); box-shadow: var(--hk-well-sh), 0 0 0 1px var(--ab-hair-strong); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .ab-row-bar.sb-k-bar i { border-radius: 999px; background: var(--ab-spec-linear); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 0 1px color-mix(in srgb, var(--ab-ink) 45%, transparent); }
+.ab.sb-ab.sb-kit[data-ae="holo-iridescent"] .sb-k-emptyico { background: var(--hk-foil), var(--ab-chrome); color: var(--ab-chrome-ink); box-shadow: var(--hk-bevel), 0 0 0 1px var(--ab-hair-strong); }

@@ -1,0 +1,259 @@
+/* ---------------------------------------------------------------------
+   brand-deck.css — the Brand deck (js/brand-deck.js).
+
+   Part 1: the grid of slide cards in the app (scaled 1280x720 frames).
+   Part 2: neutral slide styles. Every slide is a `.ab.ab-slide[data-ae]` root,
+   so the aesthetic's own css/aesthetics/<key>.css already styles the shared
+   `.ab-*` classes inside it. These rules use board tokens only (--ab-*) plus
+   --dk-r (container radius from the aesthetic's shape preset). An aesthetic may
+   restyle any `.ab-deck-*` class with `.ab[data-ae="key"].ab-slide ...` rules.
+   Specificity note: `.ab.ab-slide[data-ae]` (0,3,0) is used where a slide must
+   win over the board's per-hero rules; this file loads after the aesthetics.
+------------------------------------------------------------------------ */
+
+/* ======================= Part 1: cards in the app ======================= */
+
+.deck-title { min-width: 0; }
+.deck-desc { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+.deck-actions { display: flex; gap: 8px; flex: none; }
+.deck-grid:empty { min-height: 50vh; }
+.deck-card[data-slide="cover"] { grid-column: 1 / -1; }
+.deck-card:hover { transform: none; }
+/* Scaled with a transform (bdZoomCards sets --deck-z), not CSS zoom: WebKit's minimum font
+   size would draw zoomed labels at 9px. The negative margins give the frame the scaled size in
+   the card's layout. */
+.deck-frame {
+  --deck-z: 0.4;
+  width: 1280px; height: 720px; transform: scale(var(--deck-z)); transform-origin: 0 0;
+  margin: 0 calc(1280px * (var(--deck-z) - 1)) calc(720px * (var(--deck-z) - 1)) 0;
+  pointer-events: none; user-select: none;
+}
+.deck-frame .ab { border-radius: 0; }
+
+/* Off-screen host for the 1280x720 export clone (html2canvas). */
+/* On screen (left 0) but invisible: html2canvas paints box-shadows wrongly (outer ones over the element,
+   inset ones as a tint) when the clone sits far off screen. */
+.deck-export-host { position: fixed; left: 0; top: 0; z-index: -1; opacity: 0; width: 1280px; height: 720px; overflow: hidden; pointer-events: none; }
+
+@media (max-width: 760px) {
+  .slides.deck .section-head { flex-wrap: wrap; row-gap: 10px; }
+  .deck-title { flex: 1 1 100%; }
+  .deck-actions { flex-wrap: wrap; }
+  .deck-card[data-slide="cover"] { grid-column: auto; }
+}
+
+/* ======================= Part 2: the slides ======================= */
+
+.ab.ab-slide { width: 1280px; height: 720px; border-radius: 0; overflow: clip; }
+.ab.ab-slide[data-ae] > .ab-in.ab-slide-in {
+  display: flex; flex-direction: column; height: 100%; padding: 34px 56px 26px;
+}
+.ab-slide-in { overflow: clip; }
+.ab-slide-in > .ab-head { flex: none; padding-bottom: 16px; }
+.ab-slide-in > .ab-rule { flex: none; }
+.ab-slide-body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding: 22px 0 16px; }
+.ab-slide-body > * { flex: 1 1 auto; min-height: 0; }
+.ab.ab-slide[data-ae] .ab-slide-foot { flex: none; margin-top: 0; padding-top: 12px; }
+/* z-index 1, below .ab-in (z-index 1, later in the DOM): an aesthetic's wallpaper layer on the
+   slide root (a z-index 0 ::before / ::after) must not paint over the pattern band or strip. */
+.ab-deck-pattern { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+
+/* Aesthetics that draw their headline inside the art (Mixed Type, Rebus) hide
+   the real .ab-headline with a visually-hidden rule. Deck headings are real text.
+   They stay `relative` (not static) so an aesthetic's tracking boxes and labels
+   (Blob Tracking's ::before/::after) anchor to the heading, as on the board. */
+.ab.ab-slide[data-ae] .ab-headline.ab-deck-h,
+.ab.ab-slide[data-ae] .ab-headline.ab-deck-sample,
+.ab.ab-slide[data-ae] .ab-headline.ab-deck-aa,
+.ab.ab-slide[data-ae] .ab-headline.ab-deck-screentitle {
+  position: relative; width: auto; height: auto; padding: 0; overflow: visible; clip: auto; clip-path: none;
+  white-space: normal; display: block;
+}
+/* A scale sample is one line as wide as its row: an aesthetic's headline max-width in em
+   (Frutiger Aero's 11.2em) shrinks with the font, so bdFitSamples could never fit a wide face. */
+.ab.ab-slide[data-ae] .ab-deck-scale[data-face="h"] .ab-deck-sample { white-space: nowrap; max-width: none; }
+/* An aesthetic may place its hero headline on a grid line (Editorial: column 1, row 2).
+   Deck headings sit in their own grids and flows: never inherit that placement. */
+.ab.ab-slide[data-ae] .ab-headline.ab-deck-h,
+.ab.ab-slide[data-ae] .ab-headline.ab-deck-sample,
+.ab.ab-slide[data-ae] .ab-headline.ab-deck-aa,
+.ab.ab-slide[data-ae] .ab-headline.ab-deck-screentitle { grid-column: auto; grid-row: auto; }
+
+/* Slide headlines: the aesthetic's headline styling, sized here. --dk-fs is the
+   base px; display scale and the fit pass (--ab-hs) multiply it. */
+.ab.ab-slide[data-ae] .ab-headline.ab-deck-h {
+  margin: 0; font-size: calc(var(--dk-fs, 60px) * var(--ab-hs, 1) * var(--ab-display, 1));
+  line-height: 1; max-width: 100%;
+}
+.ab.ab-slide[data-ae] .ab-deck-sample,
+.ab.ab-slide[data-ae] .ab-deck-aa { display: block; margin: 0; font-size: var(--dk-fs, 32px); line-height: 1.1; overflow-wrap: anywhere; }
+/* The specimen "Aa" keeps air above and below its line box (the rule above would zero it), so a tall
+   or deep face never reaches the label over it or the face name under it. */
+.ab.ab-slide[data-ae] .ab-deck-aa { margin: 20px 0 22px; line-height: 1.12 !important; }
+
+/* 01 Cover: the board hero, centred in the slide */
+.ab-deck-cover { display: flex; flex-direction: column; justify-content: safe center; }
+.ab-deck-cover .ab-hero { padding-top: 0; padding-bottom: 0; flex: 1 1 auto; }
+.ab.ab-slide[data-hero="poster"] .ab-deck-cover .ab-hero { padding-bottom: clamp(70px, 14cqw, 170px); }
+.ab.ab-slide[data-slide="cover"][data-hero]:not([data-hero="poster"]) .ab-deck-cover .ab-hero { padding-top: 0; padding-bottom: 0; gap: clamp(14px, 2cqw, 24px); }
+.ab.ab-slide[data-slide="cover"][data-cover-side] .ab-deck-cover .ab-hero { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); justify-items: stretch; align-items: center; }
+.ab.ab-slide[data-slide="cover"][data-cover-side] .ab-deck-cover .ab-hero-copy { max-width: none; width: auto; text-align: left; }
+.ab.ab-slide[data-slide="cover"][data-cover-side] .ab-deck-cover .ab-art { justify-self: end; width: 100%; max-width: none; }
+.ab.ab-slide[data-slide="cover"][data-hero="scene"] .ab-art { --ab-art-ratio: 2.7 / 1; }
+.ab.ab-slide[data-slide="cover"][data-hero="scene"] .ab-hero-copy { margin: 0 0 28px 44px; }
+/* A hero that dissolves into the board's grid (display: contents, Bento) is a plain split here. */
+.ab.ab-slide[data-slide="cover"][data-cover-flat] .ab-deck-cover .ab-hero { display: grid; }
+.ab.ab-slide[data-slide="cover"][data-cover-flat] .ab-deck-cover .ab-hero > .ab-hero-copy,
+.ab.ab-slide[data-slide="cover"][data-cover-flat] .ab-deck-cover .ab-hero > .ab-art { grid-column: auto; }
+.ab.ab-slide[data-slide="cover"][data-cover-flat] .ab-deck-cover .ab-hero > .ab-hero-copy { min-height: 0; }
+/* Round 6 hero on the cover: bleed sits side by side (its art goes to the right, inside the
+   slide margins). */
+.ab.ab-slide[data-slide="cover"][data-hero="bleed"] .ab-deck-cover .ab-hero { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; }
+.ab.ab-slide[data-slide="cover"][data-hero="bleed"] .ab-deck-cover .ab-hero > .ab-art { order: 0; margin-inline: 0; justify-self: end; width: 100%; aspect-ratio: var(--ab-art-ratio, 4 / 3); }
+
+/* Cover pattern band (D1): full width along the bottom, 132px, a 1px line on its
+   top edge. The content sits above it. Without a band the cover is unchanged. */
+.pt-deck-band { position: absolute; left: 0; right: 0; bottom: 0; height: 132px; box-sizing: border-box; border-top: 1px solid var(--ab-line); overflow: hidden; }
+.pt-deck-band img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.ab.ab-slide[data-slide="cover"]:has(> .ab-deck-pattern > .pt-deck-band) > .ab-in.ab-slide-in { padding-bottom: 158px; }
+
+/* Slide chrome and labels: nothing on a slide is smaller than 12px (the aesthetics'
+   own label sizes are tuned for a 900px board). */
+.ab.ab-slide[data-ae] .ab-label,
+.ab.ab-slide[data-ae] .ab-tag, .ab.ab-slide[data-ae] .ab-tag-pre, .ab.ab-slide[data-ae] .ab-tag b { font-size: 12px; }
+/* :where() keeps this at (0,2,0), so an aesthetic's own foot rules win (bdMinText keeps the 12px floor). */
+:where(.ab.ab-slide[data-ae]) .ab-slide-foot .ab-motto, :where(.ab.ab-slide[data-ae]) .ab-slide-foot .ab-infl { font-size: 12px; }
+/* Labels inside slides read left to right with their content (Neo Deco centers its labels on the board). */
+.ab.ab-slide[data-ae] .ab-slide-body .ab-label:not(.ab-deck-cellname) { text-align: left; }
+/* Brand names: never ellipsized or clipped (the board's .ab-wordmark is nowrap + ellipsis).
+   bdFitBrandName shrinks a name that still does not fit its box. */
+.ab.ab-slide[data-ae] .ab-wordmark { overflow: visible; text-overflow: clip; min-width: 0; }
+.ab.ab-slide[data-ae] .ab-head > .ab-brand { min-width: 0; flex: 1 1 auto; }
+.ab.ab-slide[data-ae] .ab-head > .ab-tag { flex: none; }
+
+/* 02 Principles: the motto, then three principles */
+.ab-deck-principles { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 64px; align-items: stretch; }
+.ab-deck-lead { display: flex; flex-direction: column; justify-content: safe center; min-width: 0; overflow: clip; }
+.ab-deck-kick { margin-bottom: 18px !important; }
+.ab-deck-desc { margin-top: 22px !important; max-width: 26em; font-family: var(--ab-font-b); font-size: 18px; line-height: 1.5; color: var(--ab-muted); text-wrap: pretty; }
+.ab-deck-plist { list-style: none; display: flex; flex-direction: column; justify-content: safe center; margin: 0; padding: 0; min-width: 0; }
+.ab-deck-principle { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 6px 14px; padding: 28px 0; border-top: 1px solid var(--ab-line); }
+.ab-deck-principle:last-child { border-bottom: 1px solid var(--ab-line); }
+.ab-deck-ptitle { margin: 0; font-family: var(--ab-font-h); font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+/* Display faces (pixel, deco, condensed) are for display lines, not sentences. */
+.ab.ab-slide[data-hcls="pixel"] .ab-deck-ptitle,
+.ab.ab-slide[data-hcls="deco"] .ab-deck-ptitle,
+.ab.ab-slide[data-hcls="condensed"] .ab-deck-ptitle { font-family: var(--ab-font-b); font-weight: 600; letter-spacing: 0; text-transform: none; }
+/* The pixel and techno faces have no usable % glyph (it reads as a Z or o/o): numerals with a % use the body face. */
+.ab.ab-slide[data-hcls="pixel"] .ab-deck-rpct,
+.ab.ab-slide[data-hcls="techno"] .ab-deck-rpct { font-family: var(--ab-font-b); }
+.ab-deck-pline { margin: 4px 0 0; font-family: var(--ab-font-b); font-size: 16px; line-height: 1.45; color: var(--ab-muted); }
+
+/* 03 Color system: the board's own palette block (.ab-swatches), the proportion bar, three contrast chips */
+.ab-deck-color { display: flex; flex-direction: column; justify-content: safe center; gap: 36px; }
+.ab-deck-sws { min-width: 0; }
+.ab-deck-lower { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.ab-deck-lower .ab-label { margin: 0 0 10px !important; }
+.ab-deck-bar { display: flex; height: 24px; border-radius: min(var(--dk-r, 8px), 12px); overflow: hidden; box-shadow: 0 0 0 1px var(--ab-line); }
+.ab-deck-seg { min-width: 4px; }
+.ab-deck-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-family: var(--ab-font-b); font-size: 13px; color: var(--ab-muted); }
+.ab-deck-key { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ab-deck-key i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.35); }
+.ab-deck-pairrow { display: flex; flex-wrap: wrap; gap: 14px 24px; }
+.ab-deck-pair { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ab-deck-pair > div { white-space: nowrap; }
+.ab-deck-pchip { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: min(var(--dk-r, 8px), 12px); font: 700 19px/1 var(--ab-font-h); box-shadow: 0 0 0 1px var(--ab-line); }
+.ab-deck-pname { margin: 0; font-family: var(--ab-font-b); font-size: 14px; font-weight: 600; line-height: 1.25; }
+.ab-deck-pratio { margin: 1px 0 0; font-family: var(--ab-font-b); font-size: 13px; color: var(--ab-muted); }
+.ab-deck-pratio b { color: var(--ab-ink); font-weight: 600; }
+
+/* 04 Typography: two faces, three scale rows */
+.ab-deck-type { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); gap: 56px; align-items: stretch; }
+.ab-deck-faces { display: flex; flex-direction: column; justify-content: safe center; gap: 12px; min-width: 0; }
+.ab-deck-face { min-width: 0; padding: 16px 0 22px; border-top: 1px solid var(--ab-line); display: flex; flex-direction: column; }
+.ab-deck-aa { margin: 14px 0 14px; flex: none; display: flex; align-items: center; line-height: 1 !important; }
+.ab-deck-fname { margin: 0; font-size: 26px; line-height: 1.2; }
+.ab-deck-scalecol { min-width: 0; display: flex; flex-direction: column; justify-content: safe center; }
+.ab-deck-scalecol .ab-labelrow { margin-bottom: 8px; }
+.ab-deck-scales { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ab-deck-scale { display: flex; flex-direction: column; gap: 10px; padding: 22px 0; border-top: 1px solid var(--ab-line); min-width: 0; }
+.ab-deck-scale .ab-label i { font-style: normal; color: var(--ab-muted); letter-spacing: 0.04em; text-transform: none; }
+.ab-deck-scale[data-face="b"] .ab-deck-sample { font-family: var(--ab-font-b); color: var(--ab-ink); }
+.ab-deck-scale[data-face="h"] .ab-deck-sample { white-space: nowrap; }
+
+/* 05 Interface: three components, each in its own cell, then the action's states */
+.ab-deck-ui { display: flex; flex-direction: column; justify-content: safe center; gap: 24px; }
+.ab-deck-uirow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.ab-deck-cell { min-width: 0; min-height: 170px; display: flex; flex-direction: column; gap: 20px; padding: 20px 22px 28px; border: 1px solid var(--ab-line); border-radius: var(--dk-r, 12px); }
+.ab-deck-cell > .ab-label { margin: 0; }
+.ab-deck-cellbody { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.ab-deck-cellzoom { flex: none; min-width: 0; zoom: 1.45; }
+.ab.ab-slide[data-ae] .ab-deck-cell .ab-seg { display: inline-flex; flex: none; width: auto; max-width: none; margin: 0; }
+.ab.ab-slide[data-ae] .ab-deck-cell .ab-seg-btn { flex: none; min-width: 60px; white-space: nowrap; }
+.ab.ab-slide[data-ae] .ab-deck-cell .ab-cta { flex: none; width: auto; min-width: 150px; max-width: none; height: auto; aspect-ratio: auto; margin: 0; white-space: nowrap; }
+.ab.ab-slide[data-ae] .ab-deck-cell .ab-toggle { flex: none; width: auto; max-width: none; margin: 0; display: inline-flex; align-items: center; gap: 16px; white-space: nowrap; }
+.ab-deck-uistates { zoom: 1.2; }
+.ab.ab-slide[data-ae] .ab-deck-uistates .ab-states:not([data-kind="custom"]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; width: 100%; margin: 0; }
+
+/* 06 Material & graphics: the art and up to four names */
+.ab-deck-material { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 56px; align-items: stretch; }
+.ab-deck-stage { position: relative; min-width: 0; min-height: 0; }
+.ab.ab-slide[data-ae] .ab-deck-stage .ab-art {
+  position: absolute; inset: 0; margin: auto; right: 0; bottom: 0;
+  width: var(--dk-art-w, 100%); max-width: none; height: auto; justify-self: auto;
+}
+.ab-deck-matcol { min-width: 0; display: flex; flex-direction: column; justify-content: safe center; }
+.ab-deck-mats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ab-deck-mat { padding: 20px 0; border-top: 1px solid var(--ab-line); min-width: 0; }
+.ab-deck-mat:last-child { border-bottom: 1px solid var(--ab-line); }
+.ab-deck-mat .ab-label { display: inline-flex; align-items: center; color: var(--ab-ink); }
+
+/* Material stage that shows a pattern instead of the art (def.deck.materialStage) */
+.ab-deck-stage[data-stage="pattern"] { overflow: hidden; border: 1px solid var(--ab-line); border-radius: min(var(--dk-r, 8px), 14px); }
+.ab-deck-stage .pt-deck-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+
+/* 07 In product: the brand's own board parts (page header, list rows, 01 card, toggle)
+   in a screen frame. Everything inside keeps the aesthetic's styling; this only lays it
+   out. --dk-r is the aesthetic's card radius (bdApplyRadius), never the shape preset.
+   The frame is zoomed up a little from board scale so it reads at slide scale. */
+.ab-slide-body > .ab-deck-prod { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; }
+.ab-deck-prodframe { min-width: 0; display: flex; flex-direction: column; padding: 30px 34px 34px; border: var(--dk-frame-bd, 1px solid var(--ab-line)); border-radius: var(--dk-r, 12px); background: var(--ab-canvas); }
+.ab-deck-prodgrid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 44px; align-items: start; }
+.ab-deck-prodframe[data-fit="wide"] .ab-deck-prodgrid { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); gap: 32px; }
+.ab-deck-prodframe[data-fit="stack"] .ab-deck-prodgrid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+.ab.ab-slide[data-ae] .ab-deck-prodgrid > .ab-sec { grid-column: auto; grid-row: auto; min-width: 0; margin: 0; }
+.ab.ab-slide[data-ae] .ab-deck-prodgrid .ab-card { margin: 0; }
+/* the percentage cell is a fixed 4.5ch track on the board; a wider face (a blend's type) may
+   need a hair more, so the cell grows past its track into the frame padding instead of spilling */
+.ab.ab-slide[data-ae] .ab-deck-prodgrid .ab-row-pct { min-width: max-content; }
+.ab-deck-prodtools { margin-top: 18px; }
+.ab.ab-slide[data-ae] .ab-deck-prodtools .ab-toggle { max-width: none; margin: 0; }
+/* a bespoke scene (def.deck.product) fills the body as it likes */
+.ab-deck-prod[data-prod="custom"] { position: relative; }
+/* hidden probe card that bdMeasureRadius reads the aesthetic's radius from */
+.ab-deck-probe { position: absolute; left: 0; top: 0; width: 120px; height: 80px; visibility: hidden; pointer-events: none; overflow: hidden; }
+
+/* 08 Do / Don't: "Do" and "Don't" set in the aesthetic's headline face, three rules each.
+   Markers are text (def.deck.marks, else the rule number in the label face); no discs.
+   --dk-mark-do / --dk-mark-dont recolour them per aesthetic. */
+.ab-deck-dodont { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; align-items: stretch; }
+.ab-deck-col { min-width: 0; display: flex; flex-direction: column; padding-right: 48px; }
+.ab-deck-col[data-kind="dont"] { padding: 0 0 0 48px; border-left: 1px solid var(--ab-line); }
+.ab.ab-slide[data-ae] .ab-headline.ab-deck-ddhead { flex: none; margin: 0 0 8px; line-height: 0.95; white-space: nowrap; }
+.ab.ab-slide[data-ae] .ab-deck-col[data-kind="dont"] .ab-headline.ab-deck-ddhead { color: var(--ab-muted); }
+.ab-deck-rules { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; display: flex; flex-direction: column; }
+.ab-deck-rule { flex: 1 1 0; display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 16px; align-items: baseline; align-content: center; padding: 18px 0; border-top: 1px solid var(--ab-line); }
+.ab-deck-rule p { margin: 0; font-family: var(--ab-font-b); font-size: 22px; line-height: 1.35; text-wrap: pretty; }
+.ab-deck-mark { font-family: var(--ab-font-label, var(--ab-font-ui, var(--ab-font-b))); font-size: 14px; font-weight: 600; letter-spacing: 0.08em; line-height: 1; white-space: nowrap; color: var(--dk-mark-do, var(--ab-primary-text)); }
+.ab-deck-mark.is-own { font-size: 22px; letter-spacing: 0; }
+.ab-deck-col[data-kind="dont"] .ab-deck-mark { color: var(--dk-mark-dont, var(--ab-muted)); }
+.ab-deck-col[data-kind="dont"] .ab-deck-rule p { color: var(--ab-muted); }
+
+/* 09 Closing */
+.ab-deck-closing { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+.ab-deck-closemain { display: flex; flex-direction: column; justify-content: safe center; flex: 1 1 auto; min-height: 0; }
+.ab-deck-contact { flex: none; padding-top: 14px; border-top: 1px solid var(--ab-line); display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.ab-deck-contact .ab-label { margin: 0; }
+.ab-deck-mail { margin: 0; font-family: var(--ab-font-label, var(--ab-font-ui, var(--ab-font-b))); font-size: 20px; letter-spacing: 0; }
+
+/* ---- deck compat: decorations that assume the board's height ---- */

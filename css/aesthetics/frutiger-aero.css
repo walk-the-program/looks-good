@@ -1,0 +1,742 @@
+/* ---------------------------------------------------------------------
+   37 Frutiger Aero — glossy, airy, hopeful. Every selector is scoped under
+   .ab[data-ae="frutiger-aero"]. The board is an Aero window: a glass title bar
+   (hard 115deg streak, caption buttons, red close gel) over a sky / hill / water
+   hero where the light humanist headline sits on the horizon with its wet-floor
+   reflection (def.headline). Every control is a GEL: vertical gradient, a white
+   specular cap with a crisp lower lip, a caustic pooling at the base, a 1px rim
+   and a small coloured shadow. Vars from tokens(): --ab-fa-gel-top / -gel /
+   -gel-bot / -gel-rim / -gel-glow / -gel-on (the primary gel), --ab-fa-acc-*
+   (the first companion gel), --ab-fa-c1-* / c2-* / c3-* (companion gels: triad +120, +240 and
+   the complement +180), --ab-fa-tint-1..3 (pale tab tints), --ab-fa-rainbow (title-bar foot line),
+   --ab-fa-glass / -streak / -rim-out / -rim-in / -bar-a / -bar-b (glass chrome),
+   --ab-fa-sel-* (Vista selection), --ab-fa-hl (headline word).
+   Export-safe: no mask-image, no backdrop-filter (glass is a near-opaque fill).
+   Window chrome is real markup (def.panels: .fa-window > .fa-titlebar, .fa-explorer).
+------------------------------------------------------------------------ */
+
+.ab[data-ae="frutiger-aero"] {
+  font-synthesis: none;
+  border-radius: 14px;
+  --fa-px: var(--ab-pad);
+  --fa-pt: var(--ab-pad);
+  --fa-cap: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.24));
+  --fa-gel-bg: radial-gradient(70% 55% at 50% 100%, var(--ab-fa-gel-glow), transparent 70%), linear-gradient(180deg, var(--ab-fa-gel-top) 0%, var(--ab-fa-gel) 55%, var(--ab-fa-gel-bot) 100%);
+  /* gels that carry a label (CTA, active segment): the light ramp and the cap stay above the
+     label's cap height, so the label sits on the gel colour it was chosen against (4.5:1) */
+  --fa-gel-lab-bg: radial-gradient(70% 40% at 50% 100%, var(--ab-fa-gel-glow), transparent 70%), linear-gradient(180deg, var(--ab-fa-gel-top) 0%, var(--ab-fa-gel) 36%, var(--ab-fa-gel-bot) 100%);
+  --fa-gel-sh: inset 0 0 0 1px var(--ab-fa-gel-rim), 0 2px 4px var(--ab-fa-gel-shadow), 0 6px 14px -6px var(--ab-fa-gel-shadow);
+  --fa-glass-bg: linear-gradient(115deg, var(--ab-fa-streak) 0 34%, transparent 34.4%), var(--ab-fa-glass);
+  --fa-bar-bg: var(--ab-fa-rainbow) left bottom / 100% 3px no-repeat, linear-gradient(115deg, var(--ab-fa-streak) 0 30%, transparent 30.3%), linear-gradient(180deg, var(--ab-fa-bar-a), var(--ab-fa-bar-b));
+  --fa-caption: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='22' viewBox='0 0 96 22'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23FFFFFF'/><stop offset='.5' stop-color='%23E6F2FB'/><stop offset='.52' stop-color='%23CFE3F3'/><stop offset='1' stop-color='%23E3F1FB'/></linearGradient><linearGradient id='r' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23F6A390'/><stop offset='.5' stop-color='%23E0573C'/><stop offset='.52' stop-color='%23C93A1F'/><stop offset='1' stop-color='%23E9765C'/></linearGradient></defs><path d='M4.5 .5h22v21h-22a4 4 0 0 1-4-4v-13a4 4 0 0 1 4-4z' fill='url(%23g)' stroke='%237896B0'/><rect x='26.5' y='.5' width='26' height='21' fill='url(%23g)' stroke='%237896B0'/><path d='M52.5 .5h39a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4h-39z' fill='url(%23r)' stroke='%238A2010'/><rect x='9' y='13' width='10' height='2.6' rx='1' fill='%2336536E'/><rect x='34' y='6' width='11' height='9' fill='none' stroke='%2336536E' stroke-width='2'/><path d='M68.5 6.5l9 9M77.5 6.5l-9 9' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/></svg>");
+  --fa-close: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='20' viewBox='0 0 34 20'><defs><linearGradient id='r' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23F6A390'/><stop offset='.5' stop-color='%23E0573C'/><stop offset='.52' stop-color='%23C93A1F'/><stop offset='1' stop-color='%23E9765C'/></linearGradient></defs><rect x='.5' y='.5' width='33' height='19' rx='4' fill='url(%23r)' stroke='%238A2010'/><path d='M13 6l8 8M21 6l-8 8' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/></svg>");
+}
+.ab[data-ae="frutiger-aero"][data-mode="dark"] {
+  --fa-cap: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.12));
+  --fa-caption: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='22' viewBox='0 0 96 22'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23587D9C'/><stop offset='.5' stop-color='%232A4A66'/><stop offset='.52' stop-color='%23173550'/><stop offset='1' stop-color='%232C5576'/></linearGradient><linearGradient id='r' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23F6A390'/><stop offset='.5' stop-color='%23E0573C'/><stop offset='.52' stop-color='%23C93A1F'/><stop offset='1' stop-color='%23E9765C'/></linearGradient></defs><path d='M4.5 .5h22v21h-22a4 4 0 0 1-4-4v-13a4 4 0 0 1 4-4z' fill='url(%23g)' stroke='%23000'/><rect x='26.5' y='.5' width='26' height='21' fill='url(%23g)' stroke='%23000'/><path d='M52.5 .5h39a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4h-39z' fill='url(%23r)' stroke='%23000'/><rect x='9' y='13' width='10' height='2.6' rx='1' fill='%23fff'/><rect x='34' y='6' width='11' height='9' fill='none' stroke='%23fff' stroke-width='2'/><path d='M68.5 6.5l9 9M77.5 6.5l-9 9' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/></svg>");
+}
+.ab[data-ae="frutiger-aero"].ab-slide { --fa-px: 56px; --fa-pt: 34px; }
+
+/* ---------- the window title bar (board header) ---------- */
+.ab[data-ae="frutiger-aero"] .ab-head {
+  margin: calc(var(--fa-pt) * -1) calc(var(--fa-px) * -1) 0; padding: 11px var(--fa-px) 11px; gap: 14px;
+  background: var(--fa-bar-bg); border-bottom: 1px solid var(--ab-fa-rim-out); box-shadow: inset 0 1px 0 var(--ab-fa-rim-in);
+}
+.ab[data-ae="frutiger-aero"] .ab-head::after { content: ""; flex: none; width: 96px; height: 22px; background: var(--fa-caption) center / 96px 22px no-repeat; }
+.ab[data-ae="frutiger-aero"] .ab-tag { margin-left: auto; letter-spacing: 0.04em; text-transform: none; font-size: 12px; color: var(--ab-muted); }
+.ab[data-ae="frutiger-aero"] .ab-tag b { font-weight: var(--fa-bw, 600); color: var(--ab-ink); }
+.ab[data-ae="frutiger-aero"] .ab-brand { font-weight: var(--fa-hbw, 600); letter-spacing: -0.01em; }
+.ab[data-ae="frutiger-aero"] .ab-mark {
+  position: relative; width: 26px; height: 26px; border-radius: 50%; overflow: hidden;
+  background: var(--fa-gel-bg); color: var(--ab-fa-gel-on); box-shadow: var(--fa-gel-sh); font-weight: var(--fa-hbw, 600); font-size: 13px;
+}
+.ab[data-ae="frutiger-aero"] .ab-mark::before { content: ""; position: absolute; left: 12%; right: 12%; top: 5%; height: 46%; border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%; background: var(--fa-cap); }
+.ab[data-ae="frutiger-aero"] .ab-mark span { position: relative; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3); }
+.ab[data-ae="frutiger-aero"] .ab-rule { height: 1px; background: linear-gradient(90deg, transparent, var(--ab-line) 12%, var(--ab-line) 88%, transparent); }
+.ab[data-ae="frutiger-aero"] .ab-head + .ab-rule { display: none; }
+
+.ab[data-ae="frutiger-aero"] .ab-label { font-size: 12px; font-weight: var(--fa-bw, 600); letter-spacing: 0.01em; text-transform: none; color: var(--ab-ink); }
+.ab[data-ae="frutiger-aero"] .ab-labelrow .ab-label:last-child:not(:first-child) { font-weight: 400; color: var(--ab-muted); }
+.ab[data-ae="frutiger-aero"] .ab-n {
+  position: relative; isolation: isolate; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; overflow: hidden; vertical-align: -7px;
+  background: radial-gradient(70% 34% at 50% 100%, var(--ab-fa-gel-glow), transparent 70%), linear-gradient(180deg, var(--ab-fa-gel-top) 0%, var(--ab-fa-gel) 26%, var(--ab-fa-gel-bot) 100%); color: var(--ab-fa-gel-on); box-shadow: var(--fa-gel-sh); font-size: 11px; font-weight: var(--fa-nbw, 700); letter-spacing: 0; text-shadow: 0 1px 1px var(--ab-fa-gel-on-sh);
+}
+/* the cap sits above the numerals' cap height and under the numerals (z-index -1 inside the badge) */
+.ab[data-ae="frutiger-aero"] .ab-n::before { content: ""; position: absolute; z-index: -1; left: 18%; right: 18%; top: 4%; height: 24%; border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%; background: var(--fa-cap); }
+.ab[data-ae="frutiger-aero"] .ab-n::after { content: none; }
+
+/* ---------- hero: sky, hill, water; the headline on the horizon ---------- */
+.ab[data-ae="frutiger-aero"] .ab-hero {
+  --fa-water: clamp(120px, 15cqw, 176px);
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: clamp(470px, 50cqw, 620px);
+  margin: 0 calc(var(--fa-px) * -1); padding: clamp(40px, 5cqw, 64px) var(--fa-px) 0; overflow: hidden;
+}
+.ab[data-ae="frutiger-aero"] .ab-hero > .ab-art { position: absolute; inset: 0; z-index: 0; width: auto; max-width: none; aspect-ratio: auto; margin: 0; }
+.ab[data-ae="frutiger-aero"] .ab-hero > .ab-hero-copy {
+  position: relative; z-index: 1; width: 100%; max-width: none; margin: 0 auto; text-align: center;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto var(--fa-water); justify-items: center; align-self: stretch;
+}
+.ab[data-ae="frutiger-aero"] .ab-hero > .ab-hero-copy > .ab-kicker { align-self: end; }
+.ab[data-ae="frutiger-aero"] .ab-kicker {
+  margin: 0 0 18px !important; padding: 5px 15px 6px; border-radius: 999px; font-size: 13px; letter-spacing: 0.01em; text-transform: none; font-weight: var(--fa-bw, 600); color: var(--ab-ink);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.5) 52%, rgba(255, 255, 255, 0.62)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(35, 90, 140, 0.25), 0 2px 6px rgba(0, 60, 120, 0.18);
+}
+.ab[data-ae="frutiger-aero"][data-mode="dark"] .ab-kicker { background: linear-gradient(180deg, rgba(60, 110, 150, 0.7), rgba(10, 30, 50, 0.7) 52%, rgba(20, 50, 75, 0.75)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.5); }
+.ab[data-ae="frutiger-aero"] .ab-headline {
+  position: relative; max-width: 11.2em; margin: 0 auto; font-weight: var(--fa-lw, 300); letter-spacing: -0.015em; line-height: 1.04; color: var(--ab-ink);
+  text-shadow: 0 0 22px var(--ab-fa-text-glow), 0 0 4px var(--ab-fa-text-glow);
+}
+.ab[data-ae="frutiger-aero"]:not(.ab-slide) .ab-hero .ab-headline { font-size: calc(clamp(38px, 8.2cqw, 104px) * var(--ab-hl-scale, 1) * var(--ab-hs, 1) * var(--ab-display, 1)); }
+.ab[data-ae="frutiger-aero"] .ab-headline--custom > span { display: block; }
+.ab[data-ae="frutiger-aero"] .fa-hl { position: relative; display: block; }
+.ab[data-ae="frutiger-aero"] .fa-hl-txt { display: block; }
+.ab[data-ae="frutiger-aero"] .ab-hl { color: var(--ab-fa-hl); background: none; padding: 0; }
+.ab[data-ae="frutiger-aero"] .fa-hl-refl { position: absolute; left: 0; right: 0; top: calc(100% - 0.16em); height: 0.7em; pointer-events: none; text-shadow: none; }
+.ab[data-ae="frutiger-aero"] .fa-rs { position: absolute; left: 0; right: 0; top: calc(var(--i) * 0.14em); height: 0.14em; overflow: hidden; opacity: calc(0.42 - var(--i) * 0.085); transform: translateX(calc((var(--i) - 2) * 0.012em)); }
+.ab[data-ae="frutiger-aero"] .fa-rs > span { position: absolute; left: 0; right: 0; top: calc(var(--i) * -0.14em); display: block; transform: scaleY(-1); }
+.ab[data-ae="frutiger-aero"] .fa-rt::before { content: attr(data-t); }
+.ab[data-ae="frutiger-aero"] .ab-hero .ab-headline { margin-bottom: 0; }
+/* on the principles and closing slides the line under the headline starts below the wet floor
+   (the reflection reaches 0.54em under the baseline box) */
+.ab[data-ae="frutiger-aero"].ab-slide:not([data-slide="cover"]) .fa-hl { margin-bottom: 0.6em; }
+.ab[data-ae="frutiger-aero"] .ab-subcopy {
+  align-self: end; margin: 0 0 clamp(16px, 2.4cqw, 26px) !important; max-width: 40em; padding: 8px 18px 9px; border-radius: 999px;
+  font-size: clamp(13px, 1.4cqw, 15px); color: var(--ab-ink);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.66) 52%, rgba(255, 255, 255, 0.76)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(35, 90, 140, 0.22), 0 4px 12px -4px rgba(0, 60, 120, 0.3);
+}
+.ab[data-ae="frutiger-aero"][data-mode="dark"] .ab-subcopy { background: linear-gradient(180deg, rgba(40, 80, 112, 0.86), rgba(8, 26, 44, 0.86) 52%, rgba(14, 40, 62, 0.88)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.5); }
+.ab[data-ae="frutiger-aero"] .ab-sub-lead { font-weight: var(--fa-bw, 600); }
+.ab[data-ae="frutiger-aero"] .ab-sub-rest { color: var(--ab-muted); }
+
+/* the scene (art): also the donor art in a blend, so every size here follows the art box */
+.ab[data-ae="frutiger-aero"] .fa-scene { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.ab[data-ae="frutiger-aero"] .fa-scene > svg.fa-sky { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - var(--fa-water, 30%)); display: block; }
+.ab[data-ae="frutiger-aero"] .fa-water { position: absolute; left: 0; right: 0; bottom: 0; height: var(--fa-water, 30%); }
+.ab[data-ae="frutiger-aero"] .fa-water > svg.fa-water-svg { display: block; width: 100%; height: 100%; }
+.ab[data-ae="frutiger-aero"] .fa-orb-wrap { position: absolute; right: 7%; bottom: var(--fa-water, 30%); width: clamp(54px, 12cqw, 150px); transform: translateY(50%); }
+.ab[data-ae="frutiger-aero"] .fa-orb-wrap > svg.fa-orb { display: block; width: 100%; height: auto; aspect-ratio: 1 / 2; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0, 50, 100, 0.18)); }
+.ab[data-ae="frutiger-aero"] .fa-scene > svg.fa-seal { position: absolute; right: calc(7% + clamp(40px, 9cqw, 112px)); bottom: calc(var(--fa-water, 30%) + clamp(46px, 10cqw, 124px)); width: clamp(34px, 5.4cqw, 66px); max-width: 66px; height: auto; max-height: 66px; transform: rotate(-12deg); filter: drop-shadow(0 3px 4px rgba(0, 40, 90, 0.25)); }
+
+/* ---------- palette: every colour is a gel orb ---------- */
+.ab[data-ae="frutiger-aero"] .ab-swatches { gap: clamp(10px, 2cqw, 22px); }
+.ab[data-ae="frutiger-aero"] .ab-swatch { align-items: center; text-align: center; }
+.ab[data-ae="frutiger-aero"] .ab-chip {
+  position: relative; width: clamp(58px, 8.6cqw, 92px); height: auto; aspect-ratio: 1; margin: 0 auto 12px; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(64% 46% at 50% 100%, color-mix(in srgb, var(--sw) 45%, white), transparent 72%), linear-gradient(180deg, color-mix(in srgb, var(--sw) 58%, white) 0%, var(--sw) 56%, color-mix(in srgb, var(--sw) 82%, black) 100%) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sw) 70%, black), 0 3px 7px color-mix(in srgb, var(--sw) 40%, transparent), 0 10px 16px -10px color-mix(in srgb, var(--sw) 70%, transparent);
+}
+.ab[data-ae="frutiger-aero"] .ab-chip::before { content: ""; position: absolute; left: 13%; right: 13%; top: 4%; height: 47%; border-radius: 50% 50% 42% 42% / 72% 72% 28% 28%; background: var(--fa-cap); }
+.ab[data-ae="frutiger-aero"] .ab-swatch[data-role="canvas"] .ab-chip { box-shadow: inset 0 0 0 1px rgba(35, 65, 90, 0.35), 0 3px 7px rgba(35, 65, 90, 0.18); }
+.ab[data-ae="frutiger-aero"] .ab-sw-role { font-weight: var(--fa-bw, 600); font-size: 13px; }
+.ab[data-ae="frutiger-aero"] .ab-sw-hex { font-family: var(--ab-font-b); letter-spacing: 0.02em; }
+.ab[data-ae="frutiger-aero"] .ab-sw-job, .ab[data-ae="frutiger-aero"] .ab-sw-print { font-family: var(--ab-font-b); }
+
+/* ---------- glass panels (type, 02, list): a title band with the hard streak ---------- */
+.ab[data-ae="frutiger-aero"] .ab-type-grid { gap: clamp(12px, 2cqw, 20px); }
+.ab[data-ae="frutiger-aero"] .ab-type-col,
+.ab[data-ae="frutiger-aero"] .ab-panel,
+.ab[data-ae="frutiger-aero"] .ab-list,
+.ab[data-ae="frutiger-aero"] .ab-card {
+  position: relative; border-radius: 12px; background: var(--ab-fa-glass); border: 1px solid var(--ab-fa-rim-out);
+  box-shadow: inset 0 0 0 1px var(--ab-fa-rim-in), 0 14px 30px -18px rgba(20, 70, 120, 0.45);
+}
+.ab[data-ae="frutiger-aero"][data-mode="dark"] .ab-type-col, .ab[data-ae="frutiger-aero"][data-mode="dark"] .ab-panel, .ab[data-ae="frutiger-aero"][data-mode="dark"] .ab-list, .ab[data-ae="frutiger-aero"][data-mode="dark"] .ab-card { box-shadow: inset 0 0 0 1px var(--ab-fa-rim-in), 0 16px 34px -16px rgba(0, 0, 0, 0.7); }
+.ab[data-ae="frutiger-aero"] .ab-type-col { padding: 0 16px 16px; border-top: 1px solid var(--ab-fa-rim-out); overflow: hidden; }
+.ab[data-ae="frutiger-aero"] .ab-type-role {
+  margin: 0 -16px 10px; padding: 8px 16px; background: var(--fa-bar-bg); border-bottom: 1px solid var(--ab-fa-rim-out);
+  font-size: 12px; font-weight: var(--fa-bw, 600); letter-spacing: 0.01em; text-transform: none; color: var(--ab-ink);
+}
+.ab[data-ae="frutiger-aero"] .ab-fit { border-radius: 999px; font-weight: var(--fa-bw, 600); }
+.ab[data-ae="frutiger-aero"] .ab-fit[data-fit="match"] { background: linear-gradient(180deg, #F4FFF0, #CFF0C2); border-color: #7FBF6A; color: #1E4D17; }
+.ab[data-ae="frutiger-aero"][data-mode="dark"] .ab-fit[data-fit="match"] { background: linear-gradient(180deg, #2C5A3C, #183A26); border-color: #4E9A68; color: #E2FFE8; }
+.ab[data-ae="frutiger-aero"] .ab-type-k { font-weight: var(--fa-bw, 600); letter-spacing: 0.02em; text-transform: none; }
+.ab[data-ae="frutiger-aero"] .ab-type-apply,
+.ab[data-ae="frutiger-aero"] .ab-seg { position: relative; }
+.ab[data-ae="frutiger-aero"] .ab-type-apply {
+  padding: 8px 18px; border-radius: 999px; border: 0; color: var(--ab-ink); font-weight: var(--fa-bw, 600);
+  background: var(--ab-fa-tint-1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px var(--ab-fa-c3-rim), 0 2px 4px rgba(0, 50, 100, 0.15);
+}
+.ab[data-ae="frutiger-aero"][data-mode="dark"] .ab-type-apply { background: linear-gradient(180deg, #4F7898, #24445F 50%, #163550 51%, #2A5272); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 0 0 1px #000; }
+.ab[data-ae="frutiger-aero"] .ab-type-apply:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px #4E8FC4, 0 0 10px rgba(60, 170, 255, 0.55); }
+
+/* ---------- 01: an Aero window ---------- */
+.ab[data-ae="frutiger-aero"] .ab-card { padding: 52px clamp(16px, 2.6cqw, 24px) clamp(18px, 2.6cqw, 24px); overflow: hidden; }
+.ab[data-ae="frutiger-aero"] .fa-titlebar {
+  position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 34px; padding: 0 10px 0 14px;
+  font-size: 12px; font-weight: var(--fa-bw, 600); color: var(--ab-ink); white-space: nowrap; overflow: hidden;
+  background: var(--fa-bar-bg); border-bottom: 1px solid var(--ab-fa-rim-out); box-shadow: inset 0 1px 0 var(--ab-fa-rim-in);
+}
+.ab[data-ae="frutiger-aero"] .fa-titlebar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ab[data-ae="frutiger-aero"] .fa-caption { flex: none; width: 96px; height: 22px; background: var(--fa-caption) center / 96px 22px no-repeat; }
+.ab[data-ae="frutiger-aero"] .fa-caption[data-b="close"] { width: 34px; height: 20px; background-image: var(--fa-close); background-size: 34px 20px; }
+/* segmented: a white glass capsule; the selected segment is a gel */
+.ab[data-ae="frutiger-aero"] .ab-seg {
+  gap: 0; padding: 3px; border-radius: 999px; background: linear-gradient(180deg, rgba(220, 234, 245, 0.9), rgba(255, 255, 255, 0.95));
+  box-shadow: inset 0 1px 3px rgba(20, 60, 100, 0.28), 0 0 0 1px rgba(35, 65, 90, 0.25), 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.ab[data-ae="frutiger-aero"][data-mode="dark"] .ab-seg { background: linear-gradient(180deg, rgba(4, 14, 24, 0.9), rgba(22, 46, 68, 0.9)); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.08); }
+.ab[data-ae="frutiger-aero"] .ab-seg-btn { position: relative; overflow: hidden; border-radius: 999px; font-size: 13px; color: var(--ab-ink); }
+.ab[data-ae="frutiger-aero"] .ab-seg-btn + .ab-seg-btn { box-shadow: -1px 0 0 rgba(255, 255, 255, 0.85), -2px 0 0 rgba(35, 65, 90, 0.16); }
+.ab[data-ae="frutiger-aero"] .ab-seg-btn[aria-pressed="true"] { background: var(--fa-gel-lab-bg); color: var(--ab-fa-gel-on); box-shadow: var(--fa-gel-sh); font-weight: var(--fa-bw, 600); text-shadow: 0 1px 1px var(--ab-fa-gel-on-sh); }
+.ab[data-ae="frutiger-aero"] .ab-seg-btn[aria-pressed="true"]::before { content: ""; position: absolute; left: 6%; right: 6%; top: 2px; height: 30%; border-radius: 999px 999px 40% 40% / 999px 999px 30% 30%; background: var(--fa-cap); pointer-events: none; }
+/* unselected tabs: a glossy pill each in its own companion tint (multi-hue), with the same cap */
+.ab[data-ae="frutiger-aero"] .ab-seg-btn:not([aria-pressed="true"]) { background: var(--ab-fa-tint-1); }
+.ab[data-ae="frutiger-aero"] .ab-seg-btn:not([aria-pressed="true"]):nth-child(2) { background: var(--ab-fa-tint-2); }
+.ab[data-ae="frutiger-aero"] .ab-seg-btn:not([aria-pressed="true"]):nth-child(3) { background: var(--ab-fa-tint-3); }
+.ab[data-ae="frutiger-aero"] .ab-seg-btn:not([aria-pressed="true"])::before { content: ""; position: absolute; left: 8%; right: 8%; top: 2px; height: 40%; border-radius: 999px 999px 40% 40% / 999px 999px 30% 30%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.12)); pointer-events: none; }
+.ab[data-ae="frutiger-aero"] .ab-seg-btn:hover:not([aria-pressed="true"]) { filter: brightness(1.05) saturate(1.12); }
+.ab[data-ae="frutiger-aero"] .ab-card-title { font-weight: var(--fa-lw, 300); font-size: clamp(23px, 2.9cqw, 30px); letter-spacing: -0.015em; }
+.ab[data-ae="frutiger-aero"] .ab-card-body { color: var(--ab-muted); font-size: 14px; }
+
+/* the gel CTA */
+.ab[data-ae="frutiger-aero"] .ab-cta {
+  position: relative; overflow: hidden; justify-content: center; gap: 12px; min-height: 46px; padding: 12px 22px; border-radius: 999px;
+  background: var(--fa-gel-lab-bg); color: var(--ab-fa-gel-on); box-shadow: var(--fa-gel-sh);
+  font-size: 15px; font-weight: var(--fa-bw, 600); text-shadow: 0 1px 1px var(--ab-fa-gel-on-sh); transition: box-shadow 0.15s, filter 0.15s;
+}
+.ab[data-ae="frutiger-aero"] .ab-cta::before { content: ""; position: absolute; left: 4%; right: 4%; top: 2px; height: 32%; border-radius: 999px 999px 45% 45% / 999px 999px 30% 30%; background: var(--fa-cap); pointer-events: none; transition: opacity 0.15s; }
+.ab[data-ae="frutiger-aero"] .ab-cta > * { position: relative; }
+.ab[data-ae="frutiger-aero"] .ab-cta-arrow { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.55) 60%, rgba(255, 255, 255, 0.35)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.25); text-shadow: none; color: var(--ab-fa-gel-rim); }
+.ab[data-ae="frutiger-aero"] .ab-cta-arrow::before { content: "➜"; font-size: 13px; line-height: 1; }
+/* Shine: a glow and a brighter cap; no brightness filter, which lifted the gel under its label below 4.5:1 */
+.ab[data-ae="frutiger-aero"] .ab-cta:hover, .ab[data-ae="frutiger-aero"] .ab-cta.is-hover { box-shadow: var(--fa-gel-sh), 0 0 14px 3px var(--ab-fa-gel-shadow), 0 0 0 1px var(--ab-fa-gel-glow); }
+.ab[data-ae="frutiger-aero"] .ab-cta.is-hover::before { background: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.45)); }
+.ab[data-ae="frutiger-aero"] .ab-cta:active, .ab[data-ae="frutiger-aero"] .ab-cta.is-pressed {
+  background: radial-gradient(70% 30% at 50% 100%, var(--ab-fa-gel-glow), transparent 70%), linear-gradient(180deg, var(--ab-fa-gel-bot) 0%, var(--ab-fa-gel) 34%, var(--ab-fa-gel) 70%, var(--ab-fa-gel-top) 100%);
+  box-shadow: inset 0 0 0 1px var(--ab-fa-gel-rim), inset 0 3px 6px rgba(0, 0, 0, 0.35), 0 1px 1px var(--ab-fa-gel-shadow);
+}
+.ab[data-ae="frutiger-aero"] .ab-cta:active::before, .ab[data-ae="frutiger-aero"] .ab-cta.is-pressed::before { opacity: 0.32; }
+.ab[data-ae="frutiger-aero"] .ab-cta:focus-visible, .ab[data-ae="frutiger-aero"] .ab-seg-btn:focus-visible, .ab[data-ae="frutiger-aero"] .ab-type-apply:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(90, 200, 255, 0.55), 0 0 14px rgba(90, 200, 255, 0.7); }
+
+/* ---------- 02: gloss panel ---------- */
+.ab[data-ae="frutiger-aero"] .ab-panel { padding: 50px clamp(16px, 2.6cqw, 24px) 20px; overflow: hidden; }
+.ab[data-ae="frutiger-aero"] .ab-fieldlabel { font-size: 13px; font-weight: var(--fa-bw, 600); color: var(--ab-ink); }
+.ab[data-ae="frutiger-aero"] .ab-input {
+  border-radius: 6px; border: 1px solid var(--ab-fa-field-b); background: linear-gradient(180deg, #F3F8FC, #fff 30%); color: #23415A;
+  box-shadow: inset 0 2px 3px rgba(0, 40, 80, 0.14); font-size: 15px; padding: 11px 13px;
+}
+.ab[data-ae="frutiger-aero"][data-mode="dark"] .ab-input { background: linear-gradient(180deg, #06121F, #0E2236 30%); color: #EAF5FF; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.5); }
+.ab[data-ae="frutiger-aero"] .ab-input:focus { border-color: #3DA9F0; box-shadow: inset 0 2px 3px rgba(0, 40, 80, 0.14), 0 0 0 3px rgba(80, 190, 255, 0.42), 0 0 12px rgba(80, 190, 255, 0.55); }
+.ab[data-ae="frutiger-aero"] .ab-toggle { font-size: 14px; color: var(--ab-ink); }
+/* toggle: a glass capsule; on = the accent gel; knob = a glossy white orb */
+.ab[data-ae="frutiger-aero"] .ab-switch {
+  width: 56px; height: 28px; border-radius: 999px; background: linear-gradient(180deg, #CBDCEA, #F4F9FD);
+  box-shadow: inset 0 2px 4px rgba(20, 60, 100, 0.35), 0 0 0 1px rgba(35, 65, 90, 0.3), 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.ab[data-ae="frutiger-aero"][data-mode="dark"] .ab-switch { background: linear-gradient(180deg, #030A12, #16314A); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.ab[data-ae="frutiger-aero"] .ab-switch::before {
+  left: 2px; top: 2px; width: 24px; height: 24px;
+  background: radial-gradient(circle at 50% 28%, #fff 0 34%, rgba(255, 255, 255, 0) 36%), radial-gradient(circle at 50% 85%, #fff, #DCE8F2 60%, #AFC4D6);
+  box-shadow: inset 0 0 0 1px rgba(60, 90, 120, 0.5), 0 2px 3px rgba(0, 30, 60, 0.35);
+}
+.ab[data-ae="frutiger-aero"] .ab-switch:checked { background: radial-gradient(70% 55% at 50% 100%, rgba(255, 255, 255, 0.45), transparent 70%), linear-gradient(180deg, var(--ab-fa-gel-top), var(--ab-fa-gel) 55%, var(--ab-fa-gel-bot)); box-shadow: inset 0 0 0 1px var(--ab-fa-gel-rim), inset 0 2px 3px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.2); }
+.ab[data-ae="frutiger-aero"] .ab-switch:checked::before { transform: translateX(28px); }
+/* focus ring as an outline: the switch's own box-shadow (rest and checked) stays intact */
+.ab[data-ae="frutiger-aero"] .ab-switch:focus-visible { outline: 3px solid rgba(60, 180, 255, 0.85); outline-offset: 2px; }
+.ab[data-ae="frutiger-aero"] .ab-status { font-size: 12px; color: var(--ab-muted); }
+.ab[data-ae="frutiger-aero"] .ab-states { margin-top: 20px; }
+.ab[data-ae="frutiger-aero"] .ab-state-ctl { margin-bottom: 10px; min-height: 40px; font-size: 13px; }
+.ab[data-ae="frutiger-aero"] .ab-states .ab-cta-arrow { display: none; }
+.ab[data-ae="frutiger-aero"] .ab-state-name { font-size: 12px; color: var(--ab-muted); }
+
+/* ---------- 03: an Explorer details list ---------- */
+.ab[data-ae="frutiger-aero"] .fa-explorer { position: relative; overflow: hidden; border-radius: 12px; background: var(--ab-fa-glass); border: 1px solid var(--ab-fa-rim-out); box-shadow: inset 0 0 0 1px var(--ab-fa-rim-in), 0 14px 30px -18px rgba(20, 70, 120, 0.45); }
+.ab[data-ae="frutiger-aero"][data-mode="dark"] .fa-explorer { box-shadow: inset 0 0 0 1px var(--ab-fa-rim-in), 0 16px 34px -16px rgba(0, 0, 0, 0.7); }
+.ab[data-ae="frutiger-aero"] .fa-explorer .ab-list { padding: 6px 8px 8px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.ab[data-ae="frutiger-aero"] .fa-lhead {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(60px, 170px) 4.5ch; gap: 0 clamp(10px, 2cqw, 20px); height: 28px; align-items: center; padding: 0 18px 0 66px;
+  font-size: 12px; color: var(--ab-muted); background: linear-gradient(180deg, var(--ab-fa-bar-a), var(--ab-fa-bar-b)); border-bottom: 1px solid var(--ab-fa-rim-out);
+}
+.ab[data-ae="frutiger-aero"] .fa-lhead span:nth-child(2) { width: 7em; }
+.ab[data-ae="frutiger-aero"] .ab-row { grid-template-columns: 2.4ch 28px minmax(0, 1fr) auto minmax(60px, 170px) 4.5ch; padding: 9px 10px; border: 1px solid transparent; border-radius: 3px; margin-bottom: 2px; }
+.ab[data-ae="frutiger-aero"] .ab-row:last-child { border-bottom: 1px solid transparent; }
+.ab[data-ae="frutiger-aero"] .ab-row:first-child { background: linear-gradient(180deg, var(--ab-fa-sel-a), var(--ab-fa-sel-b)); border-color: var(--ab-fa-sel-rim); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); }
+.ab[data-ae="frutiger-aero"][data-mode="dark"] .ab-row:first-child { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+.ab[data-ae="frutiger-aero"] .ab-av {
+  position: relative; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; overflow: hidden; font-size: 12px; font-weight: var(--fa-bw, 600);
+  background: var(--fa-gel-bg); color: var(--ab-fa-gel-on); box-shadow: var(--fa-gel-sh);
+}
+.ab[data-ae="frutiger-aero"] .ab-row:nth-child(2) .ab-av { background: var(--ab-fa-c1-bg); color: var(--ab-fa-c1-on); box-shadow: inset 0 0 0 1px var(--ab-fa-c1-rim), 0 2px 4px var(--ab-fa-c1-sh); }
+.ab[data-ae="frutiger-aero"] .ab-row:nth-child(3) .ab-av { background: var(--ab-fa-c2-bg); color: var(--ab-fa-c2-on); box-shadow: inset 0 0 0 1px var(--ab-fa-c2-rim), 0 2px 4px var(--ab-fa-c2-sh); }
+.ab[data-ae="frutiger-aero"] .ab-av::before { content: ""; position: absolute; left: 12%; right: 12%; top: 5%; height: 46%; border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%; background: var(--fa-cap); }
+.ab[data-ae="frutiger-aero"] .ab-row-n { color: var(--ab-muted); }
+.ab[data-ae="frutiger-aero"] .ab-row-name { font-weight: var(--fa-bw, 600); font-size: 14px; }
+.ab[data-ae="frutiger-aero"] .ab-row-status { border-radius: 999px; padding: 2px 10px; color: var(--ab-ink); background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(222, 236, 247, 0.95)); box-shadow: 0 0 0 1px rgba(120, 150, 176, 0.7); }
+.ab[data-ae="frutiger-aero"][data-mode="dark"] .ab-row-status { background: linear-gradient(180deg, #2C4E6C, #13304A); box-shadow: 0 0 0 1px #000; }
+/* progress: a glossy capsule; the fill is the gel with static diagonal sheen stripes */
+.ab[data-ae="frutiger-aero"] .ab-row-bar {
+  position: relative; height: 14px; border-radius: 999px; overflow: hidden; background: linear-gradient(180deg, #D3E2EE, #F7FBFE);
+  box-shadow: inset 0 1px 3px rgba(20, 60, 100, 0.35), 0 0 0 1px rgba(35, 65, 90, 0.28);
+}
+.ab[data-ae="frutiger-aero"][data-mode="dark"] .ab-row-bar { background: linear-gradient(180deg, #02080F, #12283C); box-shadow: inset 0 1px 3px #000, 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.ab[data-ae="frutiger-aero"] .ab-row-bar i {
+  --fa-fill: linear-gradient(180deg, var(--ab-fa-gel-top), var(--ab-fa-gel) 55%, var(--ab-fa-gel-bot));
+  --fa-fill-rim: var(--ab-fa-gel-rim);
+  position: relative; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0, rgba(255, 255, 255, 0.25) 46%, transparent 47%), repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.22) 0 7px, transparent 7px 18px), var(--fa-fill);
+  box-shadow: inset 0 0 0 1px var(--fa-fill-rim);
+}
+/* each list row's progress fill in its own hue: primary, then the triad's first and second companions */
+.ab[data-ae="frutiger-aero"] .ab-row:nth-child(2) .ab-row-bar i { --fa-fill: linear-gradient(180deg, var(--ab-fa-c1-top), var(--ab-fa-c1) 55%, var(--ab-fa-c1-bot)); --fa-fill-rim: var(--ab-fa-c1-rim); }
+.ab[data-ae="frutiger-aero"] .ab-row:nth-child(3) .ab-row-bar i { --fa-fill: linear-gradient(180deg, var(--ab-fa-c2-top), var(--ab-fa-c2) 55%, var(--ab-fa-c2-bot)); --fa-fill-rim: var(--ab-fa-c2-rim); }
+.ab[data-ae="frutiger-aero"] .ab-row-pct { color: var(--ab-ink); font-weight: var(--fa-bw, 600); }
+
+/* ---------- footer: a glass taskbar with a start orb ---------- */
+.ab[data-ae="frutiger-aero"]:not(.ab-slide) .ab-foot {
+  margin: clamp(26px, 3.6cqw, 36px) calc(var(--fa-px) * -1) calc(var(--fa-pt) * -1); padding: 9px var(--fa-px); align-items: center; border-top: 1px solid var(--ab-fa-rim-out);
+  background: var(--fa-bar-bg); box-shadow: inset 0 1px 0 var(--ab-fa-rim-in); color: var(--ab-muted); font-size: 12px;
+}
+.ab[data-ae="frutiger-aero"] .ab-motto { display: inline-flex; align-items: center; color: var(--ab-ink); font-weight: var(--fa-bw, 600); }
+.ab[data-ae="frutiger-aero"] .ab-dot {
+  position: relative; width: 22px; height: 22px; margin-right: 10px; overflow: hidden;
+  background: var(--fa-gel-bg); box-shadow: var(--fa-gel-sh);
+}
+.ab[data-ae="frutiger-aero"] .ab-dot::before { content: ""; position: absolute; left: 12%; right: 12%; top: 5%; height: 46%; border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%; background: var(--fa-cap); }
+
+/* ---------- narrow ---------- */
+@container ab (max-width: 600px) {
+  .ab[data-ae="frutiger-aero"] .fa-lhead { grid-template-columns: minmax(0, 1fr) auto; padding-left: 56px; }
+  .ab[data-ae="frutiger-aero"] .fa-lhead span:nth-child(2) { display: none; }
+  .ab[data-ae="frutiger-aero"] .fa-titlebar .fa-caption[data-b="all"] { width: 34px; height: 20px; background-image: var(--fa-close); background-size: 34px 20px; }
+  .ab[data-ae="frutiger-aero"] .ab-head::after { width: 34px; height: 20px; background-image: var(--fa-close); background-size: 34px 20px; }
+  .ab[data-ae="frutiger-aero"] .ab-tag { font-size: 11px; }
+  .ab[data-ae="frutiger-aero"] .ab-hero { --fa-water: 128px; padding-top: 30px; min-height: 430px; }
+  .ab[data-ae="frutiger-aero"] .ab-hero .ab-headline { max-width: calc(100% - 112px); text-wrap: balance; }
+  .ab[data-ae="frutiger-aero"]:not(.ab-slide) .ab-hero .ab-headline { font-size: calc(clamp(34px, 11cqw, 52px) * var(--ab-hl-scale, 1) * var(--ab-hs, 1) * var(--ab-display, 1)); }
+  .ab[data-ae="frutiger-aero"] .ab-subcopy { border-radius: 16px; padding: 8px 14px; margin-left: 4px !important; margin-right: 4px !important; }
+  .ab[data-ae="frutiger-aero"] .fa-orb-wrap { right: 2.5%; width: 40px; }
+  .ab[data-ae="frutiger-aero"] .fa-seal { display: none; }
+  .ab[data-ae="frutiger-aero"] .ab-swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ab[data-ae="frutiger-aero"] .ab-swatch { display: flex; grid-template-columns: none; }
+  .ab[data-ae="frutiger-aero"] .ab-swatch[data-role="canvas"] { grid-column: 1 / -1; }
+  .ab[data-ae="frutiger-aero"] .ab-chip { grid-row: auto; width: 64px; margin: 0 auto 10px; }
+  .ab[data-ae="frutiger-aero"] .ab-row { grid-template-columns: 2.4ch 28px minmax(0, 1fr) 4.5ch; row-gap: 7px; }
+  .ab[data-ae="frutiger-aero"] .ab-row-n { grid-column: 1; grid-row: 1; }
+  .ab[data-ae="frutiger-aero"] .ab-av { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+  .ab[data-ae="frutiger-aero"] .ab-row-name { grid-column: 3; grid-row: 1; white-space: normal; }
+  .ab[data-ae="frutiger-aero"] .ab-row-pct { grid-column: 4; grid-row: 1; }
+  .ab[data-ae="frutiger-aero"] .ab-row-status { grid-column: 3; grid-row: 2; justify-self: start; }
+  .ab[data-ae="frutiger-aero"] .ab-row-bar { grid-column: 3 / -1; grid-row: 3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab[data-ae="frutiger-aero"] .ab-cta, .ab[data-ae="frutiger-aero"] .ab-cta::before { transition: none; }
+}
+
+/* framework parts that ask for weights the brand faces may not have */
+.ab[data-ae="frutiger-aero"] b, .ab[data-ae="frutiger-aero"] .ab-deck-pchip, .ab[data-ae="frutiger-aero"] .ab-deck-pname { font-weight: var(--fa-bw, 600); }
+.ab[data-ae="frutiger-aero"] .ab-deck-ptitle { font-weight: var(--fa-hbw, 600); }
+.ab[data-ae="frutiger-aero"] .ab-deck-ddhead { font-weight: var(--fa-lw, 300); }
+
+/* ---------- deck ---------- */
+.ab[data-ae="frutiger-aero"].ab-slide .ab-slide-in > .ab-head { padding-bottom: 11px; }
+/* cover: (.ab.ab outranks the base cover-hero rule, 0,7,0) the whole slide body is the sky; the headline sits on the horizon, the meta row is a glass taskbar */
+.ab[data-ae="frutiger-aero"].ab-slide[data-slide="cover"] .ab-slide-body { overflow: visible; }
+.ab[data-ae="frutiger-aero"].ab-slide[data-slide="cover"] .ab-deck-cover { position: relative; height: 100%; margin: 0 -56px; }
+.ab.ab[data-ae="frutiger-aero"].ab-slide[data-slide="cover"] .ab-deck-cover .ab-hero { --fa-water: 168px; position: absolute; inset: 0; min-height: 0; margin: 0; padding: 30px 56px 0; display: grid; overflow: visible; }
+/* overflow visible: the sky clips itself (.fa-scene), and copy that runs past the water now
+   counts as overflow, so the deck's cover fit shrinks a long or wide headline (a blend's type)
+   instead of letting it push the tagline under the taskbar */
+.ab.ab[data-ae="frutiger-aero"].ab-slide[data-slide="cover"] .ab-deck-cover .ab-hero > .ab-art { position: absolute !important; inset: 0 !important; width: auto !important; max-width: none !important; height: auto !important; aspect-ratio: auto !important; }
+.ab.ab[data-ae="frutiger-aero"].ab-slide[data-slide="cover"] .ab-deck-cover .ab-hero-copy { text-align: center; max-width: none; width: 100%; padding: 0; }
+.ab[data-ae="frutiger-aero"].ab-slide[data-slide="cover"] .ab-headline { max-width: 11.5em; }
+.ab[data-ae="frutiger-aero"].ab-slide[data-slide="cover"] .ab-subcopy { margin-bottom: 64px !important; }
+.ab[data-ae="frutiger-aero"].ab-slide[data-slide="cover"] .fa-orb-wrap { width: 132px; right: 4.5%; }
+.ab[data-ae="frutiger-aero"].ab-slide[data-slide="cover"] .fa-scene > svg.fa-seal { width: 60px; right: calc(4.5% + 100px); bottom: calc(var(--fa-water) + 104px); }
+.ab[data-ae="frutiger-aero"].ab-slide[data-slide="cover"] .ab-deck-cover-meta {
+  position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; margin: 0; padding: 9px 56px; gap: 24px;
+  background: var(--fa-bar-bg); border-top: 1px solid var(--ab-fa-rim-out); box-shadow: inset 0 1px 0 var(--ab-fa-rim-in);
+}
+/* the closing slide's side strip: the hero world in a column (tokens: --ab-fa-strip, one SVG) */
+.ab[data-ae="frutiger-aero"].ab-slide .pt-deck-strip img { display: none; }
+.ab[data-ae="frutiger-aero"].ab-slide .pt-deck-strip { box-sizing: border-box; background: var(--ab-fa-strip) center / 100% 100% no-repeat; box-shadow: none; }
+.ab[data-ae="frutiger-aero"].ab-slide .pt-deck-strip[data-side="left"] { border-right: 1px solid var(--ab-fa-rim-out); }
+.ab[data-ae="frutiger-aero"].ab-slide .pt-deck-strip[data-side="right"] { border-left: 1px solid var(--ab-fa-rim-out); }
+
+/* Blend, another aesthetic's art: that art is not a sky to set the headline on, so the hero
+   becomes copy first, then the donor's art in its own box below it (never behind the type). */
+.ab[data-ae="frutiger-aero"][data-blend-ch~="art"]:not(.ab-slide) .ab-hero { grid-template-rows: auto auto; min-height: 0; padding-bottom: clamp(16px, 2.4cqw, 28px); row-gap: clamp(14px, 2cqw, 24px); }
+.ab[data-ae="frutiger-aero"][data-blend-ch~="art"]:not(.ab-slide) .ab-hero > .ab-hero-copy { grid-template-rows: auto auto auto; }
+.ab[data-ae="frutiger-aero"][data-blend-ch~="art"]:not(.ab-slide) .ab-hero > .ab-art { position: relative; inset: auto; grid-row: 2; width: 100%; }
+.ab[data-ae="frutiger-aero"][data-blend-ch~="art"]:not(.ab-slide) .ab-hero .ab-subcopy { margin-top: 0.7em !important; margin-bottom: 0 !important; }
+.ab[data-ae="frutiger-aero"][data-blend-ch~="art"]:not(.ab-slide) .fa-hl { margin-bottom: 0.6em; }
+/* the same on the deck cover: copy at the top of the slide, the donor's art filling the rest, all
+   above the glass taskbar (the bottom 64px). The hero grows with its copy (min-height, not a fixed
+   inset), so copy that would reach the taskbar is overflow the deck's cover fit can see and shrink. */
+.ab.ab[data-ae="frutiger-aero"][data-blend-ch~="art"].ab-slide[data-slide="cover"] .ab-deck-cover .ab-hero { grid-template-rows: auto minmax(0, 1fr); row-gap: 18px; padding: 26px 56px 64px; inset: 0 0 auto 0; min-height: 100%; }
+.ab.ab[data-ae="frutiger-aero"][data-blend-ch~="art"].ab-slide[data-slide="cover"] .ab-deck-cover .ab-hero > .ab-hero-copy { grid-template-rows: auto auto auto; }
+.ab.ab[data-ae="frutiger-aero"][data-blend-ch~="art"].ab-slide[data-slide="cover"] .ab-deck-cover .ab-hero > .ab-art { position: relative !important; inset: auto !important; grid-row: 2; width: 100% !important; height: 100% !important; min-height: 0; }
+.ab[data-ae="frutiger-aero"][data-blend-ch~="art"].ab-slide[data-slide="cover"] .fa-hl { margin-bottom: 0.6em; }
+.ab.ab[data-ae="frutiger-aero"][data-blend-ch~="art"].ab-slide[data-slide="cover"] .ab-subcopy { margin: 0 !important; }
+/* ... or side by side when the deck's cover fit asks for it ([data-cover-side]): copy left, art right */
+.ab.ab[data-ae="frutiger-aero"][data-blend-ch~="art"].ab-slide[data-slide="cover"][data-cover-side] .ab-deck-cover .ab-hero { grid-template-rows: minmax(0, 1fr); column-gap: 32px; padding-bottom: 64px; }
+.ab.ab[data-ae="frutiger-aero"][data-blend-ch~="art"].ab-slide[data-slide="cover"][data-cover-side] .ab-deck-cover .ab-hero > .ab-hero-copy { grid-column: 1; grid-row: 1; grid-template-rows: auto auto auto; align-content: center; justify-items: start; text-align: left; }
+.ab.ab[data-ae="frutiger-aero"][data-blend-ch~="art"].ab-slide[data-slide="cover"][data-cover-side] .ab-deck-cover .ab-hero > .ab-art { grid-column: 2; grid-row: 1; align-self: center; height: auto !important; }
+.ab.ab[data-ae="frutiger-aero"][data-blend-ch~="art"].ab-slide[data-slide="cover"][data-cover-side] .ab-headline { margin-left: 0; }
+
+/* the deck's product frame puts the list in a narrow column: the phone row layout */
+.ab[data-ae="frutiger-aero"] .ab-deck-prodgrid .ab-row { grid-template-columns: 2.4ch 28px minmax(0, 1fr) 4.5ch; row-gap: 6px; }
+.ab[data-ae="frutiger-aero"] .ab-deck-prodgrid .ab-row-n { grid-column: 1; grid-row: 1; }
+.ab[data-ae="frutiger-aero"] .ab-deck-prodgrid .ab-av { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+.ab[data-ae="frutiger-aero"] .ab-deck-prodgrid .ab-row-name { grid-column: 3; grid-row: 1; white-space: normal; }
+.ab[data-ae="frutiger-aero"] .ab-deck-prodgrid .ab-row-pct { grid-column: 4; grid-row: 1; }
+.ab[data-ae="frutiger-aero"] .ab-deck-prodgrid .ab-row-status { grid-column: 3; grid-row: 2; justify-self: start; }
+.ab[data-ae="frutiger-aero"] .ab-deck-prodgrid .ab-row-bar { grid-column: 3 / -1; grid-row: 3; }
+
+/* Material slide (def.deck.materialArt): the gel dissected */
+.ab[data-ae="frutiger-aero"] .ab-deck-stage[data-stage="own"] .ab-art { aspect-ratio: 600 / 520; }
+.ab[data-ae="frutiger-aero"] .fa-anatomy { display: block; width: 100%; height: 100%; }
+/* Do / Don't markers (def.deck.marks): a gel orb for do, a glass orb for don't */
+.ab[data-ae="frutiger-aero"] .fa-mark {
+  position: relative; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; font-size: 16px; line-height: 1;
+  background: var(--fa-gel-bg); color: var(--ab-fa-gel-on); box-shadow: var(--fa-gel-sh);
+}
+.ab[data-ae="frutiger-aero"] .fa-mark[data-k="dont"] { background: linear-gradient(180deg, #FDFEFF, #E3EEF7 50%, #CFE1EF 51%, #E9F3FB); color: #36536E; box-shadow: inset 0 0 0 1px #7896B0, 0 2px 4px rgba(0, 50, 100, 0.15); }
+.ab[data-ae="frutiger-aero"][data-mode="dark"] .fa-mark[data-k="dont"] { background: linear-gradient(180deg, #587D9C, #2A4A66 50%, #173550 51%, #2C5576); color: #EAF5FF; box-shadow: inset 0 0 0 1px #000; }
+.ab[data-ae="frutiger-aero"] .fa-mark::before { content: ""; position: absolute; left: 12%; right: 12%; top: 5%; height: 46%; border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%; background: var(--fa-cap); }
+
+/* ---------- Built product screens: the sky, bubbles and glossy glass come with the UI ----------
+   Export-safe like the board: plain gradients, no backdrop-filter. The page header sits on a sky band
+   (ink on pale sky, well above 4.5:1); cards are near-opaque glass with the hard 115deg streak and a white
+   inner rim; two bubbles float behind the KPI row. Night keeps the same shapes in deep blues. */
+.ab.sb-ab[data-ae="frutiger-aero"] { --fa-sky-a: #6CCBF4; --fa-sky-b: #B4E7FC; --fa-bub: rgba(255, 255, 255, 0.9); --fa-bub-tint: rgba(170, 230, 255, 0.5); }
+.ab.sb-ab[data-ae="frutiger-aero"][data-mode="dark"] { --fa-sky-a: #0E3556; --fa-sky-b: #1B5A8A; --fa-bub: rgba(190, 230, 255, 0.6); --fa-bub-tint: rgba(90, 170, 230, 0.2); }
+.ab.sb-ab[data-ae="frutiger-aero"] .sb-main { position: relative; isolation: isolate; }
+.ab.sb-ab[data-ae="frutiger-aero"] .sb-main::before {
+  content: ""; position: absolute; z-index: -2; left: 0; right: 0; top: 0; height: 290px; pointer-events: none;
+  background:
+    radial-gradient(ellipse 150px 34px at 14% 22%, rgba(255, 255, 255, 0.75), transparent 72%),
+    radial-gradient(ellipse 210px 44px at 62% 12%, rgba(255, 255, 255, 0.6), transparent 72%),
+    radial-gradient(ellipse 130px 30px at 90% 34%, rgba(255, 255, 255, 0.7), transparent 72%),
+    linear-gradient(180deg, var(--fa-sky-a) 0%, var(--fa-sky-b) 55%, transparent 100%);
+}
+.ab.sb-ab[data-ae="frutiger-aero"] .sb-main::after {
+  content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 330px; pointer-events: none;
+  background:
+    radial-gradient(circle at 34% 28%, var(--fa-bub) 0 4px, transparent 5px) 29% 3% / 68px 68px no-repeat,
+    radial-gradient(circle at 50% 50%, var(--fa-bub-tint) 0 56%, rgba(255, 255, 255, 0.95) 59% 64%, transparent 66%) 29% 3% / 68px 68px no-repeat;
+  /* one bubble only: the two small ones sat behind the stat figures and the section copy (rings showing through the glass) */
+}
+.ab.sb-ab[data-ae="frutiger-aero"] :is(.ab-card.sb-stat, .ab-card.sb-chart, .ab-panel.sb-quick, .ab-panel.sb-set-panel, .ab-card.sb-planbox, .ab-card.sb-feat, .ab-card.sb-plan) {
+  background: var(--fa-glass-bg); border: 1px solid var(--ab-fa-rim-out);
+  box-shadow: inset 0 1px 0 var(--ab-fa-rim-in), inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 12px 26px -16px rgba(20, 70, 110, 0.45);
+}
+.ab.sb-ab[data-ae="frutiger-aero"] .sb-side { background: linear-gradient(115deg, rgba(255, 255, 255, 0.34) 0 30%, transparent 30.3%), rgba(255, 255, 255, 0.4); box-shadow: inset -1px 0 0 var(--ab-fa-rim-in); }
+.ab.sb-ab[data-ae="frutiger-aero"][data-mode="dark"] .sb-side { background: rgba(10, 30, 50, 0.55); }
+.ab.sb-ab[data-ae="frutiger-aero"] .sb-chart-head .ab-seg-btn { flex: 1 0 auto; padding-inline: 12px; font-size: 12.5px; }
+
+/* Built screens: the landing headline stops short of the "new" starburst, and the proof line sits on a frosted pill above the hero's edge */
+.ab.sb-ab[data-ae="frutiger-aero"] .sb-lhero { padding-bottom: 26px; }
+.ab.sb-ab[data-ae="frutiger-aero"] .sb-lhero .ab-headline { max-width: calc(100% - 40cqw); }
+.ab.sb-ab[data-ae="frutiger-aero"] .sb-lhero .sb-proof { width: fit-content; margin-inline: auto; padding: 3px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.82); color: var(--ab-ink); box-shadow: 0 0 0 1px rgba(35, 90, 140, 0.2); }
+.ab.sb-ab[data-ae="frutiger-aero"][data-mode="dark"] .sb-lhero .sb-proof { background: rgba(10, 30, 50, 0.78); }
+.ab.sb-ab[data-ae="frutiger-aero"] .sb-lhero .sb-proof * { color: inherit; }
+
+/* ---------- app UI (phone screens and the UI kit) ----------
+   The Aero signature rides on components: the gel primary and selected segment, the glossy orb
+   knob, gel avatars, the glass kicker capsule, the striped gel progress. Board-only devices stay
+   off the phone: the headline's wet-floor reflection, the boxed subcopy, the 52px title-bar gap in
+   cards, the Explorer's selected first row, and the companion tints (triad hues outside the palette). */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .fa-hl-refl { display: none; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-kicker { width: fit-content; max-width: 100%; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-subcopy { padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--k-muted); max-width: none; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-card.sb-k-card { padding-top: var(--k-cardpad, 20px); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-row:first-child:not(.sb-k-pressed) { background: none; border-color: transparent; box-shadow: none; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-card, .ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-list { box-shadow: inset 0 0 0 1px var(--ab-fa-rim-in), 0 1px 2px rgba(20, 70, 120, 0.06), 0 8px 20px -12px rgba(20, 70, 120, 0.28); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit[data-mode="dark"] :is(.ab-card, .ab-list) { box-shadow: inset 0 0 0 1px var(--ab-fa-rim-in), 0 8px 20px -12px rgba(0, 0, 0, 0.6); }
+/* secondary and icon buttons: a white glass capsule with a cap and a cool rim (no pink tint, no red rim) */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-type-apply {
+  background: linear-gradient(180deg, #fff 0%, #F3F8FC 48%, #E4EEF6 52%, #F4F9FD 100%); color: var(--ab-ink);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px color-mix(in srgb, var(--ab-ink) 26%, transparent), 0 2px 4px rgba(0, 50, 100, 0.12);
+}
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit[data-mode="dark"] .ab-type-apply { background: linear-gradient(180deg, #4F7898, #24445F 50%, #163550 51%, #2A5272); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 0 0 1px #000; }
+/* segmented: the selected segment is the gel; the others sit clear on the glass track */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-seg-btn:not([aria-pressed="true"]),
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-seg-btn:not([aria-pressed="true"]):nth-child(n) { background: transparent; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-seg-btn:not([aria-pressed="true"])::before { content: none; }
+/* the "match" tag: a pale primary gel, not a fixed green */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-fit[data-fit="match"] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ab-primary) 6%, #fff), color-mix(in srgb, var(--ab-primary) 20%, #fff));
+  border-color: color-mix(in srgb, var(--ab-primary) 55%, #fff); color: var(--ab-ink);
+}
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit[data-mode="dark"] .ab-fit[data-fit="match"] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ab-primary) 40%, var(--ab-canvas)), color-mix(in srgb, var(--ab-primary) 22%, var(--ab-canvas)));
+  border-color: color-mix(in srgb, var(--ab-primary) 60%, var(--ab-canvas)); color: var(--ab-ink);
+}
+/* avatars: secondary gel orbs with the white cap */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-av {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ab-secondary) 58%, #fff) 0%, var(--ab-secondary) 56%, color-mix(in srgb, var(--ab-secondary) 82%, #000) 100%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ab-secondary) 70%, #000), 0 2px 4px color-mix(in srgb, var(--ab-secondary) 35%, transparent);
+}
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-av::before { content: ""; position: absolute; z-index: -1; left: 16%; right: 16%; top: 4%; height: 40%; border-radius: 50% 50% 42% 42% / 72% 72% 28% 28%; background: var(--fa-cap); opacity: 0.8; }
+/* inactive pager dots hold 3:1 on the airy canvas (ink 55% measured 2.94:1) */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-dots i:not(.is-on) { background: color-mix(in srgb, var(--ab-ink) 62%, var(--ab-canvas)); }
+
+/* UI kit: NN/g glossary components
+   The new components wear the Aero kit: floating panels and menus are near-opaque glass (hard
+   streak, white inner rim, small blue shadow), the chosen day, FAB, current nav pill and knob are
+   gels with a white cap and crisp lower lip, selections in lists and menus are a pale primary gel
+   (palette-based, not the Explorer blue), inset wells are the field gradient, focus is the cyan glow.
+   The spinner is a glowing gel ring; the skeleton is static pale gel (the style only animates on hover). */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit {
+  --fa-glass-solid: linear-gradient(115deg, var(--ab-fa-streak) 0 34%, transparent 34.4%), linear-gradient(var(--ab-fa-glass), var(--ab-fa-glass)), var(--ab-canvas);
+  --fa-tint: linear-gradient(180deg, color-mix(in srgb, var(--ab-primary) 8%, var(--ab-canvas)), color-mix(in srgb, var(--ab-primary) 22%, var(--ab-canvas)));
+  --fa-tint-rim: color-mix(in srgb, var(--ab-primary) 52%, var(--ab-canvas));
+  --fa-gel-cap: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0, rgba(255, 255, 255, 0.12) 46%, transparent 47%);
+  --fa-panel-sh: inset 0 1px 0 var(--ab-fa-rim-in), inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 12px 26px -16px rgba(20, 70, 110, 0.45);
+  --fa-float-sh: inset 0 1px 0 var(--ab-fa-rim-in), inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 18px 34px -14px rgba(20, 70, 110, 0.55);
+  --fa-btn-bg: linear-gradient(180deg, #fff 0%, #F3F8FC 48%, #E4EEF6 52%, #F4F9FD 100%);
+  --fa-btn-sh: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px color-mix(in srgb, var(--ab-ink) 26%, transparent), 0 2px 4px rgba(0, 50, 100, 0.12);
+  --fa-field-bg: linear-gradient(180deg, #F3F8FC, #fff 30%);
+  --fa-field-sh: inset 0 2px 3px rgba(0, 40, 80, 0.14);
+  --fa-track-bg: linear-gradient(180deg, rgba(220, 234, 245, 0.9), rgba(255, 255, 255, 0.95));
+  --fa-track-sh: inset 0 1px 3px rgba(20, 60, 100, 0.28), 0 0 0 1px rgba(35, 65, 90, 0.25), 0 1px 0 rgba(255, 255, 255, 0.9);
+  --fa-focus: 0 0 0 3px rgba(90, 200, 255, 0.55), 0 0 14px rgba(90, 200, 255, 0.7);
+}
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit[data-mode="dark"] {
+  --fa-btn-bg: linear-gradient(180deg, #4F7898, #24445F 50%, #163550 51%, #2A5272);
+  --fa-btn-sh: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 0 0 1px #000;
+  --fa-field-bg: linear-gradient(180deg, #06121F, #0E2236 30%);
+  --fa-field-sh: inset 0 2px 3px rgba(0, 0, 0, 0.5);
+  --fa-track-bg: linear-gradient(180deg, rgba(4, 14, 24, 0.9), rgba(22, 46, 68, 0.9));
+  --fa-track-sh: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-ph { border-radius: 10px; background: var(--fa-tint); color: var(--ab-ink); box-shadow: inset 0 0 0 1px var(--ab-fa-rim-in), 0 0 0 1px var(--fa-tint-rim); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-lightbox .sb-k-lb-img.sb-k-ph { border-radius: 8px; background: color-mix(in srgb, var(--ab-canvas) 14%, var(--ab-ink)); color: var(--ab-canvas); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-scrim, .ab.sb-ab[data-ae="frutiger-aero"].sb-kit :is(.sb-k-dialogbox, .sb-k-sidebox, .sb-k-drawerbox)::before { background: color-mix(in srgb, var(--ab-primary) 26%, rgba(10, 30, 50, 0.42)); }
+/* shared menus: glass panels, pale-gel selection, etched separators, glass key caps */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-menu { border-color: var(--ab-fa-rim-out); border-radius: 10px; background: var(--fa-glass-solid); box-shadow: var(--fa-panel-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-menu li { border-radius: 6px; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-menu li[aria-selected="true"], .ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-cmdmenu li.is-open { background: var(--fa-tint); box-shadow: inset 0 0 0 1px var(--fa-tint-rim), inset 0 1px 0 var(--ab-fa-rim-in); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-cmdmenu li.sb-k-menu-sep { background: var(--ab-fa-rim-out); box-shadow: 0 1px 0 var(--ab-fa-rim-in); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-kbd { padding: 1px 6px; border-radius: 4px; background: linear-gradient(180deg, var(--ab-canvas), color-mix(in srgb, var(--ab-ink) 8%, var(--ab-canvas))); box-shadow: inset 0 0 0 1px var(--ab-fa-rim-in), 0 0 0 1px var(--ab-fa-rim-out); font-weight: var(--fa-bw, 600); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-pop-arrow { border-color: var(--ab-fa-rim-out); }
+/* actions: the split button's halves are gels (the .ab-cta rule); the FAB is a gel orb */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-split > .sb-k-split-more { border-left-color: rgba(255, 255, 255, 0.55); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-cta.sb-k-fab { border-radius: 50%; box-shadow: var(--fa-gel-sh), 0 8px 16px -6px var(--ab-fa-gel-shadow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-cta.sb-k-fab.sb-k-pressed {
+  background: radial-gradient(70% 30% at 50% 100%, var(--ab-fa-gel-glow), transparent 70%), linear-gradient(180deg, var(--ab-fa-gel-bot) 0%, var(--ab-fa-gel) 34%, var(--ab-fa-gel) 70%, var(--ab-fa-gel-top) 100%);
+  box-shadow: inset 0 0 0 1px var(--ab-fa-gel-rim), inset 0 3px 6px rgba(0, 0, 0, 0.35), 0 1px 1px var(--ab-fa-gel-shadow);
+}
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-fabbox { border-color: var(--ab-fa-rim-out); border-radius: 12px; background: var(--fa-glass-solid); box-shadow: inset 0 1px 0 var(--ab-fa-rim-in); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-backtop { box-shadow: var(--fa-btn-sh), 0 6px 14px -6px rgba(20, 70, 110, 0.45); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-link { text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-link.sb-k-pressed { border-radius: 4px; background: var(--fa-tint); color: var(--ab-ink); box-shadow: inset 0 0 0 1px var(--fa-tint-rim); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-link:is(.sb-k-focus, :focus-visible) { outline: none; border-radius: 4px; box-shadow: var(--fa-focus); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-icon { box-sizing: border-box; padding: 10px 12px; border-radius: 10px; background: var(--fa-tint); color: var(--ab-ink); box-shadow: inset 0 0 0 1px var(--ab-fa-rim-in), 0 0 0 1px var(--fa-tint-rim); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-icon .sb-ico { color: var(--ab-primary-text); filter: drop-shadow(0 1px 1px var(--ab-fa-gel-shadow)); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-icon > span { font-weight: var(--fa-bw, 600); }
+/* inputs */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-match { padding: 0 2px; border-radius: 3px; background: var(--fa-tint); box-shadow: inset 0 0 0 1px var(--fa-tint-rim); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-stepper { padding: 3px; border-radius: 999px; background: var(--fa-track-bg); box-shadow: var(--fa-track-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-step { border-radius: 999px; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-step-l { font-weight: var(--fa-bw, 600); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-step-val { font-weight: var(--fa-bw, 600); text-shadow: 0 1px 0 var(--ab-fa-text-glow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-knob-arc { background: conic-gradient(from -135deg, var(--ab-fa-gel) calc(var(--v) * 270deg), color-mix(in srgb, var(--ab-ink) 16%, transparent) 0deg 270deg, transparent 0deg); filter: drop-shadow(0 0 3px var(--ab-fa-gel-shadow)); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-knob-dial { border: 0; background: var(--fa-gel-bg); box-shadow: var(--fa-gel-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-knob-dial::before { content: ""; position: absolute; left: 18%; right: 18%; top: 22%; height: 28%; border-radius: 50% 50% 45% 45% / 70% 70% 30% 30%; background: var(--fa-cap); opacity: 0.55; pointer-events: none; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-knob-ind { background: var(--ab-fa-gel-on); box-shadow: 0 0 0 1px var(--ab-fa-gel-rim); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-knob-txt b { font-weight: var(--fa-bw, 600); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-knob-val { color: var(--ab-ink); font-weight: var(--fa-bw, 600); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-date-ico { color: var(--ab-primary-text); filter: drop-shadow(0 1px 1px var(--ab-fa-gel-shadow)); }
+/* pickers: glass calendar, pale-gel title bar, gel orb for the chosen day */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-cal { border-color: var(--ab-fa-rim-out); border-radius: 10px; background: var(--fa-glass-solid); box-shadow: var(--fa-panel-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-cal-head { border-radius: 8px; background: var(--fa-tint); box-shadow: inset 0 0 0 1px var(--ab-fa-rim-in), 0 0 0 1px var(--fa-tint-rim); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-cal-t { font-weight: var(--fa-bw, 600); text-shadow: 0 1px 0 var(--ab-fa-text-glow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-cal-dow { font-weight: var(--fa-bw, 600); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-day { border-radius: 999px; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-day.is-today { background: var(--fa-tint); box-shadow: inset 0 0 0 1px var(--ab-fa-gel-rim), inset 0 1px 0 var(--ab-fa-rim-in); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-day.is-range { background: var(--fa-tint); border-radius: 0; box-shadow: inset 0 1px 0 var(--ab-fa-rim-in); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-day.is-start { border-radius: 999px 0 0 999px; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-day.is-end { border-radius: 0 999px 999px 0; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-day.is-sel { background: var(--fa-gel-cap), var(--fa-gel-lab-bg); color: var(--ab-fa-gel-on); box-shadow: var(--fa-gel-sh); text-shadow: 0 1px 1px var(--ab-fa-gel-on-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-day:focus-visible { outline: none; box-shadow: var(--fa-focus); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-wheel { border: 1px solid var(--ab-fa-field-b); border-radius: 6px; background: var(--fa-field-bg); box-shadow: var(--fa-field-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-wheel-band { border-radius: 6px; background: linear-gradient(180deg, color-mix(in srgb, var(--ab-primary) 8%, transparent), color-mix(in srgb, var(--ab-primary) 24%, transparent)); box-shadow: inset 0 0 0 1px var(--fa-tint-rim), inset 0 1px 0 var(--ab-fa-rim-in); }
+/* containers */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-acc[open] > .ab-row.sb-k-acc-sum { background: var(--fa-tint); box-shadow: inset 0 0 0 1px var(--fa-tint-rim); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-acc-sum .sb-k-title { font-weight: var(--fa-bw, 600); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-acc-chev { color: var(--ab-primary-text); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-acc-body { border-top: 1px solid var(--ab-fa-rim-out); box-shadow: inset 0 1px 0 var(--ab-fa-rim-in); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-card.sb-k-car-card { border: 1px solid var(--ab-fa-rim-out); border-radius: 12px; background: var(--fa-glass-solid); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-dots i { background: color-mix(in srgb, var(--ab-ink) 62%, var(--ab-canvas)); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-dots i.is-on { width: 22px; border-radius: 999px; background: linear-gradient(180deg, var(--ab-fa-gel-top), var(--ab-fa-gel) 55%, var(--ab-fa-gel-bot)); box-shadow: inset 0 0 0 1px var(--ab-fa-gel-rim); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-mx-tile { font-weight: var(--fa-bw, 600); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit :is(.sb-k-overlaybox, .sb-k-dialogbox, .sb-k-sidebox, .sb-k-drawerbox) { border: 1px solid var(--ab-fa-rim-out); border-radius: 12px; box-shadow: inset 0 1px 0 var(--ab-fa-rim-in), 0 8px 20px -12px rgba(20, 70, 120, 0.28); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-card.sb-k-card:is(.sb-k-dialog, .sb-k-pop) { overflow: visible; border: 1px solid var(--ab-fa-rim-out); border-radius: 14px; background: var(--fa-glass-solid); box-shadow: var(--fa-float-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit :is(.sb-k-dialog, .sb-k-pop) .ab-card-title { font-weight: var(--fa-bw, 600); text-shadow: 0 1px 0 var(--ab-fa-text-glow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-day.is-range.is-sel { border-radius: 999px; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-card.sb-k-card.sb-k-tip { border-color: var(--fa-tint-rim); border-radius: 12px; background: var(--fa-tint); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-tip .sb-k-pop-arrow { border-color: var(--fa-tint-rim); background: color-mix(in srgb, var(--ab-primary) 9%, var(--ab-canvas)); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-side { border-left-color: var(--ab-fa-rim-out); border-radius: 14px 0 0 14px; background: var(--fa-glass-solid); box-shadow: inset 1px 0 0 var(--ab-fa-rim-in), -14px 0 26px -16px rgba(20, 70, 110, 0.5); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-drawer { border-right-color: var(--ab-fa-rim-out); border-radius: 0 14px 14px 0; background: var(--fa-glass-solid); box-shadow: inset -1px 0 0 var(--ab-fa-rim-in), 14px 0 26px -16px rgba(20, 70, 110, 0.5); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-tooltip { border-radius: 6px; font-weight: var(--fa-bw, 600); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 10px -4px rgba(20, 70, 110, 0.5); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-lightbox { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--ab-fa-rim-in), 0 12px 26px -16px rgba(20, 70, 110, 0.55); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-lightbox .sb-k-plain { border-radius: 50%; background: var(--fa-glass-solid); color: var(--ab-ink); box-shadow: inset 0 0 0 1px var(--ab-fa-rim-in), 0 0 0 1px var(--ab-fa-rim-out), 0 2px 6px rgba(20, 70, 110, 0.35); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-lightbox .sb-k-plain:focus-visible { outline: none; box-shadow: var(--fa-focus); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-lb-cap { font-weight: var(--fa-bw, 600); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+/* navigation: a glass bar, the current link a gel pill */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-navbar { border: 1px solid var(--ab-fa-rim-out); border-radius: 12px; background: var(--fa-glass-solid); box-shadow: var(--fa-panel-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-nb-links { gap: 0 6px; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-nb-links a { padding: 0 14px; border-radius: 999px; font-weight: var(--fa-bw, 600); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-nb-links a[aria-current] { background: var(--fa-gel-cap), var(--fa-gel-lab-bg); color: var(--ab-fa-gel-on); box-shadow: var(--fa-gel-sh); text-shadow: 0 1px 1px var(--ab-fa-gel-on-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-nb-links a:focus-visible { outline: none; box-shadow: var(--fa-focus); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-nm-item.ab-row[aria-current="page"] { border-radius: 8px; background: var(--fa-tint); box-shadow: inset 0 0 0 1px var(--fa-tint-rim), inset 0 1px 0 var(--ab-fa-rim-in); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-nm-item[aria-current="page"] .sb-k-title { font-weight: var(--fa-bw, 600); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-nm-children { background: linear-gradient(var(--ab-fa-rim-out), var(--ab-fa-rim-out)) 31px 0 / 1px 100% no-repeat, linear-gradient(var(--ab-fa-rim-in), var(--ab-fa-rim-in)) 32px 0 / 1px 100% no-repeat; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-crumbs { box-sizing: border-box; width: fit-content; max-width: 100%; padding: 0 14px; border: 1px solid var(--ab-fa-field-b); border-radius: 999px; background: var(--fa-field-bg); box-shadow: var(--fa-field-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-crumbs [aria-current] { text-shadow: 0 1px 0 var(--ab-fa-text-glow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-anchors { border-left-color: var(--ab-fa-rim-out); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-anchors a { font-weight: var(--fa-bw, 600); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-anchors a.is-on { border-left-color: var(--ab-fa-gel-rim); border-radius: 0 999px 999px 0; background: var(--fa-tint); box-shadow: inset 0 1px 0 var(--ab-fa-rim-in), inset -1px 0 0 var(--fa-tint-rim); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-sbar { background: color-mix(in srgb, var(--ab-ink) 8%, var(--ab-canvas)); box-shadow: inset 0 1px 3px rgba(20, 60, 100, 0.28), 0 0 0 1px var(--ab-fa-rim-out); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-sbar-thumb { background: linear-gradient(90deg, var(--ab-fa-gel-top), var(--ab-fa-gel) 55%, var(--ab-fa-gel-bot)); box-shadow: inset 0 0 0 1px var(--ab-fa-gel-rim), 0 1px 2px var(--ab-fa-gel-shadow); }
+/* menus */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-dd[aria-expanded="true"] { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px #4E8FC4, 0 0 10px rgba(60, 170, 255, 0.55); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-cmdmenu.sb-k-ctx, .ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-subwrap > .sb-k-cmdmenu { box-shadow: var(--fa-float-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-menu.sb-k-mega-panel { border-radius: 0 0 12px 12px; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-mega-col > .ab-label { padding-bottom: 4px; border-bottom: 1px solid var(--ab-fa-rim-out); box-shadow: 0 1px 0 var(--ab-fa-rim-in); font-weight: var(--fa-bw, 600); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-menubar { border: 1px solid var(--ab-fa-rim-out); border-radius: 8px; background: var(--fa-glass-solid); box-shadow: inset 0 1px 0 var(--ab-fa-rim-in); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-menubar button { border-radius: 6px; font-weight: var(--fa-bw, 600); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-menubar button[aria-expanded="true"] { background: var(--fa-tint); box-shadow: inset 0 0 0 1px var(--fa-tint-rim), inset 0 1px 0 var(--ab-fa-rim-in); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-menubar button:focus-visible { outline: none; box-shadow: var(--fa-focus); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-rb-groups { padding: 8px 10px; border: 1px solid var(--ab-fa-rim-out); border-radius: 0 0 8px 8px; background: var(--fa-glass-solid); box-shadow: inset 0 1px 0 var(--ab-fa-rim-in); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-rb-group { border-left-color: var(--ab-fa-rim-out); box-shadow: inset 1px 0 0 var(--ab-fa-rim-in); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-rb-group:first-child { box-shadow: none; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-rb-label { font-weight: var(--fa-bw, 600); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-ribbon .sb-k-tabs [role="tab"][aria-selected="true"]::after { background: var(--ab-fa-gel); box-shadow: 0 0 6px var(--ab-fa-gel-glow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-pie::before { border-color: var(--ab-fa-rim-out); background: var(--fa-glass-solid); box-shadow: var(--fa-panel-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-pie-hub { background: var(--fa-gel-bg); box-shadow: inset 0 0 0 1px var(--ab-fa-gel-rim), 0 1px 3px var(--ab-fa-gel-shadow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-pie-item.is-on { background: var(--fa-gel-cap), var(--fa-gel-lab-bg); color: var(--ab-fa-gel-on); box-shadow: var(--fa-gel-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit :is(.sb-k-fab, .sb-k-backtop, .sb-k-step, .sb-k-rb-btn, .sb-k-pie-item, .sb-k-dd, .sb-k-split-more, .sb-k-acc-sum, .sb-k-nm-item, .sb-k-anchors a):focus-visible { outline: none; box-shadow: var(--fa-focus); }
+/* feedback: a glowing gel ring (it keeps the base rotation); the skeleton is a static pale gel */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-spinner { color: var(--ab-ink); font-weight: var(--fa-bw, 600); text-shadow: 0 1px 0 var(--ab-fa-text-glow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-spin { border-color: color-mix(in srgb, var(--ab-primary) 22%, var(--ab-canvas)); border-top-color: var(--ab-fa-gel); border-right-color: var(--ab-fa-gel-top); box-shadow: 0 0 8px var(--ab-fa-gel-shadow), inset 0 0 0 1px rgba(255, 255, 255, 0.6); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit :is(.sb-k-skel-av, .sb-k-skel-line, .sb-k-skel-block) { background: var(--fa-tint); animation: none; box-shadow: inset 0 0 0 1px var(--ab-fa-rim-in), 0 0 0 1px color-mix(in srgb, var(--ab-primary) 18%, transparent); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-skel-line { border-radius: 999px; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-skel-block { border-radius: 12px; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-mbwrap > .sb-k-cmdmenu { width: min(calc(100% - var(--mb) - 2px), 240px); }
+
+/* ==== D2 kit signature: frutiger-aero (begin) ==== */
+/* Frutiger Aero kit signature: "the Aero window kit" (Round D2). Keeps the gel buttons, glass menus and glow focus above and
+   replaces the plain page frame and the flat control marks.
+   1  Shape: gel capsules for buttons, tabs, steppers and badges; a 4px bevel for fields and marks; 8px for panels, lists and
+      cells; checkbox 4px, radio and slider thumb true spheres.
+   2  Edge and depth: bevel. A cool 1px outer rim, a white 1px inner rim, a small blue drop shadow; wells are inset; glow
+      only on focus and on the open menu button.
+   3  Surfaces: every cell is a glass WINDOW (glass fill, rimmed frame, glossy title bar holding the name and tags);
+      fields, tracks and wells are the inset field gradient; floating layers are the near-opaque glass with the hard streak.
+   4  UI type: brand body face at weight 600 with the white text glow on light grounds; sentence case; state captions are
+      small glass capsules, not tracked capitals.
+   5  Fields: inset well with a 4px corner and the cyan glow ring on focus.
+   6  Controls: checkbox = glossy bevel square that becomes a gel with a white tick; radio = glass sphere with a gel core;
+      toggle = glass capsule with ON / OFF lettering and a gloss orb knob; slider = groove with a gel fill and a gel orb;
+      tabs = Win7 file tabs that join the panel; segmented = gel segment on the glass track.
+   7  Selection: ONE signal, the pale primary gel with its 1px tint rim (tabs, menu items, list rows, days, nav, anchors).
+   8  Pressed: sink (inset shade, no lift). Focus: the cyan glow. Disabled: dimmed and desaturated.
+   9  Floating layers: glass-solid, hard streak, white inner rim, small blue shadow.
+  10  Page chrome: the window frame and its glass title bar with the board's caption buttons, glossy tag capsules, glass bars
+      for group heads. No art, no photo, no texture beyond the existing streak and caps. */
+
+/* ---- page chrome: every cell is an Aero window ---- */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-cell, .ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-layout {
+  position: relative; gap: 16px; padding-top: 0; border: 1px solid var(--ab-fa-rim-out); border-radius: 8px;
+  background: var(--fa-glass-solid); box-shadow: inset 0 0 0 1px var(--ab-fa-rim-in), 0 10px 22px -16px rgba(20, 70, 110, 0.5);
+}
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-cell-h {
+  margin: 0 -20px; padding: 10px 112px 12px 20px; border-bottom: 1px solid var(--ab-fa-rim-out); border-radius: 7px 7px 0 0;
+  background: linear-gradient(115deg, var(--ab-fa-streak) 0 30%, transparent 30.3%), linear-gradient(180deg, var(--ab-fa-bar-a), var(--ab-fa-bar-b));
+  box-shadow: inset 0 1px 0 var(--ab-fa-rim-in);
+}
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-cell-h::after { content: ""; position: absolute; right: 10px; top: 0; width: 72px; height: 17px; background: var(--fa-caption) center / 72px 17px no-repeat; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-cell:target { border-color: var(--ab-fa-gel-rim); box-shadow: inset 0 0 0 1px var(--ab-fa-rim-in), var(--fa-focus); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-layout-cap { margin: 0; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-states { padding-top: 0; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-name { font-weight: var(--fa-hbw, 600); letter-spacing: -0.005em; text-shadow: 0 1px 0 var(--ab-fa-text-glow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-use { color: var(--ab-ink); opacity: 0.78; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-slabel {
+  justify-self: start; padding: 1px 10px 2px; border-radius: 999px; background: var(--fa-tint); box-shadow: inset 0 0 0 1px var(--fa-tint-rim), inset 0 1px 0 var(--ab-fa-rim-in);
+  color: var(--ab-ink); font-size: 11.5px; font-weight: var(--fa-bw, 600); letter-spacing: 0; text-transform: none; text-shadow: 0 1px 0 var(--ab-fa-text-glow);
+}
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-slabel::first-letter { text-transform: uppercase; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-ios .sb-k-ios-tag { padding: 1px 10px 2px; border: 0; border-radius: 999px; background: var(--fa-btn-bg); box-shadow: var(--fa-btn-sh); color: var(--ab-ink); font-weight: var(--fa-bw, 600); letter-spacing: 0; text-shadow: 0 1px 0 var(--ab-fa-text-glow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-ios[data-ios="custom"] .sb-k-ios-tag { background: var(--fa-tint); box-shadow: inset 0 0 0 1px var(--fa-tint-rim), inset 0 1px 0 var(--ab-fa-rim-in); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-ios .sb-k-ios-tag.sb-k-web-tag { background: var(--fa-field-bg); box-shadow: var(--fa-field-sh), 0 0 0 1px var(--ab-fa-field-b); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-group > .ab-labelrow {
+  align-items: center; margin-bottom: 18px; padding: 8px 14px; border: 1px solid var(--ab-fa-rim-out); border-radius: 8px;
+  background: linear-gradient(115deg, var(--ab-fa-streak) 0 30%, transparent 30.3%), linear-gradient(180deg, var(--ab-fa-bar-a), var(--ab-fa-bar-b)); box-shadow: inset 0 1px 0 var(--ab-fa-rim-in);
+}
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-group > .ab-labelrow .ab-label:first-child { display: flex; align-items: center; gap: 8px; font-size: 16px; text-shadow: 0 1px 0 var(--ab-fa-text-glow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-type-meta b, .ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-gl-term b { font-weight: var(--fa-bw, 600); text-shadow: 0 1px 0 var(--ab-fa-text-glow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-chip { border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--ab-fa-rim-in), 0 0 0 1px var(--ab-fa-rim-out), 0 2px 4px var(--ab-fa-gel-shadow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-gl-link { border: 0; background: var(--fa-btn-bg); box-shadow: var(--fa-btn-sh); font-weight: var(--fa-bw, 600); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-gl-link:hover { background: var(--fa-tint); }
+
+/* ---- buttons: the quiet and destructive ones are glass too ---- */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-danger { background-image: var(--fa-gel-cap); border-radius: 999px; font-weight: var(--fa-bw, 600); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit:is([data-sb-danger="ink"], [data-sb-danger="line"]) .sb-k-danger { background: var(--fa-btn-bg); box-shadow: inset 0 1px 0 var(--ab-fa-rim-in), 0 1px 3px rgba(0, 50, 100, 0.18); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-pressed:not(.sb-k-fab) { box-shadow: inset 0 3px 6px rgba(0, 30, 60, 0.4), inset 0 0 0 1px rgba(0, 30, 60, 0.25); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-textbtn { font-weight: var(--fa-bw, 600); text-shadow: 0 1px 0 var(--ab-fa-text-glow); }
+
+/* ---- fields: inset wells with a 4px corner ---- */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit :is(.sb-k-field, .sb-k-search, .sb-k-selectwrap) .ab-input { border-radius: 4px; background: var(--fa-field-bg); box-shadow: var(--fa-field-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit :is(.sb-k-field, .sb-k-search).is-focus .ab-input { border-color: var(--ab-fa-gel-rim) !important; box-shadow: var(--fa-field-sh), var(--fa-focus) !important; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-field.is-error .ab-input { border-color: var(--sb-danger) !important; box-shadow: var(--fa-field-sh), 0 0 0 2px var(--ab-canvas), 0 0 0 4px var(--sb-danger) !important; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-field .ab-fieldlabel, .ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-selectwrap .ab-fieldlabel { font-weight: var(--fa-bw, 600); text-shadow: 0 1px 0 var(--ab-fa-text-glow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-input.sb-k-select[aria-expanded="true"] { border-color: var(--ab-fa-gel-rim); box-shadow: var(--fa-field-sh), var(--fa-focus); }
+
+/* ---- checkbox, radio, toggle, slider, tabs ---- */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-box { border: 1px solid var(--ab-fa-field-b); background: var(--fa-btn-bg); box-shadow: inset 0 1px 0 var(--ab-fa-rim-in), 0 1px 2px rgba(0, 50, 100, 0.2); transition: box-shadow 0.15s; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-box[type="checkbox"] { border-radius: 4px; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-box::before { content: ""; position: absolute; left: 2px; right: 2px; top: 1px; height: 42%; border-radius: 3px 3px 9px 9px / 3px 3px 6px 6px; background: var(--fa-cap); opacity: 0.55; pointer-events: none; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-box[type="radio"] { border-radius: 50%; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-box[type="radio"]::before { border-radius: 50%; left: 15%; right: 15%; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-box:checked { border-color: var(--ab-fa-gel-rim); background: var(--fa-gel-bg); box-shadow: var(--fa-gel-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-box:checked::before { opacity: 0.8; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-box[type="checkbox"]:checked::after { border-color: var(--ab-fa-gel-on); filter: drop-shadow(0 1px 0 var(--ab-fa-gel-on-sh)); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-box[type="radio"]:checked::after { width: 8px; height: 8px; background: var(--ab-fa-gel-on); box-shadow: 0 1px 2px var(--ab-fa-gel-on-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-box:active { box-shadow: inset 0 2px 4px rgba(0, 30, 60, 0.4); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-check > span { font-weight: var(--fa-bw, 600); text-shadow: 0 1px 0 var(--ab-fa-text-glow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-switch::after { content: "OFF"; position: absolute; right: 8px; top: 0; height: 100%; display: grid; align-items: center; color: var(--ab-ink); font: 700 9.5px/1 var(--ab-font-b); letter-spacing: 0.04em; pointer-events: none; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-switch:checked::after { content: "ON"; right: auto; left: 9px; color: var(--ab-fa-gel-on); text-shadow: 0 1px 1px var(--ab-fa-gel-on-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-switch { position: relative; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-slider-h span:first-child { font-weight: var(--fa-bw, 600); text-shadow: 0 1px 0 var(--ab-fa-text-glow); }
+:is(.ab.sb-ab[data-ae="frutiger-aero"].sb-kit) input[type="range"].sb-k-range::-webkit-slider-runnable-track {
+  height: 8px; border-radius: 999px; box-shadow: var(--fa-field-sh), 0 0 0 1px var(--ab-fa-field-b);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 55%), linear-gradient(90deg, var(--ab-fa-gel) var(--v, 50%), color-mix(in srgb, var(--ab-ink) 12%, var(--ab-canvas)) var(--v, 50%));
+}
+:is(.ab.sb-ab[data-ae="frutiger-aero"].sb-kit) input[type="range"].sb-k-range::-moz-range-track {
+  height: 8px; border-radius: 999px; box-shadow: var(--fa-field-sh), 0 0 0 1px var(--ab-fa-field-b);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 55%), linear-gradient(90deg, var(--ab-fa-gel) var(--v, 50%), color-mix(in srgb, var(--ab-ink) 12%, var(--ab-canvas)) var(--v, 50%));
+}
+:is(.ab.sb-ab[data-ae="frutiger-aero"].sb-kit) input[type="range"].sb-k-range::-webkit-slider-thumb { width: 26px; height: 26px; margin-top: -9px; border: 0; border-radius: 50%; background: var(--fa-gel-cap), var(--fa-gel-bg); box-shadow: var(--fa-gel-sh); }
+:is(.ab.sb-ab[data-ae="frutiger-aero"].sb-kit) input[type="range"].sb-k-range::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--fa-gel-cap), var(--fa-gel-bg); box-shadow: var(--fa-gel-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-tabs { gap: 2px; padding: 0 4px; border-bottom: 1px solid var(--ab-fa-rim-out); box-shadow: 0 1px 0 var(--ab-fa-rim-in); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-tabs [role="tab"] {
+  padding: 0 12px; border: 1px solid transparent; border-bottom: 0; border-radius: 7px 7px 0 0; color: var(--ab-ink); font-weight: var(--fa-bw, 600); text-shadow: 0 1px 0 var(--ab-fa-text-glow);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent); box-shadow: inset 0 1px 0 var(--ab-fa-rim-in);
+}
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-tabs [role="tab"][aria-selected="true"] { margin-bottom: -1px; border-color: var(--fa-tint-rim); background: var(--fa-tint); box-shadow: inset 0 1px 0 var(--ab-fa-rim-in); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-tabs [role="tab"][aria-selected="true"]::after { content: none; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-tabs [role="tab"]:focus-visible { outline: none; box-shadow: var(--fa-focus); }
+
+/* ---- lists, callouts, toast, badges ---- */
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .ab-list.sb-k-list { border: 1px solid var(--ab-fa-rim-out); border-radius: 8px; }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-callout {
+  border: 1px solid var(--tone-ico); border-radius: 8px; box-shadow: inset 0 1px 0 var(--ab-fa-rim-in), inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 4px 10px -6px rgba(20, 70, 110, 0.4);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 6%, var(--ab-canvas)), color-mix(in srgb, var(--tone) 20%, var(--ab-canvas)));
+}
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-callout b { font-weight: var(--fa-bw, 600); text-shadow: 0 1px 0 var(--ab-fa-text-glow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-callout > .sb-ico { filter: drop-shadow(0 1px 1px var(--ab-fa-gel-shadow)); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-toast {
+  border-radius: 8px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 14px -6px rgba(20, 70, 110, 0.55); font-weight: var(--fa-bw, 600);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0, rgba(255, 255, 255, 0.04) 50%, transparent 51%), var(--ab-ink);
+}
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-count { background: var(--fa-btn-bg); box-shadow: var(--fa-btn-sh); color: var(--ab-ink); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-badge, .ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-count.is-accent { background: var(--fa-gel-cap), linear-gradient(180deg, color-mix(in srgb, var(--ab-accent) 78%, #fff), var(--ab-accent) 55%, color-mix(in srgb, var(--ab-accent) 84%, #000)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ab-accent) 70%, #000), 0 1px 3px var(--ab-fa-gel-shadow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-topbar { border: 1px solid var(--ab-fa-rim-out); border-radius: 8px; background: linear-gradient(115deg, var(--ab-fa-streak) 0 30%, transparent 30.3%), linear-gradient(180deg, var(--ab-fa-bar-a), var(--ab-fa-bar-b)); box-shadow: inset 0 1px 0 var(--ab-fa-rim-in); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-tb-title { font-weight: var(--fa-hbw, 600); text-shadow: 0 1px 0 var(--ab-fa-text-glow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-emptyico { background: var(--fa-gel-cap), var(--fa-tint); box-shadow: inset 0 0 0 1px var(--fa-tint-rim), 0 2px 5px var(--ab-fa-gel-shadow); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-sbar-thumb { background: var(--fa-btn-bg); box-shadow: var(--fa-btn-sh); }
+.ab.sb-ab[data-ae="frutiger-aero"].sb-kit .sb-k-navbar { border-radius: 8px; background: linear-gradient(115deg, var(--ab-fa-streak) 0 30%, transparent 30.3%), linear-gradient(180deg, var(--ab-fa-bar-a), var(--ab-fa-bar-b)); box-shadow: inset 0 1px 0 var(--ab-fa-rim-in), 0 4px 10px -6px rgba(20, 70, 110, 0.4); }
+/* ==== D2 kit signature: frutiger-aero (end) ==== */

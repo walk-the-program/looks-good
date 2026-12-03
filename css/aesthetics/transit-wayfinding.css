@@ -1,0 +1,609 @@
+/* ---------------------------------------------------------------------
+   43 Transit Wayfinding — minimal sign system (Vignelli NYC subway, SBB, Heathrow).
+   Every selector is scoped under .ab[data-ae="transit-wayfinding"].
+   One clear sign band (the hero), black sign panels with white mixed-case type and 4px
+   corners, generous spacing, few rules. Colour = information: the three client colours are
+   routes (--ab-route1..3 tinted to 3:1 on black, --tw-g1..3 on the map paper, bullet text
+   --tw-o1..3, route letters --tw-l1..3) and appear only as lines and bullets. --ab-alert
+   (#FFC72C) is the one alert, for Diverted only. One arrow (straight, 0 degrees) and one
+   bullet per route (circle; the express is a diamond).
+------------------------------------------------------------------------ */
+
+.ab[data-ae="transit-wayfinding"] {
+  font-synthesis: none; border-radius: 4px; background: var(--ab-canvas);
+  --tw-white: #FFFFFF; --tw-dim: #B9BBBE; --tw-r: 4px;
+}
+
+/* ---- middle dots: the heading face's U+00B7 (Overpass) has a wide left and no right side-bearing ("A ·B").
+   Our own separators are a span in a neutral sans; framework copy gets the dot from a one-glyph local face. ---- */
+@font-face { font-family: "tw-dot"; src: local("Arial"), local("Helvetica"), local("Helvetica Neue"), local("Liberation Sans"); unicode-range: U+00B7; font-weight: 100 900; }
+.ab[data-ae="transit-wayfinding"] .tw-sep { font-family: "tw-dot", Arial, Helvetica, sans-serif; font-weight: 400; }
+.ab[data-ae="transit-wayfinding"] :is(.ab-label, .ab-sw-job, .ab-type-pair, .ab-type-fit, .ab-status, .ab-state) { font-family: "tw-dot", var(--ab-font-label, var(--ab-font-ui, var(--ab-font-b))); }
+.ab[data-ae="transit-wayfinding"] :is(.ab-deck-desc, .ab-type-class, .ab-type-why, .ab-subcopy) { font-family: "tw-dot", var(--ab-font-b); }
+
+/* ---- the route bullet (shared): a circle in the route colour, a letter from the brand name ---- */
+.ab[data-ae="transit-wayfinding"] .tw-bul {
+  display: inline-grid; place-items: center; flex: none; width: 1.9em; height: 1.9em; border-radius: 50%;
+  background: var(--tw-c); color: var(--tw-o); font: var(--tw-hw, 800) 1em/1 var(--ab-font-h); font-variant-numeric: tabular-nums;
+}
+.ab[data-ae="transit-wayfinding"] .tw-bul i { display: block; transform: translateY(0.04em); }
+.ab[data-ae="transit-wayfinding"] .tw-bul--x { border-radius: 2px; width: 1.55em; height: 1.55em; margin: 0 0.18em; transform: rotate(45deg); }
+.ab[data-ae="transit-wayfinding"] .tw-bul--x i { transform: rotate(-45deg) translateY(0.04em); }
+.ab[data-ae="transit-wayfinding"] .tw-arrow, .ab[data-ae="transit-wayfinding"] .tw-arw { display: block; overflow: visible; }
+
+/* ---- header: plain text on the concourse, no panel ---- */
+.ab[data-ae="transit-wayfinding"] .ab-head { padding: 0 0 4px; gap: 18px; color: var(--ab-ink); }
+.ab[data-ae="transit-wayfinding"] .ab-brand { gap: 12px; color: var(--ab-ink); font-weight: var(--tw-hw, 800); letter-spacing: -0.01em; font-size: clamp(16px, 2.1cqw, 20px); }
+.ab[data-ae="transit-wayfinding"] .ab-mark { width: 30px; height: 30px; border-radius: 50%; background: var(--ab-route1); color: var(--tw-o1); font: var(--tw-hw, 800) 15px/1 var(--ab-font-h); }
+.ab[data-ae="transit-wayfinding"] .ab-mark span { transform: translateY(0.05em); }
+.ab[data-ae="transit-wayfinding"] .ab-tag { display: inline-flex; align-items: center; gap: 8px; color: var(--ab-muted); font-size: 12.5px; font-weight: var(--tw-mw, 600); }
+.ab[data-ae="transit-wayfinding"] .ab-tag-pre { color: var(--ab-muted); }
+.ab[data-ae="transit-wayfinding"] .ab-tag b { color: var(--ab-ink); font-weight: var(--tw-hw, 800); font-size: 14px; }
+.ab[data-ae="transit-wayfinding"] .ab-rule { display: none; }
+
+/* ---- hero: the one sign band (black, white type, the signature 1px rule inset at its top edge) ---- */
+.ab[data-ae="transit-wayfinding"] .ab-hero { justify-items: stretch; gap: 14px; padding: 0 0 36px; }
+.ab[data-ae="transit-wayfinding"] .ab-hero-copy {
+  position: relative; display: block; max-width: none; width: 100%; text-align: left; border-radius: var(--tw-r);
+  background: var(--ab-sign); color: var(--tw-white); padding: clamp(26px, 3.4cqw, 42px) clamp(22px, 3.2cqw, 40px) clamp(28px, 3.2cqw, 40px);
+}
+.ab[data-ae="transit-wayfinding"] .ab-hero-copy::before {
+  content: ""; position: absolute; left: 6px; right: 6px; top: 6px; height: 1px; background: var(--tw-white); pointer-events: none;
+}
+.ab[data-ae="transit-wayfinding"] .ab-kicker {
+  margin: 0 0 clamp(14px, 1.8cqw, 20px) !important; color: var(--tw-dim); font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: var(--tw-mw, 600);
+}
+.ab[data-ae="transit-wayfinding"] .ab-headline {
+  color: var(--tw-white); font-weight: var(--tw-hw, 800); letter-spacing: -0.012em; line-height: 1.06; text-wrap: balance;
+  font-size: calc(clamp(34px, 7cqw, 88px) * var(--ab-hl-scale, 1) * var(--ab-hs, 1) * var(--ab-display, 1));
+}
+.ab[data-ae="transit-wayfinding"] .tw-h { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.28em; align-items: start; }
+.ab[data-ae="transit-wayfinding"] .tw-arw { width: 0.7em; height: 0.7em; margin-top: 0.16em; color: var(--tw-white); }
+.ab[data-ae="transit-wayfinding"] .tw-t { min-width: 0; }
+.ab[data-ae="transit-wayfinding"] .ab-hl, .ab[data-ae="transit-wayfinding"][data-accent-text="low"] .ab-hl {
+  color: inherit; padding: 0 0 0.07em; margin: 0; background: linear-gradient(var(--ab-route1), var(--ab-route1)) 0 100% / 100% 0.09em no-repeat;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.ab[data-ae="transit-wayfinding"] .ab-subcopy { margin-left: 0 !important; margin-right: 0 !important; margin-top: clamp(14px, 1.8cqw, 20px) !important; max-width: 46em; color: var(--tw-dim); font-size: clamp(14px, 1.45cqw, 16px); }
+.ab[data-ae="transit-wayfinding"] .ab-sub-lead { color: var(--tw-white); font-weight: var(--tw-mw, 600); }
+
+/* ---- art: the network map on its own black panel, with one sign strip on top ---- */
+.ab[data-ae="transit-wayfinding"] .ab-art { position: relative; justify-self: stretch; max-width: none; aspect-ratio: var(--ab-art-ratio, 16 / 7.4); }
+.ab[data-ae="transit-wayfinding"] .twa {
+  position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; font-family: var(--ab-font-h);
+  background: var(--ab-sign); color: var(--tw-white); border-radius: var(--tw-r); container-type: inline-size;
+}
+.ab[data-ae="transit-wayfinding"] .twa-sign { flex: none; display: flex; align-items: center; gap: clamp(12px, 2.2cqw, 22px); padding: 18px clamp(16px, 2.6cqw, 26px) 16px; }
+.ab[data-ae="transit-wayfinding"] .twa-buls { display: flex; align-items: center; gap: 6px; font-size: clamp(13px, 2cqw, 16px); }
+.ab[data-ae="transit-wayfinding"] .twa-dest { min-width: 0; flex: 1; display: grid; }
+.ab[data-ae="transit-wayfinding"] .twa-dest b { font-weight: var(--tw-hw, 800); font-size: clamp(15px, 2.6cqw, 21px); line-height: 1.25; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.ab[data-ae="transit-wayfinding"] .twa-dir { flex: none; display: flex; align-items: center; gap: 8px; font-weight: var(--tw-mw, 600); font-size: clamp(12.5px, 1.6cqw, 14px); }
+.ab[data-ae="transit-wayfinding"] .twa-dir .tw-arrow { width: 18px; height: 18px; }
+.ab[data-ae="transit-wayfinding"] .twa-dir b { font-weight: inherit; }
+.ab[data-ae="transit-wayfinding"] .twa-mapbox { position: relative; flex: 1 1 auto; min-height: 0; }
+.ab[data-ae="transit-wayfinding"] .twa-map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ab[data-ae="transit-wayfinding"] .twa-map text { font-family: var(--ab-font-h), "Helvetica Neue", Arial, sans-serif; }
+.ab[data-ae="transit-wayfinding"] .twa-st { font-size: 12.5px; font-weight: var(--tw-mw, 600); }
+.ab[data-ae="transit-wayfinding"] .twa-hub { font-size: 16px; font-weight: var(--tw-hw, 800); letter-spacing: -0.01em; }
+.ab[data-ae="transit-wayfinding"] .twa-bl { font-size: 16px; font-weight: var(--tw-hw, 800); }
+.ab[data-ae="transit-wayfinding"] .twa-map--n { display: none; }
+@container (max-width: 520px) {
+  .ab[data-ae="transit-wayfinding"] .twa-map--w { display: none; }
+  .ab[data-ae="transit-wayfinding"] .twa-map--n { display: block; }
+  .ab[data-ae="transit-wayfinding"] .twa-dir { display: none; }
+}
+
+/* ---- palette: canvas and ink as chips; the three routes as a line with a bullet ---- */
+.ab[data-ae="transit-wayfinding"] .ab-palette { padding: 34px 0 6px; }
+.ab[data-ae="transit-wayfinding"] .ab-label { color: var(--ab-ink); font-weight: var(--tw-mw, 600); font-size: 12px; letter-spacing: 0.08em; }
+.ab[data-ae="transit-wayfinding"] .ab-labelrow > .ab-label:last-child:not(:first-child) { color: var(--ab-muted); font-weight: 400; letter-spacing: 0.02em; text-transform: none; font-size: 12.5px; }
+.ab[data-ae="transit-wayfinding"] .ab-n { display: inline-block; margin-right: 10px; color: var(--ab-ink); font-size: 12px; font-weight: var(--tw-hw, 800); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.ab[data-ae="transit-wayfinding"] .ab-n::after { content: none; }
+.ab[data-ae="transit-wayfinding"] .ab-chip { position: relative; height: 54px; border-radius: var(--tw-r); margin-bottom: 12px; box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.35); }
+.ab[data-ae="transit-wayfinding"] .ab-swatch[data-role="ink"] .ab-chip { box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.35); }
+.ab[data-ae="transit-wayfinding"] .ab-swatch:is([data-role="primary"], [data-role="secondary"], [data-role="accent"]) .ab-chip {
+  height: 8px; margin: 24px 0 30px 0; border-radius: 4px; box-shadow: none;
+}
+.ab[data-ae="transit-wayfinding"] .ab-swatch:is([data-role="primary"], [data-role="secondary"], [data-role="accent"]) .ab-chip::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 28px; height: 28px; margin-top: -14px; border-radius: 50%;
+  background: var(--sw); color: var(--sw-on); font: var(--tw-hw, 800) 14px/28px var(--ab-font-h); text-align: center;
+}
+.ab[data-ae="transit-wayfinding"] .ab-swatch[data-role="primary"] .ab-chip::before { content: var(--tw-l1); }
+.ab[data-ae="transit-wayfinding"] .ab-swatch[data-role="secondary"] .ab-chip::before { content: var(--tw-l2); }
+.ab[data-ae="transit-wayfinding"] .ab-swatch[data-role="accent"] .ab-chip::before { content: var(--tw-l3); border-radius: 0; width: 32px; height: 32px; margin-top: -16px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.ab[data-ae="transit-wayfinding"] .ab-sw-role { font-weight: var(--tw-hw, 800); font-size: 14px; letter-spacing: -0.005em; }
+.ab[data-ae="transit-wayfinding"] .ab-sw-job { font-size: 12px; color: var(--ab-muted); }
+.ab[data-ae="transit-wayfinding"] .ab-sw-hex { font-family: var(--ab-font-h); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--ab-ink); letter-spacing: 0.03em; }
+
+/* ---- type: three plain sign panels ---- */
+.ab[data-ae="transit-wayfinding"] .ab-type { padding: 14px 0 30px; }
+.ab[data-ae="transit-wayfinding"] .ab-type-grid { gap: 12px; }
+.ab[data-ae="transit-wayfinding"] .ab-type-col { background: var(--ab-sign); color: var(--tw-white); border-radius: var(--tw-r); padding: 24px 22px 22px; border-top: 0; }
+.ab[data-ae="transit-wayfinding"] .ab-type-role { color: var(--tw-white); font-weight: var(--tw-mw, 600); font-size: 12px; letter-spacing: 0.08em; }
+.ab[data-ae="transit-wayfinding"] .ab-type-class { color: var(--tw-dim); }
+.ab[data-ae="transit-wayfinding"] .ab-type-pick { color: var(--tw-white); }
+.ab[data-ae="transit-wayfinding"] .ab-type-pick:first-child { font-weight: 800; }
+.ab[data-ae="transit-wayfinding"] .ab-type-pick:not(:first-child) { color: var(--tw-dim); }
+.ab[data-ae="transit-wayfinding"] .ab-type-fit { color: var(--tw-dim); }
+.ab[data-ae="transit-wayfinding"] .ab-type-cur b { color: var(--tw-white); }
+.ab[data-ae="transit-wayfinding"] .ab-fit { border: 0; border-radius: 0; background: none; color: var(--tw-white); font-family: var(--ab-font-h); font-weight: var(--tw-hw, 800); font-size: 12px; padding: 0; }
+.ab[data-ae="transit-wayfinding"] .ab-fit[data-fit="avoid"] { color: var(--tw-dim); font-weight: 600; }
+.ab[data-ae="transit-wayfinding"] .ab-type-avoid, .ab[data-ae="transit-wayfinding"] .ab-type-why { color: var(--ab-muted); }
+.ab[data-ae="transit-wayfinding"] .ab-type-k { color: var(--ab-ink); font-weight: var(--tw-hw, 800); letter-spacing: 0.06em; }
+.ab[data-ae="transit-wayfinding"] .ab-type-apply { border: 0; border-radius: var(--tw-r); background: var(--ab-sign); color: var(--tw-white); font-weight: var(--tw-hw, 800); padding: 12px 18px; display: inline-flex; gap: 10px; align-items: center; }
+.ab[data-ae="transit-wayfinding"] .ab-type-apply::after { content: "→"; font-weight: 400; }
+.ab[data-ae="transit-wayfinding"] .ab-type-pair { color: var(--ab-muted); }
+
+/* ---- sections: the three numbered sections, spaced, no boxes around the numbers ---- */
+.ab[data-ae="transit-wayfinding"] .ab-sections { gap: 34px 16px; padding-top: 10px; }
+.ab[data-ae="transit-wayfinding"] .ab-card, .ab[data-ae="transit-wayfinding"] .ab-panel {
+  position: relative; background: var(--ab-sign); color: var(--tw-white); border-radius: var(--tw-r); padding: 30px clamp(20px, 2.6cqw, 28px) 28px;
+}
+.ab[data-ae="transit-wayfinding"] .ab-seg { counter-reset: twp; gap: 8px clamp(12px, 1.8cqw, 18px); padding: 0; background: none; border-radius: 0; flex-wrap: wrap; }
+.ab[data-ae="transit-wayfinding"] .ab-seg-btn {
+  counter-increment: twp; flex: none; display: inline-flex; align-items: center; gap: 9px; min-height: 32px; padding: 0;
+  border-radius: 0; color: var(--tw-dim); font-weight: var(--tw-mw, 600); font-size: 14px;
+}
+.ab[data-ae="transit-wayfinding"] .ab-seg-btn::before {
+  content: counter(twp); display: grid; place-items: center; box-sizing: border-box; width: 28px; height: 28px; border: 2px solid currentColor; border-radius: 2px;
+  background: var(--tw-box, #000); font-weight: var(--tw-hw, 800); font-size: 14px; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.ab[data-ae="transit-wayfinding"] .ab-seg-btn::after { content: none; }
+.ab[data-ae="transit-wayfinding"] .ab-seg-btn:hover { color: var(--tw-white); }
+.ab[data-ae="transit-wayfinding"] .ab-seg-btn[aria-pressed="true"] { color: var(--tw-white); font-weight: var(--tw-hw, 800); }
+.ab[data-ae="transit-wayfinding"] .ab-seg-btn[aria-pressed="true"]::before { background: var(--tw-white); border-color: var(--tw-white); color: var(--tw-inv, #000); }
+.ab[data-ae="transit-wayfinding"] .ab-card-title { margin: 28px 0 8px !important; color: var(--tw-white); font-weight: var(--tw-hw, 800); letter-spacing: -0.01em; font-size: clamp(22px, 3cqw, 30px); line-height: 1.1; }
+.ab[data-ae="transit-wayfinding"] .ab-card-body { color: var(--tw-dim); font-size: 14px; margin-bottom: 26px !important; }
+
+.ab[data-ae="transit-wayfinding"] .ab-cta {
+  display: flex; justify-content: space-between; align-items: center; border: 0; border-radius: var(--tw-r); background: var(--tw-cta); color: var(--tw-on-cta);
+  padding: 14px 18px; min-height: 50px; font-weight: var(--tw-hw, 800); font-size: 15px; letter-spacing: 0; transition: box-shadow 0.12s;
+}
+.ab[data-ae="transit-wayfinding"] .ab-cta-arrow { flex: none; display: inline-block; font: 800 18px/1 var(--ab-font-h); transition: transform 0.12s; }
+.ab[data-ae="transit-wayfinding"] .ab-cta-arrow::before { content: "→"; }
+.ab[data-ae="transit-wayfinding"] .ab-cta-arrow::after { content: none; }
+.ab[data-ae="transit-wayfinding"] .ab-cta:hover, .ab[data-ae="transit-wayfinding"] .ab-cta.is-hover { box-shadow: inset 0 0 0 2px var(--tw-white); }
+.ab[data-ae="transit-wayfinding"] .ab-cta:hover .ab-cta-arrow, .ab[data-ae="transit-wayfinding"] .ab-cta.is-hover .ab-cta-arrow { transform: translateX(2px); }
+.ab[data-ae="transit-wayfinding"] .ab-cta:active { background: var(--tw-white); color: var(--tw-inv, #000); box-shadow: none; }
+.ab[data-ae="transit-wayfinding"] .ab-cta:focus-visible { outline: 2px solid var(--tw-white); outline-offset: 3px; }
+
+/* ---- 02 input: "where to?" field, toggle, the three service states ---- */
+.ab[data-ae="transit-wayfinding"] .ab-fieldlabel { display: block; color: var(--tw-white); font-weight: var(--tw-mw, 600); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.ab[data-ae="transit-wayfinding"][data-ae] .ab-input {
+  display: block; width: 100%; margin-top: 12px; border: 0; border-bottom: 2px solid var(--tw-white); border-radius: 0; background: none; color: var(--tw-white);
+  padding: 10px 0 12px; font-weight: var(--tw-mw, 600); font-size: 16px; font-family: inherit;
+}
+.ab[data-ae="transit-wayfinding"][data-ae] .ab-input:focus { outline: none; border-bottom-color: var(--ab-route1); }
+.ab[data-ae="transit-wayfinding"] .ab-toggle { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; color: var(--tw-white); font-weight: var(--tw-mw, 600); font-size: 14px; }
+.ab[data-ae="transit-wayfinding"] .ab-switch {
+  appearance: none; -webkit-appearance: none; position: relative; flex: none; margin: 0; border: 0; width: 56px; height: 24px; border-radius: 0; transition: none; cursor: pointer;
+  background: linear-gradient(var(--ab-rail), var(--ab-rail)) 50% 50% / 100% 3px no-repeat;
+}
+.ab[data-ae="transit-wayfinding"] .ab-switch:checked { background: linear-gradient(var(--ab-route1), var(--ab-route1)) 50% 50% / 100% 3px no-repeat; }
+.ab[data-ae="transit-wayfinding"] .ab-switch::before {
+  content: ""; position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: var(--ab-rail); transition: transform 0.16s;
+}
+.ab[data-ae="transit-wayfinding"] .ab-switch:checked::before { transform: translateX(34px); background: var(--ab-route1); }
+.ab[data-ae="transit-wayfinding"] .ab-switch:focus-visible { outline: 2px solid var(--tw-white); outline-offset: 4px; }
+.ab[data-ae="transit-wayfinding"] .ab-status { margin-top: 10px; color: var(--tw-dim); font-size: 12px; }
+.ab[data-ae="transit-wayfinding"] .ab-states { gap: 8px; margin-top: 22px; }
+.ab[data-ae="transit-wayfinding"] .ab-state { color: var(--tw-dim); font-size: 11.5px; letter-spacing: 0.02em; font-weight: var(--tw-mw, 600); }
+.ab[data-ae="transit-wayfinding"] .ab-states[data-kind="button"] .ab-state-ctl { justify-content: space-between; padding: 11px 10px; font-size: 13.5px; min-height: 0; }
+.ab[data-ae="transit-wayfinding"] .ab-states .ab-cta-arrow { display: block; width: 14px; transform: scale(0.85); }
+.ab[data-ae="transit-wayfinding"] .ab-states .ab-cta.is-hover .ab-cta-arrow { transform: scale(0.85) translateX(3px); }
+/* Diverted: the one alert colour, black label */
+.ab[data-ae="transit-wayfinding"] .ab-state-ctl.is-pressed { background: var(--ab-alert); color: #000; box-shadow: none; }
+.ab[data-ae="transit-wayfinding"] .ab-state-ctl.is-pressed .ab-cta-arrow { display: none; }
+
+/* ---- 03 in use: the departures list ---- */
+.ab[data-ae="transit-wayfinding"] .ab-list { position: relative; background: var(--ab-sign); color: var(--tw-white); border-radius: var(--tw-r); padding: 26px clamp(18px, 2.6cqw, 28px) 20px; }
+.ab[data-ae="transit-wayfinding"] .tw-dfoot { display: block; padding: 18px 0 0; color: var(--tw-dim); font-size: 12px; letter-spacing: 0.02em; }
+.ab[data-ae="transit-wayfinding"] .ab-row {
+  display: grid; align-items: center; grid-template-columns: 32px minmax(0, 1.4fr) auto minmax(90px, 1fr) 5ch; gap: 6px clamp(14px, 2.2cqw, 22px);
+  padding: 14px 0; color: var(--tw-white); font-size: 14px;
+}
+.ab[data-ae="transit-wayfinding"] .ab-row { border-top: 0; border-bottom: 0; }
+/* route bullet: a letter from the brand name on the route colour; route 3 (express) is a diamond */
+.ab[data-ae="transit-wayfinding"] .ab-row-n {
+  position: relative; isolation: isolate; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--tw-c, var(--ab-rail)); color: var(--tw-o, #fff); font: var(--tw-hw, 800) 14px/1 var(--ab-font-h);
+}
+.ab[data-ae="transit-wayfinding"] .ab-row-n i { transform: translateY(1px); }
+.ab[data-ae="transit-wayfinding"] .ab-row-n.tw-rn--x { border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.ab[data-ae="transit-wayfinding"] .ab-row-name { font-weight: var(--tw-hw, 800); font-size: clamp(16px, 2cqw, 19px); letter-spacing: -0.01em; color: var(--tw-white); }
+.ab[data-ae="transit-wayfinding"] .ab-row-status { padding: 0; border-radius: 0; background: none; color: var(--tw-dim); font-size: 13px; font-weight: var(--tw-mw, 600); white-space: nowrap; }
+.ab[data-ae="transit-wayfinding"] .ab-row-status b { color: var(--tw-white); font-weight: inherit; font-variant-numeric: tabular-nums; }
+/* progress = a single line in the route colour with a ring at the current station */
+.ab[data-ae="transit-wayfinding"] .ab-row-bar {
+  position: relative; overflow: visible; height: 4px; border-radius: 2px; background: var(--ab-rail);
+}
+.ab[data-ae="transit-wayfinding"] .ab-row-bar i { position: relative; display: block; height: 100%; border-radius: 2px; background: var(--tw-c, var(--ab-route1)); }
+.ab[data-ae="transit-wayfinding"] .ab-row-bar i::after {
+  content: ""; position: absolute; right: -7px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%;
+  background: var(--tw-white); box-shadow: inset 0 0 0 3px var(--tw-c, var(--ab-route1));
+}
+.ab[data-ae="transit-wayfinding"] .ab-row-pct { color: var(--tw-white); font-weight: var(--tw-hw, 800); font-size: 15px; text-align: right; }
+
+/* ---- footer: a plain line on the concourse ---- */
+.ab[data-ae="transit-wayfinding"] .ab-foot { margin-top: 34px; padding: 0; border: 0; color: var(--ab-muted); font-size: 12.5px; align-items: center; background: none; }
+.ab[data-ae="transit-wayfinding"] .ab-motto { display: inline-flex; align-items: center; color: var(--ab-ink); font-weight: var(--tw-hw, 800); font-size: 15px; }
+.ab[data-ae="transit-wayfinding"] .ab-dot { display: none; }
+
+@container ab (max-width: 600px) {
+  .ab[data-ae="transit-wayfinding"] .ab-head { flex-wrap: wrap; row-gap: 8px; }
+  .ab[data-ae="transit-wayfinding"] .ab-hero { padding: 0 0 26px; }
+  .ab[data-ae="transit-wayfinding"] .ab-hero-copy { padding: 26px 20px 24px; }
+  .ab[data-ae="transit-wayfinding"] .ab-headline { font-size: calc(clamp(30px, 10cqw, 42px) * var(--ab-hl-scale, 1) * var(--ab-hs, 1)); }
+  .ab[data-ae="transit-wayfinding"] .ab-art { aspect-ratio: var(--ab-art-ratio-narrow, 10 / 11); max-width: none; }
+  .ab[data-ae="transit-wayfinding"] .ab-swatch:is([data-role="primary"], [data-role="secondary"], [data-role="accent"]) .ab-chip { grid-row: 1 / 4; height: 8px; margin: 0; }
+  .ab[data-ae="transit-wayfinding"] .ab-row { grid-template-columns: 32px minmax(0, 1fr) 5ch; }
+  .ab[data-ae="transit-wayfinding"] .ab-row-n { grid-row: 1 / span 2; align-self: center; }
+  .ab[data-ae="transit-wayfinding"] .ab-row-name { font-size: 17px; }
+  .ab[data-ae="transit-wayfinding"] .ab-foot { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .ab[data-ae="transit-wayfinding"] .ab-states[data-kind="button"] .ab-state-ctl { padding: 10px 6px; font-size: 12px; }
+  .ab[data-ae="transit-wayfinding"] .ab-states .ab-cta-arrow { display: none; }
+}
+@container ab (max-width: 480px) {
+  .ab[data-ae="transit-wayfinding"] .ab-foot .ab-infl { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab[data-ae="transit-wayfinding"] .ab-cta, .ab[data-ae="transit-wayfinding"] .ab-cta-arrow, .ab[data-ae="transit-wayfinding"] .ab-switch::before { transition: none; }
+}
+
+/* ---- deck ---- */
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-cover .ab-hero { padding: 0 0 12px; gap: 12px; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-cover .ab-hero-copy { padding: 26px 30px 24px; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-cover .ab-art { aspect-ratio: 16 / 5.4; }
+/* side-by-side cover: the sign on the left, the network map as a square panel on the right */
+.ab.ab-slide[data-ae="transit-wayfinding"][data-slide="cover"][data-cover-side] .ab-deck-cover .ab-hero { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: stretch; gap: 14px; }
+.ab.ab-slide[data-ae="transit-wayfinding"][data-slide="cover"][data-cover-side] .ab-deck-cover .ab-art { aspect-ratio: 4 / 2.7; align-self: center; }
+.ab.ab-slide[data-ae="transit-wayfinding"][data-slide="cover"][data-cover-side] .ab-deck-cover .ab-hero-copy { align-content: center; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-stage .ab-art { width: 100%; max-width: none; aspect-ratio: 1 / 0.9; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-h .tw-arw { width: 0.66em; height: 0.66em; color: currentColor; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-principle, .ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-rule {
+  position: relative; background: var(--ab-sign); color: var(--tw-white); border-radius: var(--tw-r); padding: 22px 20px 18px;
+}
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-principle .ab-label, .ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-ptitle { color: var(--tw-white); }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-principle .ab-n { color: var(--tw-white); }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-pline { color: var(--tw-dim); }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-ptitle { font-weight: var(--tw-hw, 800); }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-rule p { color: var(--tw-white); font-weight: var(--tw-mw, 600); }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 2px; letter-spacing: 0; font-variant-numeric: tabular-nums; background: var(--tw-white); color: #000; font-weight: var(--tw-hw, 800); }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-col[data-kind="dont"] .ab-deck-mark { background: var(--ab-alert); color: #000; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-cell { background: var(--ab-sign); border-radius: var(--tw-r); border: 0; color: var(--tw-white); position: relative; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-cell .ab-label { color: var(--tw-white); }
+/* the platform tabs fit a third-width sign: smaller tabs and gaps, never wider than the cell */
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-cell .ab-seg { max-width: 100%; gap: 6px 12px; flex-wrap: wrap; justify-content: center; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-cell .ab-seg-btn { gap: 7px; font-size: 13px; padding-right: 2px; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-cell .ab-seg-btn::before { width: 24px; height: 24px; font-size: 13px; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-uistates { background: var(--ab-sign); border-radius: var(--tw-r); padding: 16px 18px 8px; }
+
+/* deck "In product": the departures list in a half-width column */
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-prodframe { background: transparent; border: 0; padding: 0; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-prod .ab-row { grid-template-columns: 32px minmax(0, 1fr) 5ch; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-prod .ab-row-n { grid-row: 1 / span 2; align-self: center; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-prod .ab-row-status { grid-column: 2; grid-row: 2; justify-self: start; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-prod .ab-row-pct { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-prod .ab-row-bar { display: none; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-prod .ab-row-name { white-space: normal; font-size: 18px; }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-prodtools { padding: 14px 18px; background: var(--ab-sign); border-radius: var(--tw-r); color: var(--tw-white); }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-prod .ab-sec > .ab-labelrow .ab-label:last-child:not(:first-child) { color: var(--ab-muted); }
+.ab.ab-slide[data-ae="transit-wayfinding"] .ab-deck-pchip { font-weight: var(--tw-hw, 800); }
+
+/* ---- Built (product screens): route colour = line bars, line badges and route lines ---- */
+.ab.sb-ab[data-ae="transit-wayfinding"] .ab-row:nth-child(4n + 1) { --tw-c: var(--ab-route1); --tw-o: var(--tw-o1); }
+.ab.sb-ab[data-ae="transit-wayfinding"] .ab-row:nth-child(4n + 2) { --tw-c: var(--ab-route2); --tw-o: var(--tw-o2); }
+.ab.sb-ab[data-ae="transit-wayfinding"] .ab-row:nth-child(4n + 3) { --tw-c: var(--ab-route3); --tw-o: var(--tw-o3); }
+.ab.sb-ab[data-ae="transit-wayfinding"] .ab-row:nth-child(4n) { --tw-c: var(--ab-route1); --tw-o: var(--tw-o1); }
+/* the row number is the line badge: a numbered circle; the express (route 3) is a rounded square */
+.ab.sb-ab[data-ae="transit-wayfinding"] .ab-row:nth-child(4n + 3) .ab-row-n { border-radius: 8px; }
+/* status words lead with a short line segment in the row's route colour */
+.ab.sb-ab[data-ae="transit-wayfinding"] .ab-row-status { display: inline-flex; align-items: center; gap: 8px; }
+.ab.sb-ab[data-ae="transit-wayfinding"] .ab-row-status::before { content: ""; flex: none; width: 18px; height: 4px; border-radius: 2px; background: var(--tw-c, var(--ab-route1)); }
+
+/* sidebar: numbered line badges instead of line icons */
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-nav { counter-reset: twn; }
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-navi .sb-ico { display: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-navi::before {
+  counter-increment: twn; content: counter(twn); flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--tw-bc, var(--ab-rail)); color: var(--tw-bo, #000); font: var(--tw-hw, 800) 12px/1 var(--ab-font-h); font-variant-numeric: tabular-nums;
+}
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-navi:nth-child(5n + 1) { --tw-bc: var(--ab-route1); --tw-bo: var(--tw-o1); }
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-navi:nth-child(5n + 2) { --tw-bc: var(--ab-route2); --tw-bo: var(--tw-o2); }
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-navi:nth-child(5n + 3) { --tw-bc: var(--ab-route3); --tw-bo: var(--tw-o3); }
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-navi:nth-child(5n + 3)::before { border-radius: 6px; }
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-navi:nth-child(5n + 4) { --tw-bc: var(--ab-route1); --tw-bo: var(--tw-o1); }
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-navi:nth-child(5n) { --tw-bc: var(--ab-route2); --tw-bo: var(--tw-o2); }
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-navi:nth-child(6) { --tw-bc: var(--ab-rail); --tw-bo: #000; }
+
+/* a route-line stub on top of each stat sign: the three routes, then the one alert yellow on Overdue */
+.ab.sb-ab[data-ae="transit-wayfinding"] .ab-card.sb-stat { position: relative; }
+.ab.sb-ab[data-ae="transit-wayfinding"] .ab-card.sb-stat::before {
+  content: ""; position: absolute; left: 18px; top: 0; width: 44px; height: 5px; border-radius: 0 0 2px 2px; background: var(--ab-route1);
+}
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-stat:nth-child(2)::before { background: var(--ab-route2); }
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-stat:nth-child(3)::before { background: var(--ab-route3); }
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-stat:nth-child(4)::before { background: var(--ab-alert); }
+
+/* a three-route line under the page title; the chart reads as route 1 against route 2 */
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-top-t::after {
+  content: ""; display: block; width: 132px; height: 5px; margin-top: 10px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--ab-route1) 0 36%, var(--ab-route2) 36% 68%, var(--ab-route3) 68%);
+}
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-c-line { stroke: var(--ab-route1); stroke-width: 3.5; stroke-linejoin: round; }
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-c-prev { stroke: var(--ab-route2); opacity: 0.9; }
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-c-area { fill: color-mix(in srgb, var(--ab-route1) 14%, transparent); }
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-c-dot { border-color: var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-lg-now { background: var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"] .sb-lg-prev { border-top-color: var(--ab-route2); }
+/* the round bell button is an icon, not an "apply →" button: no arrow beside the bell */
+.ab.sb-ab[data-ae="transit-wayfinding"] .ab-type-apply.sb-icon-btn::after { content: none; }
+/* phone onboarding sign: the bullets sit on one line and the destination under them, wrapping only between words */
+@container (max-width: 260px) {
+  .ab[data-ae="transit-wayfinding"] .twa-sign { flex-wrap: wrap; gap: 6px 12px; padding: 12px 14px 10px; }
+  .ab[data-ae="transit-wayfinding"] .twa-dest { flex: 1 0 100%; }
+  .ab[data-ae="transit-wayfinding"] .twa-dest b { font-size: 14px; overflow-wrap: normal; text-wrap: balance; }
+}
+
+/* ---- light mode: the signs stay black; text that sits on the pale concourse is ink, text on a sign is white ----
+   Every text rule reads --tw-white / --tw-dim. On the concourse (light) they are ink; each black sign surface
+   resets them, so the sign content is exactly what it is in dark mode. */
+.ab[data-ae="transit-wayfinding"][data-mode="light"] { --tw-white: #0E0F10; --tw-dim: #44474B; --tw-inv: #FFFFFF; --tw-box: transparent; }
+.ab[data-ae="transit-wayfinding"][data-mode="light"] :is(.ab-card, .ab-panel, .ab-list, .ab-hero-copy, .twa, .ab-type-col, .ab-type-apply, .ab-deck-principle, .ab-deck-rule, .ab-deck-cell, .ab-deck-uistates, .ab-deck-prodtools) {
+  --tw-white: #FFFFFF; --tw-dim: #B9BBBE; --tw-inv: #000000; --tw-box: #000000; --ab-ink: #FFFFFF; --ab-muted: #B9BBBE; --ab-primary-text: #FFFFFF;
+}
+/* concourse chrome in light: the Built sidebar's quiet text, a touch darker than the framework muted */
+.ab.sb-ab[data-ae="transit-wayfinding"][data-mode="light"] .sb-side { --ab-muted: #3F4246; }
+.ab[data-ae="transit-wayfinding"][data-mode="light"] .ab-input::placeholder { color: var(--tw-dim); opacity: 1; }
+
+/* ---- app screens and the UI kit (.sb-kit: phone screens, UI kit tab) ----
+   Signage at component level: black sign panels with white type, 4px corners, numbered square
+   markers, route lines with station discs, and a press that turns a sign white (the board's
+   :active). Pictograms on a sign are white outlines, never pale tiles. */
+/* pressed: the sign flips to white with black type */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit :is(.ab-type-apply.sb-k-btn2, .sb-k-iconbtn).sb-k-pressed { background: #FFFFFF; color: #000000; box-shadow: inset 0 0 0 2px #000000; filter: none; }
+/* icon tiles and the empty-state pictogram: white outline squares on the sign, a sign square on the concourse */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-ico { border-radius: var(--tw-r); background: transparent; color: var(--tw-white); box-shadow: inset 0 0 0 2px var(--tw-white); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-emptyico { border-radius: var(--tw-r); background: var(--ab-sign); color: #FFFFFF; }
+/* a touched row on a sign: a lit panel with a route bar at its edge, the type stays white */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .ab-row.sb-k-row.is-picked { background: #262729 !important; box-shadow: inset 4px 0 0 var(--ab-route1); --tw-white: #FFFFFF; --tw-dim: #B9BBBE; --ab-ink: #FFFFFF; --ab-muted: #B9BBBE; color: #FFFFFF; }
+/* select menu: a sign panel */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-menu { padding: 4px; border: 0; border-radius: var(--tw-r); background: var(--ab-sign); color: #FFFFFF; box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-menu li { border-radius: 2px; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-menu li[aria-selected="true"] { background: #262729; box-shadow: inset 4px 0 0 var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-menu .sb-ico { color: #FFFFFF; }
+/* checkbox and radio: 2px ink edges, 2px corners on the box */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-box { border: 2px solid var(--ab-ink); border-radius: 2px; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-box:checked { border-color: var(--ab-primary); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-box[type="radio"] { border-radius: 50%; }
+/* slider: a route line with a station disc */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--ab-route1, var(--ab-primary)) var(--v, 50%), var(--ab-rail) var(--v, 50%)); box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-range::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10px; border: 4px solid var(--ab-ink); border-radius: 50%; background: var(--ab-canvas); box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-range::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--ab-route1, var(--ab-primary)) var(--v, 50%), var(--ab-rail) var(--v, 50%)); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-range::-moz-range-thumb { width: 16px; height: 16px; border: 4px solid var(--ab-ink); border-radius: 50%; background: var(--ab-canvas); box-shadow: none; }
+/* toast: a sign panel, no blur */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-toast { border-radius: var(--tw-r); background: var(--ab-sign); color: #FFFFFF; box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-sheet { box-shadow: none; border-top: 4px solid var(--ab-sign); }
+/* badges: plates. Draft is an outlined plate, the matched status a black sign plate */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-row-inline .ab-fit { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 3px; box-shadow: inset 0 0 0 2px var(--ab-ink); color: var(--ab-ink); font-size: var(--k-caption, 12px); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-row-inline .ab-fit[data-fit="match"] { background: var(--ab-sign); color: #FFFFFF; box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit :is(.sb-k-badge, .sb-k-count) { border-radius: 3px; }
+
+/* ---- UI kit: NN/g glossary components ----
+   The same sign language for the 39 added components: black sign panels with white mixed-case type and 4px
+   corners, no shadow or blur, a 4px route-colour bar as the one accent (selected item, open panel, current page),
+   route bullets for round controls, and a press that turns the sign white with black type. */
+/* shared: placeholder tile, scrim, panel palette (white type on the sign), separators, shortcuts */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-ph { border-radius: var(--tw-r); background: #262729; color: #FFFFFF; box-shadow: inset 0 -4px 0 var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-scrim { background: color-mix(in srgb, #000000 70%, transparent); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit :is(.sb-k-dialog, .sb-k-side, .sb-k-drawer, .sb-k-pop, .sb-k-tip, .sb-k-tooltip, .sb-k-cal, .sb-k-wheel, .sb-k-navbar, .sb-k-navmenu, .sb-k-mega-panel, .sb-k-menubar, .sb-k-ribbon, .sb-k-lightbox, .sb-k-menu) {
+  --tw-white: #FFFFFF; --tw-dim: #B9BBBE; --ab-ink: #FFFFFF; --ab-muted: #B9BBBE; --k-muted: #B9BBBE; --ab-line: color-mix(in srgb, #FFFFFF 28%, var(--ab-sign)); color: #FFFFFF;
+}
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit :is(.sb-k-dialog, .sb-k-side, .sb-k-drawer, .sb-k-pop, .sb-k-tip, .sb-k-navbar, .sb-k-mega-panel, .sb-k-ribbon) :is(.ab-cta, .ab-type-apply) { background: #FFFFFF; color: #000000; box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit :is(.sb-k-dialog, .sb-k-side, .sb-k-drawer, .sb-k-pop, .sb-k-tip, .sb-k-navbar) .sb-k-textbtn { color: #FFFFFF; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cmdmenu li .sb-ico { color: #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cmdmenu li.sb-k-menu-sep { min-height: 0; height: 2px; margin: 4px 0; padding: 0; border-radius: 0; background: var(--ab-line); pointer-events: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cmdmenu li.is-danger { font-weight: 800; box-shadow: inset 4px 0 0 #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cmdmenu li.has-sub.is-open { background: #262729; box-shadow: inset 4px 0 0 var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-kbd { padding: 0 6px; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--tw-dim); color: var(--tw-dim); font-family: var(--ab-font-ui); font-size: var(--k-caption, 12px); letter-spacing: 0.04em; }
+/* buttons and links */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-split-main { border-radius: var(--tw-r) 0 0 var(--tw-r); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-split-more { border-radius: 0 var(--tw-r) var(--tw-r) 0; box-shadow: inset 2px 0 0 var(--ab-canvas); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-fab { border: 0; border-radius: 50%; background: var(--ab-route1); color: var(--tw-o1); box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-fab.sb-k-pressed, .ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-backtop.sb-k-pressed { background: #FFFFFF; color: #000000; box-shadow: inset 0 0 0 2px #000000; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-link { color: var(--ab-ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--ab-route1); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-link.sb-k-pressed { background: var(--ab-sign); color: #FFFFFF; box-shadow: none; text-decoration-color: #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-link:is(.sb-k-focus, :focus-visible) { outline: 2px solid var(--ab-ink); outline-offset: 3px; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-icon svg { box-sizing: content-box; padding: 8px; border-radius: var(--tw-r); background: var(--ab-sign); color: #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-icon { color: var(--ab-ink); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-icon span { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--k-muted); }
+/* choice and entry */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit mark.sb-k-match { background: none; color: inherit; font-weight: 800; box-shadow: inset 0 -3px 0 var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-listbox .sb-k-box { border-color: #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-listbox .sb-k-box:checked { background: var(--ab-route1); border-color: var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-listbox .sb-k-box[type="checkbox"]:checked::after { border-color: #000000; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-step { border: 0; border-radius: var(--tw-r); background: var(--ab-sign); color: #FFFFFF; cursor: pointer; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-step:is(:active, .sb-k-pressed) { background: #FFFFFF; color: #000000; box-shadow: inset 0 0 0 2px #000000; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-step:disabled { background: none; color: var(--k-muted); box-shadow: inset 0 0 0 2px var(--k-muted); cursor: not-allowed; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-step-val { font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: inset 0 -4px 0 var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-knob-arc { background: conic-gradient(from -135deg, var(--ab-route1) calc(var(--v) * 270deg), var(--ab-rail) 0deg 270deg, transparent 0deg); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-knob-dial { border: 0; background: var(--ab-sign); box-shadow: inset 0 0 0 2px #FFFFFF; color: #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-knob-ind { background: var(--ab-route1); border-radius: 0; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-knob-val { font-weight: 800; font-variant-numeric: tabular-nums; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-date-ico { color: var(--ab-ink); }
+/* calendar and wheel */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cal { padding: 12px; border-radius: var(--tw-r); background: var(--ab-sign); box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cal-head { font-weight: 800; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cal .sb-k-plain { color: #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cal-dow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tw-dim); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-day { border: 0; border-radius: 2px; background: none; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-day.is-out { color: color-mix(in srgb, #FFFFFF 50%, var(--ab-sign)); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-day.is-today { border-radius: 50%; box-shadow: inset 0 0 0 2px #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-day.is-range { border-radius: 0; background: #262729; box-shadow: inset 0 -4px 0 var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-day:is(.is-sel, .is-start, .is-end) { border-radius: 50%; background: var(--ab-route1); color: var(--tw-o1); font-weight: 800; box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-wheel { border-radius: var(--tw-r); background: var(--ab-sign); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-wheel-item { color: var(--tw-dim); font-variant-numeric: tabular-nums; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-wheel-item.is-sel { color: #FFFFFF; font-weight: 800; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-wheel-band { border-radius: 2px; background: color-mix(in srgb, #FFFFFF 12%, transparent); box-shadow: inset 4px 0 0 var(--ab-route1); }
+/* disclosure and collections */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-acc[open] > .sb-k-acc-sum { --ab-ink: #FFFFFF; --ab-muted: #B9BBBE; --k-muted: #B9BBBE; border-radius: var(--tw-r) var(--tw-r) 0 0; background: #262729; box-shadow: inset 4px 0 0 var(--ab-route1); color: #FFFFFF; font-weight: 800; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-dots i { width: 10px; height: 10px; border-radius: 50%; background: none; box-shadow: inset 0 0 0 2px var(--ab-ink); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-dots i.is-on { background: var(--ab-ink); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-mx-tile { border-radius: var(--tw-r); overflow: hidden; }
+/* floating panels */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-dialog { border-radius: var(--tw-r); border-top: 4px solid var(--ab-route1); background: var(--ab-sign); box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-dialog-t { font-weight: 800; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-dialog-b { color: var(--tw-dim); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-side { border-radius: var(--tw-r) 0 0 var(--tw-r); border-left: 4px solid var(--ab-route1); background: var(--ab-sign); box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-pop { border-radius: var(--tw-r); background: var(--ab-sign); box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-tip { border-radius: var(--tw-r); border-top: 4px solid var(--ab-route1); background: var(--ab-sign); box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-tooltip { border-radius: 2px; background: var(--ab-sign); font-weight: 600; box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-lightbox { border-radius: var(--tw-r); background: var(--ab-sign); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-lb-img { border-radius: 0; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit :is(.sb-k-lb-close, .sb-k-lb-prev, .sb-k-lb-next) { box-sizing: border-box; border: 0; border-radius: var(--tw-r); background: var(--ab-sign); color: #FFFFFF; box-shadow: inset 0 0 0 2px #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit :is(.sb-k-lb-close, .sb-k-lb-prev, .sb-k-lb-next):active { background: #FFFFFF; color: #000000; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-lb-cap { border-top: 4px solid var(--ab-route1); background: var(--ab-sign); color: #FFFFFF; }
+/* navigation */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-navbar { border: 0; border-radius: var(--tw-r); background: var(--ab-sign); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-nb-links a { color: var(--tw-dim); font-weight: 600; text-decoration: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-nb-links a[aria-current] { color: #FFFFFF; font-weight: 800; box-shadow: inset 0 -4px 0 var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-navmenu { padding: 4px; border-radius: var(--tw-r); background: var(--ab-sign); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-nm-item { border-radius: 2px; color: #FFFFFF; text-decoration: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-nm-item[aria-current="page"] { background: #262729; box-shadow: inset 4px 0 0 var(--ab-route1); font-weight: 800; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-drawer { border-radius: 0 var(--tw-r) var(--tw-r) 0; border-right: 4px solid var(--ab-route1); background: var(--ab-sign); box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-drawer .sb-k-navmenu { padding: 0; background: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-expmenu .sb-k-nm-children { margin-left: 18px; border-left: 4px solid var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-expmenu .sb-k-nm-children .sb-k-nm-item { font-weight: 400; color: var(--tw-dim); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-crumbs a { color: var(--ab-ink); text-decoration: underline; text-decoration-color: var(--ab-route1); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-crumbs [aria-current="page"] { font-weight: 800; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-crumb-sep { color: var(--k-muted); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-anchors a { color: var(--k-muted); text-decoration: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-anchors a.is-on { border-left: 4px solid var(--ab-route1); color: var(--ab-ink); font-weight: 800; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-backtop { border: 0; border-radius: var(--tw-r); background: var(--ab-sign); color: #FFFFFF; box-shadow: inset 0 -4px 0 var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-sbar { border-radius: 2px; background: var(--ab-rail); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-sbar-thumb { border-radius: 2px; background: var(--ab-route1); }
+/* menus */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-dd[aria-expanded="true"] { box-shadow: inset 0 0 0 2px #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-menu.sb-k-ctx { border-top: 4px solid var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-subwrap > .sb-k-menu + .sb-k-menu { box-shadow: inset 4px 0 0 var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-mega-panel { border-top: 4px solid var(--ab-route1); box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-mega-col .ab-label { color: #FFFFFF; font-weight: 800; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-mega-col a { color: var(--tw-dim); text-decoration: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-menubar { border: 0; border-radius: var(--tw-r); background: var(--ab-sign); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-menubar [role="menuitem"] { border: 0; border-radius: 2px; background: none; color: #FFFFFF; font-weight: 600; cursor: pointer; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-menubar [role="menuitem"][aria-expanded="true"] { background: #FFFFFF; color: #000000; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-ribbon { padding: 0 12px; border-radius: var(--tw-r); background: var(--ab-sign); box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-ribbon .sb-k-tabs { border-bottom-color: var(--ab-line); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-ribbon .sb-k-tabs [role="tab"] { color: var(--tw-dim); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-ribbon .sb-k-tabs [role="tab"][aria-selected="true"] { color: #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-ribbon .sb-k-tabs [role="tab"][aria-selected="true"]::after { height: 4px; background: var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-rb-group { border-right: 2px solid var(--ab-line); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-rb-btn { border: 0; border-radius: 2px; background: none; color: #FFFFFF; cursor: pointer; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-rb-btn:active { background: #FFFFFF; color: #000000; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-rb-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tw-dim); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-pie-hub { box-sizing: border-box; border: 0; border-radius: 50%; background: var(--ab-sign); color: #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-pie-item { box-sizing: border-box; border: 0; border-radius: 50%; background: var(--ab-sign); color: #FFFFFF; cursor: pointer; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-pie-item.is-on { background: var(--ab-route1); color: var(--tw-o1); }
+/* loading */
+@keyframes tw-spin { to { transform: rotate(360deg); } }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-spin { box-sizing: border-box; width: 28px; height: 28px; border: 4px solid var(--ab-rail); border-top-color: var(--ab-route1); border-radius: 50%; background: none; animation: tw-spin 0.9s linear infinite; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-skel-av { border-radius: 50%; background: var(--ab-rail); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-skel-line { border-radius: 2px; background: var(--ab-rail); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-skel-block { border-radius: var(--tw-r); background: var(--ab-rail); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit :is(.sb-k-skel-av, .sb-k-skel-line, .sb-k-skel-block)::after { content: none; animation: none; }
+@media (prefers-reduced-motion: reduce) { .ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-spin { animation: none; } }
+
+/* ---------------------------------------------------------------------
+   KIT SIGNATURE (transit-wayfinding)
+   Shape: 4px sign corners, 2px on small marks; circles are route bullets only (radio, avatar, fab, pie, the numbered name bullet);
+   the express route is a diamond.
+   Edge and depth: none. Flat black sign panels, a 4px route-colour bar as the one accent, no shadow, no blur, no hairline frames.
+   Surfaces: black sign panels for everything that is a sign (cell headers, menus, dialogs, callouts, top bar); open concourse for forms.
+   UI type: the brand sans, bold mixed case for names and actions, 11-12px tracked caps for labels, tabular numerals, labels above.
+   Field: a 3px underline under a black label plate. Focus: the underline turns route colour.
+   Controls: checkbox = a black sign square with a white tick; radio = a route bullet lit inside its ring; toggle = a route line with a disc;
+   slider = a route line with a station disc; segmented = numbered squares; tabs = black sign tab over a 4px route bar.
+   Selection: a black sign (or lit panel on a sign) with the 4px route bar at its edge: tabs, menu items, rows, nav, anchors, days.
+   Pressed: the sign flips to white with black type. Focus: 2px ink ring. Disabled: dimmed, the outline stays.
+   Page chrome: each cell opens with a black sign band (numbered route bullet, name, white type) over a route bar; tags are plates,
+   state labels are a route-line stub with a station disc.
+------------------------------------------------------------------------ */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-kitpage { counter-reset: twk; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cell { counter-increment: twk; gap: 20px; padding: 0 20px 22px; border: 0; border-radius: var(--tw-r); background: color-mix(in srgb, var(--ab-ink) 4%, transparent); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cell:target { box-shadow: inset 0 0 0 3px var(--ab-ink); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cell-h { --tw-white: #FFFFFF; --tw-dim: #B9BBBE; --ab-ink: #FFFFFF; --k-muted: #B9BBBE; gap: 6px; margin: 0 -20px; padding: 16px 20px 16px; border-radius: var(--tw-r) var(--tw-r) 0 0; border-bottom: 4px solid var(--ab-route1); background: var(--ab-sign); color: #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cell:nth-child(3n+2) .sb-k-cell-h { border-bottom-color: var(--ab-route2, var(--ab-route1)); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cell:nth-child(3n) .sb-k-cell-h { border-bottom-color: var(--ab-route3, var(--ab-route1)); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-name { display: flex; align-items: center; gap: 12px; font-size: 19px; line-height: 24px; font-weight: var(--tw-hw, 800); color: #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cell-h .sb-k-name::before { content: counter(twk); flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ab-route1); color: var(--tw-o1); font: var(--tw-hw, 800) 14px/1 var(--ab-font-h); font-variant-numeric: tabular-nums; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cell:nth-child(3n+2) .sb-k-cell-h .sb-k-name::before { background: var(--ab-route2, var(--ab-route1)); color: var(--tw-o2, var(--tw-o1)); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cell:nth-child(3n) .sb-k-cell-h .sb-k-name::before { width: 24px; height: 24px; margin: 0 2px; border-radius: 2px; transform: rotate(45deg); background: var(--ab-route3, var(--ab-route1)); color: transparent; font-size: 0; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cell-h .sb-k-use { color: var(--tw-dim); font-size: 14px; line-height: 20px; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cell-h .sb-k-ios { color: var(--tw-dim); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-ios-tag { padding: 1px 8px; border-radius: 2px; background: none; box-shadow: inset 0 0 0 2px #FFFFFF; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #FFFFFF; border: 0; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-ios .sb-k-ios-tag { background: none; border: 0; color: #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-ios[data-ios="native"] .sb-k-ios-tag { background: #FFFFFF; color: #000000; box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-ios .sb-k-ios-tag.sb-k-web-tag { background: none; color: #FFFFFF; box-shadow: inset 0 0 0 2px #FFFFFF; text-decoration: underline; text-underline-offset: 3px; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-ios code { color: var(--tw-dim); font-size: 12px; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-slabel { display: inline-flex; align-items: center; gap: 8px; font-family: var(--ab-font-ui); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; color: var(--ab-ink); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-slabel::before { content: ""; flex: none; width: 26px; height: 12px; background: radial-gradient(circle at 20px 50%, var(--ab-canvas) 0 2.5px, var(--ab-ink) 3px 5.5px, transparent 6px), linear-gradient(var(--ab-route1), var(--ab-route1)) 0 50% / 18px 4px no-repeat; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-group > .ab-labelrow { --tw-white: #FFFFFF; --tw-dim: #B9BBBE; --ab-ink: #FFFFFF; --ab-muted: #B9BBBE; --k-muted: #B9BBBE; padding: 10px 16px; border-left: 8px solid var(--ab-route1); border-radius: var(--tw-r); background: var(--ab-sign); color: #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-group > .ab-labelrow .ab-label { color: inherit; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-typescale { border-top: 4px solid var(--ab-sign); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-type-meta b { font-weight: 800; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-chip { border: 2px solid var(--ab-ink); border-radius: var(--tw-r); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-swatch b { font-weight: 800; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-gl { border-top: 4px solid var(--ab-sign); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-gl-term b { font-weight: 800; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-gl-link { border: 0; border-radius: 2px; box-shadow: inset 0 0 0 2px var(--ab-ink); font-weight: 700; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-gl-link:is(:hover, :focus-visible) { background: var(--ab-sign); color: #FFFFFF; box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-layout { border: 0; border-top: 4px solid var(--ab-sign); border-radius: 0 0 var(--tw-r) var(--tw-r); background: color-mix(in srgb, var(--ab-ink) 4%, transparent); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-layout-cap .sb-k-name::before { content: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-layout-cap .sb-k-name { color: var(--ab-ink); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-rules li::marker { color: var(--ab-route1); }
+/* fields: a black label plate over a 3px underline */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-field .ab-fieldlabel { display: inline-block; justify-self: start; width: fit-content; padding: 2px 8px; border-radius: 2px; background: var(--ab-sign); color: #FFFFFF; font-size: 11px !important; line-height: 16px !important; font-weight: 800; letter-spacing: 0.1em; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit :is(.sb-k-field, .sb-k-search, .sb-k-selectwrap) .ab-input { border-bottom-width: 3px; font-weight: 600; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit :is(.sb-k-field, .sb-k-search).is-focus .ab-input { border-color: var(--ab-route1) !important; box-shadow: none !important; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-field.is-error .ab-input { border-color: var(--ab-ink) !important; box-shadow: none !important; background: repeating-linear-gradient(135deg, var(--ab-ink) 0 3px, transparent 3px 8px) 0 100% / 100% 3px no-repeat; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-help.is-error { font-weight: 700; color: var(--ab-ink); box-shadow: inset 4px 0 0 var(--ab-alert); padding-left: 10px; }
+/* checkbox: a sign square with a white tick; radio: a route bullet lit inside its ring */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-check { font-weight: 600; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-box { width: 26px; height: 26px; border: 3px solid var(--ab-ink); border-radius: 2px; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-box[type="checkbox"]:checked { background: var(--ab-sign); border-color: var(--ab-sign); box-shadow: 0 0 0 1px var(--ab-canvas), 0 0 0 3px var(--ab-sign); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-box[type="checkbox"]:checked::after { border-color: #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-box[type="radio"] { border-radius: 50%; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-box[type="radio"]:checked { background: var(--ab-route1); border-color: var(--ab-ink); box-shadow: inset 0 0 0 3px var(--ab-canvas); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-box[type="radio"]:checked::after { content: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-listbox .sb-k-box[type="checkbox"]:checked { background: var(--ab-route1); border-color: var(--ab-route1); box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-box:focus-visible { outline: 2px solid var(--ab-ink); outline-offset: 3px; }
+/* slider: a route line with a station disc (the base thumb rules are more specific than the early ones) */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit input.sb-k-range::-webkit-slider-runnable-track { height: 6px; border-radius: 0; background: linear-gradient(90deg, var(--ab-route1) var(--v, 50%), var(--ab-rail) var(--v, 50%)); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit input.sb-k-range::-webkit-slider-thumb { width: 26px; height: 26px; margin-top: -10px; border: 5px solid var(--ab-ink); border-radius: 50%; background: var(--ab-canvas); box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-slider-h > span:first-child { font-weight: 800; }
+/* tabs: a black sign tab over a 4px route bar */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-tabs { gap: 4px; border-bottom: 4px solid var(--ab-rail); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-tabs [role="tab"] { padding: 0 16px; border-radius: 2px 2px 0 0; font-weight: 600; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-tabs [role="tab"][aria-selected="true"] { background: var(--ab-sign); color: #FFFFFF; font-weight: 800; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-tabs [role="tab"][aria-selected="true"]::after { bottom: -4px; height: 4px; background: var(--ab-route1); }
+/* the rest of the chrome: sign bands, plates and bullets */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cell .sb-k-topbar { --tw-white: #FFFFFF; --tw-dim: #B9BBBE; --ab-ink: #FFFFFF; border: 0; border-radius: var(--tw-r); background: var(--ab-sign); color: #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cell .sb-k-topbar .sb-k-plain { color: #FFFFFF; }
+/* a sign inside a cell opens under the black header band, so nested sign panels step off it: a lighter
+   panel, a 1px grey rim, and the bars carry a route-colour edge underneath like a wayfinding strip */
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cell :is(.sb-k-topbar, .sb-k-navbar, .sb-k-drawer, .sb-k-side, .sb-k-navmenu) { background: #262729; box-shadow: inset 0 0 0 1px #44474B; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cell :is(.sb-k-topbar, .sb-k-navbar) { box-shadow: inset 0 0 0 1px #44474B, inset 0 -4px 0 var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-cell .sb-k-drawer .sb-k-navmenu { background: none; box-shadow: none; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-tb-title { font-weight: 800; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-tabbarbox { border: 0; border-radius: var(--tw-r); box-shadow: inset 0 4px 0 var(--ab-sign); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-callout { --tw-white: #FFFFFF; --tw-dim: #B9BBBE; --ab-ink: #FFFFFF; --ab-muted: #B9BBBE; --k-muted: #B9BBBE; padding: 14px 16px 14px 20px; border: 0; border-radius: var(--tw-r); background: var(--ab-sign); box-shadow: inset 6px 0 0 var(--tone); color: #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-callout > .sb-ico { color: #FFFFFF; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-callout b { font-weight: 800; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-av { background: var(--ab-route1); color: var(--tw-o1); font-family: var(--ab-font-h); font-weight: 800; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-av:nth-child(3n) { border-radius: 4px; transform: rotate(45deg); font-size: 0; }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-empty { border-radius: var(--tw-r); background: color-mix(in srgb, var(--ab-ink) 4%, transparent); box-shadow: inset 0 4px 0 var(--ab-sign); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-fabbox, .ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-popbox, .ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-ctxbox { border-radius: var(--tw-r); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-fabbox { border: 0; box-shadow: inset 0 0 0 2px var(--ab-sign); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-progress .ab-row-bar { height: 8px !important; border-radius: 0; background: var(--ab-rail); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-progress .ab-row-bar > i { border-radius: 0; background: var(--ab-route1); }
+.ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-topbar, .ab.sb-ab[data-ae="transit-wayfinding"].sb-kit .sb-k-tabs [role="tab"] { text-transform: none; }

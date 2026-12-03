@@ -1,0 +1,599 @@
+/* ---------------------------------------------------------------------
+   22 Xerox — toner, cold, copied. The machine: toner #111 on ONE paper stock
+   (the canvas, picked from the client primary's hue), hard thresholds,
+   speckle, edge burn, one drum streak. No paste-up props: no tape, notes,
+   highlighter, torn edges or rotation; copies are square to the page and
+   only the image distorts. Generation loss is the material system
+   (#xrx-gen1/3/7). The SVG filters (#xrx-copy, #xrx-head, #xrx-toner,
+   #xrx-edge, #xrx-rule, #xrx-lite, #xrx-g5, #xrx-gen*) are defined by art()
+   in js/aesthetics/xerox.js. Vars from tokens(): --xr-paper, --xr-toner,
+   --xr-paper-muted, --xr-bw (body bold), --xr-stock-name, --xr-d2/--xr-d3 and
+   --xr-r2/--xr-r3 (how secondary and accent copy), --ab-blend.
+   Hooks: hero 'poster', highlight 'custom', states 'swatch' (generations).
+------------------------------------------------------------------------ */
+
+.ab[data-ae="xerox"] {
+  border-radius: 0;
+  --xr-aw: 47; --ab-poster-art-w: calc(var(--xr-aw) * 1cqw); --ab-art-ratio: 1.12 / 1;
+  --xr-dash: repeating-linear-gradient(90deg, var(--xr-toner) 0 6px, transparent 6px 10px); --xr-dash-c: var(--xr-toner);
+  /* clustered dust: fine specks kept only inside a few low-frequency patches (two-octave mask) */
+  --xr-speck: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='640'><filter id='s' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='11' stitchTiles='stitch' result='a'/><feColorMatrix in='a' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  28 0 0 0 -20.1' result='sp'/><feTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='2' seed='4' stitchTiles='stitch' result='b'/><feColorMatrix in='b' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  18 0 0 0 -10.5' result='mk'/><feComposite in='sp' in2='mk' operator='in'/></filter><rect width='100%25' height='100%25' filter='url(%23s)'/></svg>");
+  /* one drum streak down the sheet, 30px at 7.5% toner, turbulent edge */
+  --xr-streak: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='800'><filter id='d' x='-30%25' y='0' width='160%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.08 .005' numOctaves='2' seed='3' stitchTiles='stitch' result='w'/><feDisplacementMap in='SourceGraphic' in2='w' scale='16' xChannelSelector='R' yChannelSelector='G'/></filter><rect x='9' y='-30' width='30' height='860' fill='%23000' fill-opacity='.075' filter='url(%23d)'/></svg>");
+  --xr-burn: rgba(0, 0, 0, 0.09);
+}
+.ab[data-ae="xerox"][data-mode="dark"] {
+  --xr-speck: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='640'><filter id='s' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='11' stitchTiles='stitch' result='a'/><feColorMatrix in='a' type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  28 0 0 0 -20.1' result='sp'/><feTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='2' seed='4' stitchTiles='stitch' result='b'/><feColorMatrix in='b' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  18 0 0 0 -10.5' result='mk'/><feComposite in='sp' in2='mk' operator='in'/></filter><rect width='100%25' height='100%25' filter='url(%23s)'/></svg>");
+  --xr-streak: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='800'><filter id='d' x='-30%25' y='0' width='160%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.08 .005' numOctaves='2' seed='3' stitchTiles='stitch' result='w'/><feDisplacementMap in='SourceGraphic' in2='w' scale='16' xChannelSelector='R' yChannelSelector='G'/></filter><rect x='9' y='-30' width='30' height='860' fill='%23fff' fill-opacity='.05' filter='url(%23d)'/></svg>");
+  --xr-burn: rgba(0, 0, 0, 0.2);
+}
+
+/* the copy itself: clustered dust, then edge burn and one drum streak over everything */
+.ab[data-ae="xerox"]::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0.7;
+  background: var(--xr-speck) 0 0 / 640px 640px; mix-blend-mode: var(--ab-blend, multiply);
+  /* dust lives on the sheet margins only: small UI text in the middle stays on clean toner */
+  -webkit-mask-image: linear-gradient(90deg, #000, transparent 9%, transparent 91%, #000), linear-gradient(180deg, #000, transparent 5%, transparent 95%, #000);
+  mask-image: linear-gradient(90deg, #000, transparent 9%, transparent 91%, #000), linear-gradient(180deg, #000, transparent 5%, transparent 95%, #000);
+  -webkit-mask-composite: source-over; mask-composite: add;
+}
+.ab[data-ae="xerox"]::before {
+  content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; mix-blend-mode: var(--ab-blend, multiply);
+  background:
+    var(--xr-streak) 66% 0 / 48px 800px repeat-y,
+    linear-gradient(90deg, var(--xr-burn), transparent 7%, transparent 92%, var(--xr-burn)),
+    linear-gradient(180deg, rgba(0,0,0,0.05), transparent 4%, transparent 96%, rgba(0,0,0,0.07));
+}
+.ab[data-ae="xerox"] .xr-defs { position: absolute; }
+
+/* labels: typewriter caps, square */
+.ab[data-ae="xerox"] .ab-label, .ab[data-ae="xerox"] .ab-tag, .ab[data-ae="xerox"] .ab-kicker, .ab[data-ae="xerox"] .ab-fieldlabel, .ab[data-ae="xerox"] .ab-state, .ab[data-ae="xerox"] .ab-sw-role {
+  text-transform: uppercase; font-weight: var(--xr-bw, 700); letter-spacing: 0.14em;
+}
+.ab[data-ae="xerox"] .ab-label { color: var(--ab-ink); font-size: 11.5px; }
+.ab[data-ae="xerox"] .ab-label:last-child:not(:first-child) { color: var(--ab-muted); font-weight: 400; }
+.ab[data-ae="xerox"] .ab-labelrow { margin-bottom: 20px; }
+/* black is spent: the palette header is a full-width toner band, type reversed out of it */
+.ab[data-ae="xerox"] .ab-palette > .ab-labelrow { position: relative; isolation: isolate; margin: 0 calc(-1 * var(--ab-pad)) 24px; padding: clamp(12px, 2cqw, 20px) var(--ab-pad); }
+.ab[data-ae="xerox"] .ab-palette > .ab-labelrow::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--xr-toner); filter: url(#xrx-toner); }
+.ab[data-ae="xerox"] .ab-palette > .ab-labelrow .ab-label { color: var(--xr-paper); }
+.ab[data-ae="xerox"] .ab-palette > .ab-labelrow .ab-label:first-child { font-family: var(--ab-font-h); font-weight: var(--ab-hw, 900); font-size: clamp(22px, 3.4cqw, 38px); letter-spacing: calc(0.03em * var(--ab-tr, 1)); line-height: 1; }
+.ab[data-ae="xerox"] .ab-n { display: inline-block; margin-right: 10px; padding: 0 7px; background: var(--ab-ink); color: var(--ab-canvas); font-size: 11px; letter-spacing: 0.06em; }
+.ab[data-ae="xerox"] .ab-n::after { content: none; }
+
+/* header */
+.ab[data-ae="xerox"] .ab-brand { font-weight: var(--ab-hw, 900); text-transform: uppercase; letter-spacing: calc(0.03em * var(--ab-tr, 1)); }
+.ab[data-ae="xerox"] .ab-mark { position: relative; isolation: isolate; border-radius: 0; background: none; color: var(--ab-canvas); font-weight: var(--ab-hw, 900); }
+.ab[data-ae="xerox"] .ab-mark::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ab-ink); filter: url(#xrx-toner); }
+/* the tag is a copier display: reversed mono, square */
+.ab[data-ae="xerox"] .ab-tag { padding: 3px 10px; background: var(--ab-ink); color: var(--ab-canvas); font-size: 10px; letter-spacing: 0.16em; }
+.ab[data-ae="xerox"] .ab-tag b { color: inherit; font-weight: var(--xr-bw, 700); }
+.ab[data-ae="xerox"] .ab-rule { height: 3px; background: var(--ab-ink); filter: url(#xrx-rule); }
+
+/* hero: square to the page; a full-width copied headline, the platen under it */
+.ab[data-ae="xerox"][data-hero="poster"] .ab-hero { padding: clamp(28px, 4.4cqw, 52px) 0 calc(var(--ab-poster-art-w) * 0.8 - 2cqw); }
+.ab[data-ae="xerox"] .ab-kicker { display: inline-block; margin-bottom: 20px !important; padding: 3px 10px; border: 2.5px solid var(--ab-ink); color: var(--ab-ink); font-size: 11.5px; }
+.ab[data-ae="xerox"] .ab-headline {
+  font-weight: var(--ab-hw, 900); text-transform: uppercase; letter-spacing: calc(0.012em * var(--ab-tr, 1)); line-height: 0.92; text-wrap: balance;
+  filter: url(#xrx-head);
+}
+.ab[data-ae="xerox"][data-hero="poster"]:not(.ab-slide) .ab-headline { font-size: calc(clamp(64px, 13cqw, 168px) * var(--ab-hl-scale, 1) * var(--ab-hs, 1) * var(--ab-display, 1)); }
+/* one generation per hover: the headline is copied again (light mode: toner; on the black platen: paper) */
+.ab[data-ae="xerox"]:not(.ab-slide) .ab-headline:hover { filter: url(#xrx-gen3); }
+.ab[data-ae="xerox"][data-mode="dark"]:not(.ab-slide) .ab-headline:hover { filter: url(#xrx-gen3w); }
+/* the highlight word is reversed out of a toner slab, square to the line */
+.ab[data-ae="xerox"] .ab-hl { position: relative; isolation: isolate; display: inline-block; color: var(--ab-canvas); background: none; background-image: none; padding: 0 0.06em; margin: 0 0.02em; }
+.ab[data-ae="xerox"][data-accent-text="low"] .ab-hl { background-image: none; }
+.ab[data-ae="xerox"] .ab-hl::before { content: ""; position: absolute; inset: 0.04em -0.02em -0.02em; z-index: -1; background: var(--ab-ink); }
+.ab[data-ae="xerox"] .ab-subcopy { max-width: 26em; color: var(--ab-ink); font-size: clamp(14px, 1.75cqw, 18px); }
+.ab[data-ae="xerox"] .ab-sub-lead { font-weight: var(--xr-bw, 700); }
+.ab[data-ae="xerox"] .ab-sub-rest { color: var(--ab-muted); }
+
+/* art: the platen, square (the image inside it is what distorts) */
+.ab[data-ae="xerox"] .ab-art { overflow: visible; }
+.ab[data-ae="xerox"] .xra { position: absolute; inset: 0; }
+.ab[data-ae="xerox"] .xra svg { display: block; overflow: visible; }
+
+/* palette: every colour as the copier sees it. Canvas = the stock; ink = toner; primary = the stock it chose;
+   secondary and accent copy as toner density (a dot screen sized by their luminance) */
+.ab[data-ae="xerox"] .ab-chip { position: relative; overflow: hidden; border-radius: 0; box-shadow: inset 0 0 0 2.5px var(--xr-toner); filter: url(#xrx-copy); margin-bottom: 14px; }
+.ab[data-ae="xerox"] .ab-chip::after { content: ""; position: absolute; inset: 0; background: var(--xr-speck) 30% 40% / 320px 320px; mix-blend-mode: var(--ab-blend, multiply); }
+.ab[data-ae="xerox"] .ab-swatch[data-role="canvas"] .ab-chip, .ab[data-ae="xerox"] .ab-swatch[data-role="primary"] .ab-chip { background: var(--xr-paper) !important; }
+.ab[data-ae="xerox"] .ab-swatch[data-role="ink"] .ab-chip { background: var(--xr-toner) !important; }
+/* on the black platen the canvas chip is the platen and the ink chip is the paper-white type the board prints */
+.ab[data-ae="xerox"][data-mode="dark"] .ab-swatch[data-role="canvas"] .ab-chip { background: var(--ab-canvas) !important; box-shadow: inset 0 0 0 2.5px var(--ab-ink); }
+.ab[data-ae="xerox"][data-mode="dark"] .ab-swatch[data-role="ink"] .ab-chip { background: var(--ab-ink) !important; }
+.ab[data-ae="xerox"] .ab-swatch[data-role="ink"] .ab-sw-hex::after { content: var(--xr-ink-note); display: block; margin-top: 2px; }
+.ab[data-ae="xerox"] .ab-swatch[data-role="secondary"] .ab-chip { background: radial-gradient(circle, var(--xr-toner) var(--xr-r2), transparent calc(var(--xr-r2) + 0.5px)) 0 0 / 6px 6px, var(--xr-paper) !important; }
+.ab[data-ae="xerox"] .ab-swatch[data-role="accent"] .ab-chip { background: radial-gradient(circle, var(--xr-toner) var(--xr-r3), transparent calc(var(--xr-r3) + 0.5px)) 0 0 / 6px 6px, var(--xr-paper) !important; }
+.ab[data-ae="xerox"] .ab-swatch[data-role="primary"] .ab-chip::before { content: var(--xr-stock-name); position: absolute; left: 6px; bottom: 5px; font: 700 9px/1 var(--ab-font-b); letter-spacing: 0.12em; color: var(--xr-toner); }
+.ab[data-ae="xerox"] .ab-swatch[data-role="secondary"] .ab-sw-hex::after { content: var(--xr-d2); display: block; margin-top: 2px; }
+.ab[data-ae="xerox"] .ab-swatch[data-role="accent"] .ab-sw-hex::after { content: var(--xr-d3); display: block; margin-top: 2px; }
+.ab[data-ae="xerox"] .ab-sw-role { font-size: 12px; letter-spacing: 0.1em; }
+.ab[data-ae="xerox"] .ab-sw-job, .ab[data-ae="xerox"] .ab-sw-hex { color: var(--ab-ink); }
+.ab[data-ae="xerox"] .ab-sw-job { color: var(--ab-muted); }
+
+/* type recommendations: specimen sheets under a heavy toner rule */
+.ab[data-ae="xerox"] .ab-type-col { position: relative; padding-top: 16px; border-top: 0; }
+.ab[data-ae="xerox"] .ab-type-col::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--ab-ink); filter: url(#xrx-rule); }
+.ab[data-ae="xerox"] .ab-type-role { color: var(--ab-ink); font-weight: var(--xr-bw, 700); letter-spacing: 0.16em; }
+.ab[data-ae="xerox"] .ab-type-class { color: var(--ab-muted); }
+.ab[data-ae="xerox"] .ab-fit { padding: 0 7px; border: 2px solid var(--ab-ink); border-radius: 0; background: none; color: var(--ab-ink); font-weight: var(--xr-bw, 700); letter-spacing: 0.1em; text-transform: uppercase; }
+.ab[data-ae="xerox"] .ab-fit[data-fit="match"] { background: none; border-color: var(--ab-ink); color: var(--ab-ink); }
+.ab[data-ae="xerox"] .ab-fit[data-fit="consider"] { border-style: dashed; }
+.ab[data-ae="xerox"] .ab-fit[data-fit="avoid"] { background: var(--ab-ink); color: var(--ab-canvas); }
+.ab[data-ae="xerox"] .ab-type-avoid { text-decoration: line-through; text-decoration-thickness: 2px; }
+.ab[data-ae="xerox"] .ab-type-k { display: inline-block; text-decoration: none; font-weight: var(--xr-bw, 700); letter-spacing: 0.16em; }
+.ab[data-ae="xerox"] .ab-type-why { color: var(--ab-ink); }
+.ab[data-ae="xerox"] .ab-type-apply { border: 2.5px solid var(--ab-ink); border-radius: 0; background: none; font-weight: var(--xr-bw, 700); letter-spacing: 0.12em; text-transform: uppercase; }
+.ab[data-ae="xerox"] .ab-type-apply:hover { background: var(--ab-ink); color: var(--ab-canvas); }
+
+/* cards: copied sheets on the same stock, square, a straight edge with a 1px toner fringe (in dark mode: stock on the platen) */
+.ab[data-ae="xerox"] .ab-card, .ab[data-ae="xerox"] .ab-panel {
+  position: relative; isolation: isolate; border: 0; border-radius: 0; background: none;
+  padding: clamp(22px, 3cqw, 30px) clamp(18px, 2.8cqw, 26px) clamp(22px, 3cqw, 30px);
+  --ab-ink: var(--xr-toner); --ab-canvas: var(--xr-paper); --ab-muted: var(--xr-paper-muted); color: var(--xr-toner);
+}
+.ab[data-ae="xerox"] .ab-card::after, .ab[data-ae="xerox"] .ab-panel::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--xr-paper); box-shadow: inset 0 0 0 1.5px var(--xr-toner); filter: url(#xrx-lite);
+}
+/* the sheet count printed in the corner, like a copier's tray stamp (real markup from def.panels) */
+.ab[data-ae="xerox"] .xr-sheet { position: absolute; top: 8px; right: 10px; font: var(--xr-bw, 700) 9px/1 var(--ab-font-b); letter-spacing: 0.14em; color: var(--xr-toner); }
+
+.ab[data-ae="xerox"] .ab-seg { gap: 0; padding: 0; border: 2px solid var(--ab-ink); border-radius: 0; background: none; }
+.ab[data-ae="xerox"] .ab-seg-btn {
+  min-height: 38px; border: 0; border-left: 2px solid var(--ab-ink); border-radius: 0; color: var(--ab-ink); font-weight: var(--xr-bw, 700); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+}
+.ab[data-ae="xerox"] .ab-seg-btn:first-child { border-left: 0; }
+.ab[data-ae="xerox"] .ab-seg-btn[aria-pressed="true"] { background: var(--ab-ink); color: var(--ab-canvas); }
+.ab[data-ae="xerox"] .ab-card-title { font-weight: var(--ab-hw, 900); text-transform: uppercase; letter-spacing: calc(0.02em * var(--ab-tr, 1)); font-size: clamp(24px, 3.1cqw, 32px); line-height: 1; filter: url(#xrx-lite); }
+.ab[data-ae="xerox"] .ab-card-body { color: var(--ab-ink); font-size: 13.5px; }
+/* the main action: a toner block with a ghost double copy behind it (the original moved during the scan) */
+.ab[data-ae="xerox"] .ab-cta {
+  position: relative; isolation: isolate; width: calc(100% - 7px); margin: 0 7px 7px 0; padding: 14px 16px; border-radius: 0; background: none; color: var(--ab-canvas);
+  font-weight: var(--xr-bw, 700); font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase;
+}
+.ab[data-ae="xerox"] .ab-cta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ab-ink); filter: url(#xrx-toner); }
+.ab[data-ae="xerox"] .ab-cta::after { content: ""; position: absolute; inset: 0; z-index: -2; background: radial-gradient(circle, var(--ab-ink) 1.1px, transparent 1.6px) 0 0 / 4px 4px; transform: translate(7px, 6px); transition: transform 0.1s steps(2); }
+.ab[data-ae="xerox"] .ab-cta:hover::after { transform: translate(11px, 9px); }
+.ab[data-ae="xerox"] .ab-cta:active::after { transform: translate(0, 0); }
+.ab[data-ae="xerox"] .ab-cta-arrow::before { content: "→"; font-size: 18px; line-height: 1; }
+
+/* 02 generations: a typewritten field, a copier key, three generations of the same initial */
+.ab[data-ae="xerox"] .ab-fieldlabel { font-size: 10.5px; }
+.ab[data-ae="xerox"] .ab-input { border: 0; border-bottom: 3px solid var(--ab-ink); border-radius: 0; background: none; padding: 9px 4px; font-weight: var(--xr-bw, 700); letter-spacing: 0.02em; }
+.ab[data-ae="xerox"] .ab-input:focus { outline: none; border-bottom-width: 6px; }
+.ab[data-ae="xerox"] .ab-input:focus-visible { outline: 3px solid var(--xr-toner); outline-offset: 2px; }
+.ab[data-ae="xerox"] .ab-toggle { font-weight: var(--xr-bw, 700); letter-spacing: 0.08em; text-transform: uppercase; font-size: 12px; }
+/* the toggle is a copier key: OFF | ON, the active half inverted (toner with paper type) */
+.ab[data-ae="xerox"] .ab-switch {
+  position: relative; width: 92px; height: 28px; border: 2px solid var(--ab-ink); border-radius: 0; transition: none;
+  background: linear-gradient(90deg, var(--ab-ink) 50%, transparent 50%);
+}
+.ab[data-ae="xerox"] .ab-switch::before, .ab[data-ae="xerox"] .ab-switch::after {
+  position: absolute; top: 0; bottom: 0; width: 50%; display: grid; place-items: center; left: auto; height: auto; border-radius: 0; background: none; transform: none; transition: none;
+  font: 700 10px/24px var(--ab-font-b); letter-spacing: 0.12em; opacity: 1;
+}
+.ab[data-ae="xerox"] .ab-switch::before { content: "OFF"; left: 0; color: var(--ab-canvas); }
+.ab[data-ae="xerox"] .ab-switch::after { content: "ON"; right: 0; color: var(--ab-ink); }
+.ab[data-ae="xerox"] .ab-switch:checked { background: linear-gradient(90deg, transparent 50%, var(--ab-ink) 50%); }
+.ab[data-ae="xerox"] .ab-switch:checked::before { color: var(--ab-ink); transform: none; }
+.ab[data-ae="xerox"] .ab-switch:checked::after { color: var(--ab-canvas); }
+.ab[data-ae="xerox"] .ab-status { color: var(--ab-ink); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+.ab[data-ae="xerox"] .ab-status::before { content: "READY · "; }
+.ab[data-ae="xerox"] .ab-states { margin-top: 26px; gap: 18px; }
+/* the states are three generations of the brand initial (def.states): gen 1 / 3 / 7 */
+.ab[data-ae="xerox"] .ab-states[data-kind="custom"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ab[data-ae="xerox"] .ab-states[data-kind="custom"] .ab-state { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ab[data-ae="xerox"] .xr-gen {
+  /* the copy is always paper with toner on it, whatever the mode */
+  display: grid; place-items: center; width: 62px; height: 62px; overflow: hidden; border: 2px solid var(--xr-toner); background: var(--xr-paper);
+  font: var(--ab-hw, 900) 46px/1 var(--ab-font-h); color: #111;
+}
+/* the filter runs on the glyph only (on the box it would flood the paper too) */
+.ab[data-ae="xerox"] .xr-gen b { font-weight: inherit; filter: url(#xrx-gen1); }
+.ab[data-ae="xerox"] .xr-gen[data-s="1"] b { filter: url(#xrx-gen3); }
+.ab[data-ae="xerox"] .xr-gen[data-s="2"] b { filter: url(#xrx-gen7); }
+.ab[data-ae="xerox"] .ab-state { color: var(--ab-ink); font-size: 10px; letter-spacing: 0.12em; }
+
+/* 03 in use: typed roster, reversed copier-display statuses, hatched bars, a copy count */
+.ab[data-ae="xerox"] .ab-list { position: relative; padding-top: 4px; }
+.ab[data-ae="xerox"] .ab-list::before { content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 4px; background: var(--ab-ink); filter: url(#xrx-rule); }
+.ab[data-ae="xerox"] .ab-row { grid-template-columns: 7ch minmax(0, 1fr) auto minmax(60px, 150px) 8.5ch; padding: 13px 4px; border-top: 0; border-bottom: 0; background: var(--xr-dash) 0 100% / 100% 2px no-repeat; }
+.ab[data-ae="xerox"] .ab-row:last-child { background: none; }
+.ab[data-ae="xerox"] .ab-row-n { font-size: 11px; font-weight: var(--xr-bw, 700); white-space: nowrap; color: var(--ab-ink); }
+.ab[data-ae="xerox"] .ab-row-name { font-family: var(--ab-font-h); font-weight: var(--ab-hw, 900); font-size: 17px; letter-spacing: calc(0.03em * var(--ab-tr, 1)); text-transform: uppercase; }
+.ab[data-ae="xerox"] .ab-row-status { padding: 2px 8px; border-radius: 0; background: var(--ab-ink); color: var(--ab-canvas); font-size: 10px; font-weight: var(--xr-bw, 700); letter-spacing: 0.14em; text-transform: uppercase; }
+.ab[data-ae="xerox"] .ab-row-status::before { content: "▮ "; }
+.ab[data-ae="xerox"] .ab-row-bar { height: 12px; border: 2px solid var(--ab-ink); border-radius: 0; background: none; }
+.ab[data-ae="xerox"] .ab-row-bar i { background: repeating-linear-gradient(45deg, var(--ab-ink) 0 2px, transparent 2px 5px); border-right: 3px solid var(--ab-ink); border-radius: 0; }
+/* the progress readout is a copy count (72% of 50 copies = 036/050, real markup from def.panels.list) */
+.ab[data-ae="xerox"] .ab-row-pct { font-size: 11px; font-weight: var(--xr-bw, 700); letter-spacing: 0.04em; white-space: nowrap; text-align: right; }
+
+/* footer */
+.ab[data-ae="xerox"] .ab-foot { border-top: 0; background: var(--xr-dash) 0 0 / 100% 2.5px no-repeat; color: var(--ab-ink); letter-spacing: 0.04em; }
+.ab[data-ae="xerox"] .ab-motto { font-weight: var(--xr-bw, 700); text-transform: uppercase; letter-spacing: 0.12em; }
+.ab[data-ae="xerox"] .ab-foot .ab-infl { color: var(--xr-foot, var(--ab-muted)); }
+.ab[data-ae="xerox"] .ab-dot { border-radius: 0; width: 9px; height: 9px; background: var(--ab-ink); }
+.ab[data-ae="xerox"][data-mode="dark"] { --xr-dash: repeating-linear-gradient(90deg, var(--ab-ink) 0 6px, transparent 6px 10px); --xr-dash-c: var(--ab-ink); }
+
+.ab[data-ae="xerox"] .ab-seg-btn:focus-visible, .ab[data-ae="xerox"] .ab-cta:focus-visible, .ab[data-ae="xerox"] .ab-switch:focus-visible, .ab[data-ae="xerox"] .ab-type-apply:focus-visible { outline: 3px solid var(--ab-ink); outline-offset: 3px; }
+
+@container ab (max-width: 600px) {
+  .ab[data-ae="xerox"][data-hero="poster"] .ab-hero { padding: 26px 0 26px; gap: 30px; }
+  .ab[data-ae="xerox"][data-hero="poster"]:not(.ab-slide) .ab-headline { font-size: calc(clamp(40px, 13.5cqw, 64px) * var(--ab-hl-scale, 1) * var(--ab-hs, 1) * var(--ab-display, 1)); }
+  .ab[data-ae="xerox"][data-hero="poster"] .ab-art { position: relative; right: auto; bottom: auto; width: 100%; max-width: 330px; justify-self: center; margin-right: 0; }
+  .ab[data-ae="xerox"] .ab-subcopy { max-width: none; }
+  .ab[data-ae="xerox"] .ab-tag { font-size: 9px; padding: 3px 7px; letter-spacing: 0.08em; }
+  .ab[data-ae="xerox"] .ab-row { grid-template-columns: 6ch minmax(0, 1fr) 8.5ch; }
+  .ab[data-ae="xerox"] .ab-row-n { grid-row: 1 / span 2; align-self: start; }
+  .ab[data-ae="xerox"] .ab-row-name { font-size: 16px; }
+  .ab[data-ae="xerox"] .ab-states { gap: 10px; }
+  .ab[data-ae="xerox"] .xr-gen { width: 52px; height: 52px; font-size: 38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab[data-ae="xerox"] .ab-cta::after { transition: none; }
+}
+
+/* Brand deck cover: the headline needs the room; the platen sits lower and narrower. */
+.ab[data-ae="xerox"].ab-slide[data-slide="cover"] .ab-art { margin-top: clamp(150px, 22cqw, 230px); max-width: 38%; }
+
+/* deck In product: the board rows in a narrower column; the bar drops under the name so the name never truncates */
+.ab[data-ae="xerox"] .ab-deck-prod .ab-row { grid-template-columns: 7ch minmax(0, 1fr) auto 8.5ch; row-gap: 6px; }
+.ab[data-ae="xerox"] .ab-deck-prod .ab-row-bar { grid-column: 2 / -1; grid-row: 2; }
+
+/* deck parts the framework sets in bold: only weights the faces have */
+.ab[data-ae="xerox"] .ab-deck-pname, .ab[data-ae="xerox"] .ab-deck-mark { font-weight: var(--xr-bw, 700); }
+.ab[data-ae="xerox"] .ab-deck-ptitle { font-weight: 400; }
+.ab[data-ae="xerox"] .ab-type-col[data-role="heading"] .ab-type-pick:first-child { font-weight: var(--ab-hw, 400); }
+.ab[data-ae="xerox"] .ab-type-cur b { font-weight: inherit; }
+.ab[data-ae="xerox"] .ab-deck-pchip { font-weight: var(--ab-hw, 400); }
+
+/* PNG / PDF export (js/brand-deck.js clones the slide into .deck-export-host for html2canvas). html2canvas does
+   not repeat repeating-*-gradient and does not draw an inset box-shadow inside a baked (filtered) box, so here
+   the dashed rules and the progress stripes are tiled plain gradients and the card's toner edge is a border.
+   The screen keeps the rules above. */
+.deck-export-host .ab[data-ae="xerox"] .ab-row:not(:last-child) { background: linear-gradient(90deg, var(--xr-dash-c) 6px, transparent 6px) 0 100% / 10px 2px repeat-x; }
+.deck-export-host .ab[data-ae="xerox"] .ab-foot { background: linear-gradient(90deg, var(--xr-dash-c) 6px, transparent 6px) 0 0 / 10px 2.5px repeat-x; }
+.deck-export-host .ab[data-ae="xerox"] .ab-row-bar i { background: linear-gradient(45deg, var(--ab-ink) 20%, transparent 20% 50%, var(--ab-ink) 50% 70%, transparent 70%) 0 0 / 7.07px 7.07px; }
+.deck-export-host .ab[data-ae="xerox"] .ab-card::after, .deck-export-host .ab[data-ae="xerox"] .ab-panel::after { box-shadow: none; border: 1.5px solid var(--xr-toner); }
+/* the CTA's ghost copy: html2canvas draws no radial-gradient dots in a 4px tile, so the export uses 2px ink
+   squares on the same 4px grid (two paper-coloured linear layers over an ink fill), offset by inset, not translate() */
+.deck-export-host .ab[data-ae="xerox"] .ab-cta::after {
+  background: linear-gradient(90deg, var(--ab-canvas) 1px, transparent 1px 3px, var(--ab-canvas) 3px) 0 0 / 4px 4px,
+    linear-gradient(var(--ab-canvas) 1px, transparent 1px 3px, var(--ab-canvas) 3px) 0 0 / 4px 4px, var(--ab-ink);
+  transform: none; transition: none; inset: 6px -7px -6px 7px;   /* html2canvas over-shifted the translate() */
+}
+
+/* sidebar nav / owner line sat at 4.48:1 on the stock; nudge toward toner */
+.ab.sb-ab[data-ae="xerox"] .sb-side { --ab-muted: color-mix(in srgb, var(--ab-muted) 85%, var(--ab-ink)); }
+
+/* App UI (phone screens and the UI kit). The copy texture (dust, edge burn, drum streak) stays on the board:
+   app screens carry no decorative band, so the toner lives in the components instead. Everything is square
+   to the page: selection, checks and the slider are toner, never a soft tint. */
+.ab.sb-ab[data-ae="xerox"]:is(.sb-screen, .sb-kit)::before, .ab.sb-ab[data-ae="xerox"]:is(.sb-screen, .sb-kit)::after { content: none; }
+.ab.sb-ab[data-ae="xerox"]:is(.sb-screen, .sb-kit) :is(.sb-k-box, .sb-k-badge, .sb-k-count, .sb-k-emptyico, .sb-k-av, .ab-av, .sb-k-ico) { border-radius: 0; }
+.ab.sb-ab[data-ae="xerox"] .sb-k-box { border: 2px solid var(--ab-ink); }
+.ab.sb-ab[data-ae="xerox"] .sb-k-box[type="radio"] { border-radius: 50%; }
+.ab.sb-ab[data-ae="xerox"] .sb-k-box:checked { background: var(--ab-ink); border-color: var(--ab-ink); }
+.ab.sb-ab[data-ae="xerox"] .sb-k-box[type="checkbox"]:checked::after { border-color: var(--ab-canvas); }
+.ab.sb-ab[data-ae="xerox"] .sb-k-box[type="radio"]:checked { background: none; }
+.ab.sb-ab[data-ae="xerox"] .sb-k-box[type="radio"]:checked::after { background: var(--ab-ink); }
+.ab.sb-ab[data-ae="xerox"] .sb-k-range::-webkit-slider-runnable-track { height: 4px; border-radius: 0; background: linear-gradient(90deg, var(--ab-ink) var(--v, 50%), color-mix(in srgb, var(--ab-ink) 22%, transparent) var(--v, 50%)); }
+.ab.sb-ab[data-ae="xerox"] .sb-k-range::-webkit-slider-thumb { width: 14px; height: 26px; margin-top: -11px; border: 0; border-radius: 0; background: var(--ab-ink); box-shadow: none; }
+.ab.sb-ab[data-ae="xerox"] .sb-k-range::-moz-range-track { height: 4px; border-radius: 0; background: linear-gradient(90deg, var(--ab-ink) var(--v, 50%), color-mix(in srgb, var(--ab-ink) 22%, transparent) var(--v, 50%)); }
+.ab.sb-ab[data-ae="xerox"] .sb-k-range::-moz-range-thumb { width: 14px; height: 26px; border: 0; border-radius: 0; background: var(--ab-ink); box-shadow: none; }
+.ab.sb-ab[data-ae="xerox"] .sb-k-count:not(.is-accent) { background: none; box-shadow: inset 0 0 0 2px var(--ab-ink); font-weight: var(--xr-bw, 700); }
+.ab.sb-ab[data-ae="xerox"] .sb-k-emptyico { background: none; box-shadow: inset 0 0 0 2px var(--ab-ink); color: var(--ab-ink); }
+.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-field .ab-input:disabled { border-bottom-style: dashed; }
+/* a disabled action has no ghost copy behind it */
+.ab.sb-ab[data-ae="xerox"]:is(.sb-screen, .sb-kit) .ab-cta:disabled::after { content: none; }
+/* a switch in a settings row reads like the other rows (the OFF | ON key keeps the copier look) */
+.ab.sb-ab[data-ae="xerox"]:is(.sb-screen, .sb-kit) .ab-toggle.sb-tog { font-weight: 400; letter-spacing: 0; text-transform: none; }
+
+/* Classic version (xerox--classic): the same app-UI refinements, kept here because css/aesthetics/classic/ is generated. */
+/* App UI (phone screens and the UI kit). The copy texture (dust, edge burn, drum streaks) and the tape stay on the
+   board: app screens carry no decorative band or prop, so the paste-up lives in the components (skewed scrap
+   cards, the off-register primary under the action). A selected segment is a flat toner tile, no offset shadow. */
+.ab.sb-ab[data-ae="xerox--classic"]:is(.sb-screen, .sb-kit)::before, .ab.sb-ab[data-ae="xerox--classic"]:is(.sb-screen, .sb-kit)::after { content: none; }
+.ab.sb-ab[data-ae="xerox--classic"]:is(.sb-screen, .sb-kit) :is(.ab-card, .ab-panel)::before { content: none; }
+.ab.sb-ab[data-ae="xerox--classic"]:is(.sb-screen, .sb-kit) .ab-seg-btn[aria-pressed="true"] { box-shadow: none; transform: none; }
+.ab.sb-ab[data-ae="xerox--classic"]:is(.sb-screen, .sb-kit) .ab-cta:disabled::after { content: none; }
+.ab.sb-ab[data-ae="xerox--classic"]:is(.sb-screen, .sb-kit) :is(.sb-k-box, .sb-k-badge, .sb-k-count, .sb-k-emptyico, .sb-k-av, .ab-av, .sb-k-ico) { border-radius: 0; }
+.ab.sb-ab[data-ae="xerox--classic"] .sb-k-box { border: 2px solid var(--ab-ink); }
+.ab.sb-ab[data-ae="xerox--classic"] .sb-k-box[type="radio"] { border-radius: 50%; }
+.ab.sb-ab[data-ae="xerox--classic"] .sb-k-box:checked { background: var(--ab-ink); border-color: var(--ab-ink); }
+.ab.sb-ab[data-ae="xerox--classic"] .sb-k-box[type="checkbox"]:checked::after { border-color: var(--ab-canvas); }
+.ab.sb-ab[data-ae="xerox--classic"] .sb-k-box[type="radio"]:checked { background: none; }
+.ab.sb-ab[data-ae="xerox--classic"] .sb-k-box[type="radio"]:checked::after { background: var(--ab-ink); }
+.ab.sb-ab[data-ae="xerox--classic"] .sb-k-range::-webkit-slider-runnable-track { height: 4px; border-radius: 0; background: linear-gradient(90deg, var(--ab-ink) var(--v, 50%), color-mix(in srgb, var(--ab-ink) 22%, transparent) var(--v, 50%)); }
+.ab.sb-ab[data-ae="xerox--classic"] .sb-k-range::-webkit-slider-thumb { width: 14px; height: 26px; margin-top: -11px; border: 0; border-radius: 0; background: var(--ab-ink); box-shadow: none; }
+.ab.sb-ab[data-ae="xerox--classic"] .sb-k-range::-moz-range-track { height: 4px; border-radius: 0; background: linear-gradient(90deg, var(--ab-ink) var(--v, 50%), color-mix(in srgb, var(--ab-ink) 22%, transparent) var(--v, 50%)); }
+.ab.sb-ab[data-ae="xerox--classic"] .sb-k-range::-moz-range-thumb { width: 14px; height: 26px; border: 0; border-radius: 0; background: var(--ab-ink); box-shadow: none; }
+.ab.sb-ab[data-ae="xerox--classic"] .sb-k-count:not(.is-accent) { background: none; box-shadow: inset 0 0 0 2px var(--ab-ink); font-weight: 700; }
+.ab.sb-ab[data-ae="xerox--classic"] .sb-k-emptyico { background: none; box-shadow: inset 0 0 0 2px var(--ab-ink); color: var(--ab-ink); }
+.ab.sb-ab[data-ae="xerox--classic"].sb-kit .sb-k-field .ab-input:disabled { border-bottom-style: dashed; }
+.ab.sb-ab[data-ae="xerox--classic"]:is(.sb-screen, .sb-kit) .ab-toggle.sb-tog { font-weight: 400; letter-spacing: 0; text-transform: none; }
+
+/* ---- UI kit: NN/g glossary components ----
+   The 39 added components as copier output: square to the page, 2px toner edges, tracked caps at the weight the
+   face has, selection as a solid toner tile with stock-coloured type (the OFF | ON key, the segmented control),
+   dashed lines for disabled and cut, an off-register ghost (--xk-sh) behind anything that floats, and floating
+   sheets drawn as the stock itself (--xr-paper under --xr-toner) so they read in both modes. No dust, props or
+   art; the stepped spinner is the only motion. Classic shares these rules. */
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit { --xk-sh: color-mix(in srgb, var(--ab-ink) 45%, transparent); }
+/* sheets of stock: toner on paper, whatever the mode */
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit :is(.sb-k-menu, .sb-k-side, .sb-k-drawer, .sb-k-cal, .sb-k-wheel, .sb-k-navbar, .sb-k-mega-panel, .sb-k-menubar, .sb-k-ribbon) {
+  --ab-ink: var(--xr-toner); --ab-canvas: var(--xr-paper); --ab-muted: var(--xr-paper-muted); --k-muted: var(--xr-paper-muted);
+  border: 2px solid var(--xr-toner); border-radius: 0; background: var(--xr-paper); color: var(--xr-toner);
+}
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit :is(.sb-k-menu, .sb-k-dialog, .sb-k-side, .sb-k-drawer, .sb-k-pop, .sb-k-cal, .sb-k-navbar, .sb-k-menubar, .sb-k-ribbon, .sb-k-mega-panel) { box-shadow: 4px 4px 0 var(--xk-sh); }
+/* shared: placeholder, scrim, command-menu parts, arrow */
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-ph { border: 2px solid var(--ab-ink); border-radius: 0; background: color-mix(in srgb, var(--ab-ink) 8%, transparent); color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-scrim { background: color-mix(in srgb, var(--xr-toner) 55%, transparent); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-menu li { border-radius: 0; font-weight: var(--xr-bw, 700); letter-spacing: 0.04em; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-menu li[aria-selected="true"] { background: var(--ab-ink); color: var(--ab-canvas); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-menu li[aria-selected="true"] .sb-ico { color: inherit; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-listbox li[aria-selected="true"] .sb-k-box { border-color: var(--ab-canvas); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-listbox li[aria-selected="true"] .sb-k-box:checked { background: var(--ab-canvas); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-listbox li[aria-selected="true"] .sb-k-box[type="checkbox"]:checked::after { border-color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-cmdmenu li.sb-k-menu-sep { min-height: 0; height: 0; margin: 4px 0; padding: 0; border-top: 2px dashed var(--ab-ink); pointer-events: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-cmdmenu li.is-danger { color: var(--sb-danger-text, var(--sb-danger)); box-shadow: inset 4px 0 0 var(--ab-ink); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-cmdmenu li.has-sub.is-open { background: var(--ab-ink); color: var(--ab-canvas); box-shadow: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-cmdmenu li.has-sub.is-open .sb-ico { color: inherit; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-kbd { padding: 0 5px; border: 2px solid currentColor; border-radius: 0; font-size: 11px; font-weight: var(--xr-bw, 700); letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-pop-arrow { --k-arrow-edge: 1.5px; border-style: solid; border-color: var(--xr-toner); background: var(--xr-paper); }
+/* buttons and links */
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-split .ab-cta { margin: 0; border-radius: 0; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-split .ab-cta::after { content: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-split-more { border-left: 2px solid var(--ab-canvas); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-fab { margin: 0; border-radius: 0; box-shadow: 4px 4px 0 var(--xk-sh); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-fab::after { content: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-fab::before { transform: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-fab.sb-k-pressed { translate: 3px 3px; box-shadow: 1px 1px 0 var(--xk-sh); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit :is(.sb-k-side, .sb-k-navbar) .ab-cta { margin: 0; box-shadow: 4px 4px 0 var(--xk-sh); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit :is(.sb-k-side, .sb-k-navbar) .ab-cta::after { content: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-backtop { border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-canvas); color: var(--ab-ink); cursor: pointer; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit :is(.sb-k-backtop, .sb-k-step).sb-k-pressed { background: var(--ab-ink); color: var(--ab-canvas); box-shadow: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-link { color: var(--ab-ink); font-weight: var(--xr-bw, 700); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-link.sb-k-pressed { background: var(--ab-ink); color: var(--ab-canvas); box-shadow: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-link:is(.sb-k-focus, :focus-visible) { outline: 3px solid var(--ab-ink); outline-offset: 3px; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-icon svg { box-sizing: content-box; padding: 8px; border: 2px solid var(--ab-ink); border-radius: 0; background: none; color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-icon { font-weight: var(--xr-bw, 700); text-transform: uppercase; letter-spacing: 0.12em; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-icon span { font-size: 11px; font-weight: var(--xr-bw, 700); letter-spacing: 0.12em; text-transform: uppercase; }
+/* choice and entry */
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit mark.sb-k-match { background: var(--ab-ink); color: var(--ab-canvas); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-step { border: 2px solid var(--ab-ink); border-radius: 0; background: none; color: var(--ab-ink); font-weight: var(--xr-bw, 700); cursor: pointer; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-step:is(:active) { background: var(--ab-ink); color: var(--ab-canvas); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-step:disabled { border-style: dashed; border-color: var(--k-muted); color: var(--k-muted); cursor: not-allowed; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-step-val { min-width: 56px; border-bottom: 3px solid var(--ab-ink); font-weight: var(--xr-bw, 700); font-variant-numeric: tabular-nums; text-align: center; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-knob-arc { background: conic-gradient(from -135deg, var(--ab-ink) calc(var(--v) * 270deg), color-mix(in srgb, var(--ab-ink) 22%, transparent) 0deg 270deg, transparent 0deg); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-knob-dial { border: 2px solid var(--ab-ink); background: none; box-shadow: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-knob-ind { background: var(--ab-ink); border-radius: 0; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-knob-val { font-weight: var(--xr-bw, 700); letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-date-ico { color: var(--ab-ink); }
+/* calendar and wheel */
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-cal { padding: 12px; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-cal-head { font-weight: var(--xr-bw, 700); letter-spacing: 0.12em; text-transform: uppercase; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-cal-dow { font-size: 11px; font-weight: var(--xr-bw, 700); letter-spacing: 0.12em; text-transform: uppercase; color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-day { border: 0; border-radius: 0; background: none; color: var(--ab-ink); font-variant-numeric: tabular-nums; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-day.is-out { color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-day.is-today { box-shadow: inset 0 0 0 2px var(--ab-ink); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-day.is-range { background: color-mix(in srgb, var(--ab-ink) 14%, transparent); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-day:is(.is-sel, .is-start, .is-end) { background: var(--ab-ink); color: var(--ab-canvas); font-weight: var(--xr-bw, 700); box-shadow: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-wheel-item { color: var(--k-muted); font-variant-numeric: tabular-nums; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-wheel-item.is-sel { color: var(--ab-ink); font-weight: var(--xr-bw, 700); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-wheel-band { box-sizing: border-box; border-block: 2px solid var(--ab-ink); border-radius: 0; background: color-mix(in srgb, var(--ab-ink) 10%, transparent); }
+/* disclosure and collections */
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-acc-sum { font-weight: var(--xr-bw, 700); letter-spacing: 0.12em; text-transform: uppercase; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-acc[open] > .sb-k-acc-sum { --ab-ink: var(--xr-toner); --ab-canvas: var(--xr-paper); background: var(--xr-toner); color: var(--xr-paper); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-acc[open] > .sb-k-acc-sum :is(.sb-k-title, .sb-k-trail, .sb-ico) { color: inherit; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-dots i { width: 10px; height: 10px; border: 2px solid var(--ab-ink); border-radius: 0; background: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-dots i.is-on { background: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-mx-tile { overflow: hidden; border: 2px solid var(--ab-ink); border-radius: 0; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-mx-tile .sb-k-ph { border: 0; }
+/* floating pieces */
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-dialog-t { font-weight: var(--ab-hw, 900); letter-spacing: calc(0.02em * var(--ab-tr, 1)); text-transform: uppercase; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-side { border-right: 0; box-shadow: -4px 4px 0 var(--xk-sh); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-drawer { border-left: 0; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-tooltip { border: 0; border-radius: 0; background: var(--xr-toner); color: var(--xr-paper); font-size: 12px; font-weight: var(--xr-bw, 700); letter-spacing: 0.12em; text-transform: uppercase; box-shadow: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-lightbox { border: 2px solid var(--ab-ink); border-radius: 0; background: var(--xr-toner); color: var(--xr-paper); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-lb-img { border: 0; background: color-mix(in srgb, var(--xr-paper) 12%, var(--xr-toner)); color: var(--xr-paper); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit :is(.sb-k-lb-close, .sb-k-lb-prev, .sb-k-lb-next) { box-sizing: border-box; border: 2px solid var(--xr-paper); border-radius: 0; background: var(--xr-toner); color: var(--xr-paper); cursor: pointer; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-lb-cap { border-top: 2px solid var(--xr-paper); background: var(--xr-toner); color: var(--xr-paper); font-weight: var(--xr-bw, 700); letter-spacing: 0.12em; text-transform: uppercase; }
+/* navigation */
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-nb-links a { color: var(--ab-ink); font-size: 12px; font-weight: var(--xr-bw, 700); letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-nb-links a[aria-current] { background: var(--ab-ink); color: var(--ab-canvas); box-shadow: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-nm-item { border-radius: 0; text-decoration: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-navmenu .ab-row.sb-k-nm-item[aria-current="page"] { background-color: var(--ab-ink); color: var(--ab-canvas); font-weight: var(--xr-bw, 700); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-navmenu .ab-row.sb-k-nm-item[aria-current="page"] :is(.sb-k-title, .sb-k-trail, .sb-ico) { color: inherit; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-expmenu .sb-k-nm-children { margin-left: 16px; border-left: 2px dashed var(--ab-ink); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-crumbs { font-size: 12px; font-weight: var(--xr-bw, 700); letter-spacing: 0.12em; text-transform: uppercase; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-crumbs a { color: var(--ab-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-crumbs [aria-current="page"] { border-bottom: 3px solid var(--ab-ink); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-crumb-sep { color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-anchors a { color: var(--k-muted); font-size: 12px; font-weight: var(--xr-bw, 700); letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-anchors a.is-on { border-left-color: var(--ab-ink); border-left-width: 4px; color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-sbar { border: 2px solid var(--ab-ink); border-radius: 0; background: none; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-sbar-thumb { left: 0; right: 0; border-radius: 0; background: var(--ab-ink); }
+/* menus */
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-dd[aria-expanded="true"] { background: var(--ab-ink); color: var(--ab-canvas); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-menu.sb-k-ctx { border-style: dashed; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-subwrap > .sb-k-menu + .sb-k-menu { border-left-width: 6px; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-tip .sb-k-tip-t { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-split-main { width: auto; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-mega-col .ab-label { color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-mega-col a { color: var(--ab-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-menubar [role="menuitem"] { border: 0; border-radius: 0; background: none; color: var(--ab-ink); font-size: 12px; font-weight: var(--xr-bw, 700); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-menubar [role="menuitem"][aria-expanded="true"] { background: var(--ab-ink); color: var(--ab-canvas); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-ribbon { padding: 0 12px; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-ribbon .sb-k-tabs { border-bottom: 2px solid var(--ab-ink); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-ribbon .sb-k-tabs [role="tab"] { font-weight: var(--xr-bw, 700); letter-spacing: 0.12em; text-transform: uppercase; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-ribbon .sb-k-tabs [role="tab"][aria-selected="true"] { color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-ribbon .sb-k-tabs [role="tab"][aria-selected="true"]::after { height: 4px; background: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-rb-group { border-right: 2px dashed var(--ab-ink); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-rb-btn { border: 2px solid var(--ab-ink); border-radius: 0; background: none; color: var(--ab-ink); cursor: pointer; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-rb-btn:active { background: var(--ab-ink); color: var(--ab-canvas); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-rb-label { font-size: 11px; font-weight: var(--xr-bw, 700); letter-spacing: 0.12em; text-transform: uppercase; color: var(--k-muted); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit :is(.sb-k-pie-hub, .sb-k-pie-item) { box-sizing: border-box; border: 2px solid var(--ab-ink); border-radius: 50%; background: none; color: var(--ab-ink); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-pie-hub { background: var(--ab-ink); color: var(--ab-canvas); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-pie-item { background: var(--ab-canvas); cursor: pointer; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-pie-item.is-on { background: var(--ab-ink); color: var(--ab-canvas); }
+/* loading: a dashed toner ring that turns in steps, flat bars for placeholders */
+@keyframes xr-spin { to { transform: rotate(360deg); } }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-spinner { font-weight: var(--xr-bw, 700); letter-spacing: 0.12em; text-transform: uppercase; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-spin { box-sizing: border-box; width: 28px; height: 28px; border: 4px dashed var(--ab-ink); border-radius: 50%; background: none; animation: xr-spin 1s steps(12) infinite; }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit :is(.sb-k-skel-av, .sb-k-skel-line) { border-radius: 0; background: color-mix(in srgb, var(--ab-ink) 16%, transparent); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-skel-block { border: 2px solid color-mix(in srgb, var(--ab-ink) 30%, transparent); border-radius: 0; background: color-mix(in srgb, var(--ab-ink) 8%, transparent); }
+.ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit :is(.sb-k-skel-av, .sb-k-skel-line, .sb-k-skel-block)::after { content: none; animation: none; }
+@media (prefers-reduced-motion: reduce) { .ab.sb-ab:is([data-ae="xerox"], [data-ae="xerox--classic"]).sb-kit .sb-k-spin { animation: none; } }
+
+/* ---- UI kit signature (xerox, version 2; the classic version keeps the rules above) ----
+   Xerox kit = one machine, one toner, one stock. Copier output with a form's discipline.
+   1 Shape: square everywhere, no radius, no tilt. Marks differ by role, not by roundness.
+   2 Edge and depth: 2px toner rules; a 4px top rule heads every sheet; floating things get a DOUBLE RULE
+     (a stock-coloured gap, then toner) and never a shadow; the primary action keeps its halftone ghost copy.
+   3 Surfaces: open sheets (no box, no fill) with crop marks at the foot; inverted toner blocks for "on".
+   4 Type: heading face in caps names each sheet; the mono body face carries every control in tracked caps
+     at the weight it has; numerals tabular; sheet numbers count up like a copier's tray counter.
+   5 Fields: a typed blank (heavy underline). Focus = the whole blank is inverted (toner block, stock type).
+   6 Controls: checkbox = X in a square; radio = bullseye (square in square); toggle = OFF | ON key;
+     slider = ruler (tick scale, solid bar, split-notch handle); stepper = reversed count window between
+     outlined keys; callouts are monochrome (plain / left bar / dashed / reversed).
+   7 Selection: ONE signal everywhere, a solid toner block with stock-coloured type (menu rows, list rows,
+     tabs, nav items, calendar days, anchors, segments).
+   8 Pressed = invert (or the ghost collapses and the key sinks); focus = 3px toner outline, 3px off;
+     disabled = dashed edge plus hatch. No colour: toner and stock only.
+   9 Menus, sheets, dialogs, popovers: stock sheets with the double rule.
+   10 Chrome: cell = open sheet, 4px head rule, crop marks, numbered chip; Native / Custom / Web tags are
+     square keys (reversed / outlined / dashed); state labels sit under a dashed cut line.
+   11 Texture: halftone only where the board already uses it (CTA ghost, progress hatch, disabled hatch). */
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit { counter-reset: xk-sheet; --sb-focus: var(--ab-ink); --sb-focus-w: 3px; --sb-focus-offset: 3px; font-variant-numeric: tabular-nums; }
+
+/* page chrome */
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-cell {
+  counter-increment: xk-sheet; position: relative; border: 0; border-top: 4px solid var(--ab-ink); border-radius: 0; padding: 18px 20px 24px;
+  background:
+    linear-gradient(var(--ab-ink), var(--ab-ink)) 0 100% / 2px 12px no-repeat, linear-gradient(var(--ab-ink), var(--ab-ink)) 0 100% / 12px 2px no-repeat,
+    linear-gradient(var(--ab-ink), var(--ab-ink)) 100% 100% / 2px 12px no-repeat, linear-gradient(var(--ab-ink), var(--ab-ink)) 100% 100% / 12px 2px no-repeat;
+}
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-cell:target { outline: 2px dashed var(--ab-ink); outline-offset: 4px; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-name { font-family: var(--ab-font-h); font-weight: var(--ab-hw, 900); text-transform: uppercase; letter-spacing: calc(0.03em * var(--ab-tr, 1)); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-name::before {
+  content: counter(xk-sheet, decimal-leading-zero); display: inline-block; margin-right: 10px; padding: 0 6px; background: var(--ab-ink); color: var(--ab-canvas);
+  font: var(--xr-bw, 700) 11px/18px var(--ab-font-b); letter-spacing: 0.08em; vertical-align: 2px;
+}
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-use { color: var(--k-muted); letter-spacing: 0.01em; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-ios { text-transform: uppercase; letter-spacing: 0.1em; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-ios-tag { padding: 1px 7px; border: 2px solid var(--ab-ink); border-radius: 0; background: none; color: var(--ab-ink); font-size: 10px; font-weight: var(--xr-bw, 700); letter-spacing: 0.14em; text-transform: uppercase; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-ios[data-ios="native"] .sb-k-ios-tag { border-color: var(--ab-ink); background: var(--ab-ink); color: var(--ab-canvas); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-ios .sb-k-ios-tag.sb-k-web-tag { border-style: dashed; background: none; color: var(--ab-ink); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-ios code { font-size: 11px; letter-spacing: 0.04em; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-slabel { padding-top: 5px; border-top: 2px dashed color-mix(in srgb, var(--ab-ink) 55%, transparent); font-weight: var(--xr-bw, 700); letter-spacing: 0.16em; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-group > .ab-labelrow { padding-bottom: 8px; border-bottom: 4px solid var(--ab-ink); margin-bottom: 18px; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-group > .ab-labelrow .ab-label:first-child { font-family: var(--ab-font-h); font-weight: var(--ab-hw, 900); font-size: 20px; letter-spacing: calc(0.03em * var(--ab-tr, 1)); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-typescale { border-top: 4px solid var(--ab-ink); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-type-row { border-bottom: 2px dashed color-mix(in srgb, var(--ab-ink) 55%, transparent); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-type-meta b { text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-chip { border: 2.5px solid var(--xr-toner); border-radius: 0; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-swatch b { text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-layout { border: 0; border-top: 4px solid var(--ab-ink); border-radius: 0; background: none; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-gl { border-top: 4px solid var(--ab-ink); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-gl-row { border-bottom: 2px dashed color-mix(in srgb, var(--ab-ink) 55%, transparent); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-gl-term { text-transform: uppercase; letter-spacing: 0.08em; font-size: 13px; font-weight: var(--xr-bw, 700); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-gl-term span { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-gl-link { border: 2px solid var(--ab-ink); border-radius: 0; font-size: 11px; font-weight: var(--xr-bw, 700); letter-spacing: 0.1em; text-transform: uppercase; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-gl-link:is(:hover, :focus-visible) { background: var(--ab-ink); color: var(--ab-canvas); }
+
+/* buttons: pressed collapses the ghost copy or inverts */
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .ab-cta.sb-k-btn.sb-k-pressed { translate: 5px 5px; box-shadow: none; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .ab-cta.sb-k-btn.sb-k-pressed::after { transform: translate(-5px, -5px); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .ab-cta.sb-k-btn:disabled::before { background: repeating-linear-gradient(135deg, var(--ab-ink) 0 4px, color-mix(in srgb, var(--ab-ink) 62%, var(--ab-canvas)) 4px 7px); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit :is(.ab-type-apply.sb-k-btn2, .sb-k-danger, .sb-k-iconbtn) { border: 2px solid var(--ab-ink); border-radius: 0; background: none; color: var(--ab-ink); box-shadow: none; font-weight: var(--xr-bw, 700); letter-spacing: 0.16em; text-transform: uppercase; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-danger { min-height: var(--k-btn, 52px); background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--ab-ink) 16%, transparent) 5px 7px); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit :is(.ab-type-apply.sb-k-btn2, .sb-k-danger, .sb-k-iconbtn).sb-k-pressed { background: var(--ab-ink); color: var(--ab-canvas); box-shadow: none; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit :is(.ab-type-apply.sb-k-btn2, .sb-k-danger, .sb-k-iconbtn):disabled { border-style: dashed; box-shadow: none !important; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-textbtn { color: var(--ab-ink); font-weight: var(--xr-bw, 700); letter-spacing: 0.16em; text-transform: uppercase; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-textbtn.sb-k-pressed { background: var(--ab-ink); color: var(--ab-canvas); text-decoration: none; box-shadow: none; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-textbtn:disabled { text-decoration-style: dashed; }
+
+/* fields: typed blank; focus inverts the blank */
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-field .ab-input:disabled { background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--ab-ink) 10%, transparent) 6px 8px); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit :is(.sb-k-field, .sb-k-search).is-focus .ab-input, .ab.ab.sb-ab[data-ae="xerox"].sb-kit .ab-input:focus {
+  background: var(--ab-ink); color: var(--ab-canvas); border-bottom-width: 3px; border-color: var(--ab-ink) !important; box-shadow: none !important; caret-color: var(--ab-canvas);
+}
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit :is(.sb-k-field, .sb-k-search).is-focus .ab-input::placeholder, .ab.ab.sb-ab[data-ae="xerox"].sb-kit .ab-input:focus::placeholder { color: color-mix(in srgb, var(--ab-canvas) 72%, var(--ab-ink)); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-search.is-focus > .sb-ico { color: var(--ab-canvas); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-field.is-error .ab-input { border-bottom: 7px double var(--ab-ink) !important; box-shadow: none !important; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-help { letter-spacing: 0.02em; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-help.is-error { color: var(--ab-ink); font-weight: var(--xr-bw, 700); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-help.is-error::before { content: "ERR \00b7  "; letter-spacing: 0.1em; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-check { letter-spacing: 0.02em; }
+
+/* checkbox = X in a square; radio = bullseye (square in square) */
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-box { width: 24px; height: 24px; border: 2px solid var(--ab-ink); border-radius: 0; background: none; --xk-mark: var(--ab-canvas); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-box[type="checkbox"]:checked { background: var(--ab-ink); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-box[type="checkbox"]:checked::after {
+  content: ""; width: 16px; height: 16px; border: 0; transform: none;
+  background: linear-gradient(45deg, transparent calc(50% - 1.5px), var(--xk-mark) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)), linear-gradient(-45deg, transparent calc(50% - 1.5px), var(--xk-mark) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+}
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-box[type="radio"] { border-radius: 0; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-box[type="radio"]:checked { background: none; border-color: var(--ab-ink); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-box[type="radio"]:checked::after { width: 10px; height: 10px; border-radius: 0; background: var(--ab-ink); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-listbox li[aria-selected="true"] .sb-k-box { --xk-mark: var(--ab-ink); border-color: var(--ab-canvas); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-listbox li[aria-selected="true"] .sb-k-box[type="checkbox"]:checked { background: var(--ab-canvas); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-box:disabled { opacity: 1; border-style: dashed; --xk-mark: var(--ab-canvas); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-box:disabled:checked { background: color-mix(in srgb, var(--ab-ink) 55%, var(--ab-canvas)); border-color: color-mix(in srgb, var(--ab-ink) 55%, var(--ab-canvas)); }
+
+/* slider = ruler: tick scale, solid bar for the value, a split-notch handle with a stock gap */
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-range::-webkit-slider-runnable-track {
+  box-sizing: border-box; height: 12px; border: 2px solid var(--ab-ink); border-radius: 0;
+  background: linear-gradient(90deg, var(--ab-ink) var(--v, 50%), transparent var(--v, 50%)), repeating-linear-gradient(90deg, transparent 0 6px, var(--ab-ink) 6px 8px);
+}
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-range::-webkit-slider-thumb {
+  box-sizing: border-box; width: 18px; height: 28px; margin-top: -8px; border: 2px solid var(--ab-ink); border-radius: 0; box-shadow: 0 0 0 2px var(--ab-canvas);
+  background: linear-gradient(90deg, var(--ab-ink) calc(50% - 1px), var(--ab-canvas) calc(50% - 1px) calc(50% + 1px), var(--ab-ink) calc(50% + 1px));
+}
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-range::-moz-range-track { box-sizing: border-box; height: 12px; border: 2px solid var(--ab-ink); border-radius: 0; background: linear-gradient(90deg, var(--ab-ink) var(--v, 50%), transparent var(--v, 50%)), repeating-linear-gradient(90deg, transparent 0 6px, var(--ab-ink) 6px 8px); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-range::-moz-range-thumb { box-sizing: border-box; width: 18px; height: 28px; border: 2px solid var(--ab-ink); border-radius: 0; box-shadow: 0 0 0 2px var(--ab-canvas); background: linear-gradient(90deg, var(--ab-ink) calc(50% - 1px), var(--ab-canvas) calc(50% - 1px) calc(50% + 1px), var(--ab-ink) calc(50% + 1px)); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-slider-h { text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; font-weight: var(--xr-bw, 700); }
+
+/* stepper = reversed count window between outlined keys */
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-step-val { display: inline-grid; place-items: center; min-width: 56px; min-height: 44px; border: 0; background: var(--ab-ink); color: var(--ab-canvas); font-size: 20px; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-step:disabled ~ .sb-k-step-val, .ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-step-val:has(+ .sb-k-step:disabled) { background: color-mix(in srgb, var(--ab-ink) 55%, var(--ab-canvas)); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-step { box-shadow: none; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-step.sb-k-pressed { background: var(--ab-ink); color: var(--ab-canvas); }
+
+/* feedback: monochrome. info = plain, success = left bar, warning = dashed, error = reversed */
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-callout { --k-callout-r: 0; --tone-ico: var(--ab-ink); border: 2px solid var(--ab-ink); border-radius: 0; background: none; box-shadow: none; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-callout b { text-transform: uppercase; letter-spacing: 0.12em; font-weight: var(--xr-bw, 700); font-size: 13px; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-callout[data-tone="success"] { box-shadow: inset 8px 0 0 var(--ab-ink); padding-left: 24px; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-callout[data-tone="warning"] { border-style: dashed; border-width: 3px; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-callout[data-tone="error"] { background: var(--ab-ink); color: var(--ab-canvas); --tone-ico: var(--ab-canvas); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit :is(.sb-k-badge, .sb-k-count.is-accent) { min-height: 24px; padding: 0 8px; border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-ink); color: var(--ab-canvas); font-weight: var(--xr-bw, 700); letter-spacing: 0.12em; text-transform: uppercase; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-badge { border-radius: 0; background: var(--ab-ink); box-shadow: 0 0 0 2px var(--ab-canvas); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit :is(.sb-k-av, .ab-av) { border-radius: 0; background: var(--ab-ink); color: var(--ab-canvas); font-weight: var(--xr-bw, 700); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-toast { border: 2px solid var(--ab-ink); border-radius: 0; background: var(--ab-ink); color: var(--ab-canvas); box-shadow: none; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-toast button { text-transform: uppercase; letter-spacing: 0.12em; font-weight: var(--xr-bw, 700); text-decoration-thickness: 2px; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-emptyico { border-radius: 0; background: none; box-shadow: none; border: 2px solid var(--ab-ink); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-dots i { border-radius: 0; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-skel-av, .ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-skel-line { background: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--ab-ink) 20%, transparent) 4px 6px); }
+
+/* selection: one signal, the inverted block. Rows, tabs, anchors */
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .ab-row.sb-k-row.is-picked { background-color: var(--ab-ink); color: var(--ab-canvas); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .ab-row.sb-k-row.is-picked * { color: inherit; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .ab-row.sb-k-row.is-picked :is(.sb-k-av, .ab-av) { background: var(--ab-canvas); color: var(--ab-ink); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-tabs [role="tab"] { text-transform: uppercase; letter-spacing: 0.14em; font-weight: var(--xr-bw, 700); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-tabs [role="tab"][aria-selected="true"] { background: var(--ab-ink); color: var(--ab-canvas); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-tabs [role="tab"][aria-selected="true"]::after { content: none; }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-ribbon .sb-k-tabs [role="tab"][aria-selected="true"] { color: var(--ab-canvas); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-anchors a.is-on { background: var(--ab-ink); border-left-color: var(--ab-ink); color: var(--ab-canvas); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-menu li + li { border-top: 2px dashed color-mix(in srgb, var(--ab-ink) 40%, transparent); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-menu li[aria-selected="true"] + li, .ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-menu li[aria-selected="true"] { border-top-color: transparent; }
+
+/* floating pieces: stock sheets under a double rule, no shadow */
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit :is(.sb-k-menu, .sb-k-dialog, .sb-k-side, .sb-k-drawer, .sb-k-pop, .sb-k-cal, .sb-k-navbar, .sb-k-menubar, .sb-k-ribbon, .sb-k-mega-panel, .sb-k-wheel) {
+  box-shadow: 0 0 0 2px var(--xr-paper), 0 0 0 4px var(--xr-toner);
+}
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit :is(.sb-k-dialog, .sb-k-pop) { border: 2px solid var(--xr-toner); border-radius: 0; background: var(--xr-paper); color: var(--xr-toner); --ab-ink: var(--xr-toner); --ab-canvas: var(--xr-paper); --ab-muted: var(--xr-paper-muted); --k-muted: var(--xr-paper-muted); }
+.ab.ab.sb-ab[data-ae="xerox"].sb-kit .sb-k-tooltip { box-shadow: 0 0 0 2px var(--xr-paper), 0 0 0 4px var(--xr-toner); }

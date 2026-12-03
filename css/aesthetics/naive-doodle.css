@@ -1,0 +1,658 @@
+/* ---------------------------------------------------------------------
+   38 Naive Doodle — every selector is scoped under .ab[data-ae="naive-doodle"].
+   Cream graph paper, a warm-black wobble line drawn round everything (SVG data URIs
+   built per brand by tokens() in js/aesthetics/naive-doodle.js: --nd-card, --nd-btn,
+   --nd-seg, --nd-line, --nd-squig, --nd-rule, --nd-oval(-fill), --nd-face-on/off,
+   --nd-ring, --nd-tick, --nd-box, --nd-star, --nd-bar, --nd-flag, --nd-ellipse,
+   --nd-arrow, --nd-note-arrow, --nd-sun, --nd-tab), and crayon fills (--nd-c1..3 with
+   hatch --nd-h1..3) sitting a few pixels OFF their outlines. Handwriting (the brand
+   heading face, Patrick Hand by default; Caveat for notes) for headlines, buttons and
+   tabs only; body, values and numbers stay in the tidy sans. Never rotate body text.
+------------------------------------------------------------------------ */
+
+.ab[data-ae="naive-doodle"] {
+  border-radius: 6px;
+  font-synthesis: none;
+  /* graph-paper ground (Oatly): a 24px ink grid at ~10% alpha, drawn as an image tile (JS token --nd-gridimg) */
+  background-color: var(--ab-canvas);
+  background-image: var(--nd-gridimg);
+  background-size: 24px 24px;
+  background-position: 0 0;
+  --nd-tilt: 1;
+}
+.ab[data-ae="naive-doodle"] * { font-synthesis: none; }
+
+/* header */
+.ab[data-ae="naive-doodle"] .ab-brand { font-family: var(--ab-font-h); font-weight: 400; letter-spacing: 0; font-size: clamp(18px, 2.3cqw, 23px); }
+.ab[data-ae="naive-doodle"] .ab-mark {
+  width: 36px; height: 36px; border-radius: 0; background: var(--nd-sun) center / 36px 36px no-repeat;
+  color: var(--nd-pencil); font: 400 13px/1 var(--ab-font-h); padding: 1px 0 0 2px;
+}
+.ab[data-ae="naive-doodle"] .ab-tag { letter-spacing: 0.1em; }
+.ab[data-ae="naive-doodle"] .ab-tag b { font-family: var(--ab-font-h); font-size: 1.5em; letter-spacing: 0; text-transform: none; }
+.ab[data-ae="naive-doodle"] .ab-rule { height: 10px; background: var(--nd-rule) 0 50% / 400px 10px repeat-x; }
+
+/* hero: words lettered by hand, one big drawing bleeding off the right edge */
+.ab[data-ae="naive-doodle"] .ab-hero {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: center;
+  padding: clamp(14px, 2.4cqw, 28px) 0 clamp(20px, 3cqw, 34px);
+}
+.ab[data-ae="naive-doodle"] .ab-kicker {
+  display: inline-block; margin-bottom: 6px !important; font-family: var(--nd-hand); font-weight: 700;
+  font-size: clamp(20px, 2.5cqw, 26px); line-height: 1.1; letter-spacing: 0; text-transform: none;
+  color: var(--ab-ink); transform: rotate(-3deg); transform-origin: left center;
+}
+.ab[data-ae="naive-doodle"] .ab-headline {
+  font-family: var(--ab-font-h); font-weight: 400; letter-spacing: 0; line-height: 1.02;
+  text-wrap: balance; overflow-wrap: normal; word-spacing: 0.04em;
+}
+.ab[data-ae="naive-doodle"] .ndw { display: inline-block; transform: rotate(var(--r, 0deg)); transform-origin: 50% 60%; }
+.ab[data-ae="naive-doodle"] .nd-hl { position: relative; z-index: 0; margin: 0 0.06em; }
+.ab[data-ae="naive-doodle"] .nd-hl::before {
+  content: ""; position: absolute; z-index: -1; left: -0.16em; right: -0.2em; top: 0.12em; bottom: 0.02em;
+  background: var(--nd-h3), var(--nd-c3);
+  border-radius: 0.5em 0.2em 0.45em 0.25em / 0.3em 0.5em 0.25em 0.55em;
+  transform: translate(0.07em, 0.06em) skewX(var(--sk, -3deg)) rotate(-1.5deg);
+}
+.ab[data-ae="naive-doodle"] .nd-hl::after {
+  content: ""; position: absolute; left: -0.05em; right: -0.12em; bottom: -0.2em; height: 0.2em;
+  background: var(--nd-squig) 0 50% / 0.95em 100% repeat-x;
+}
+.ab[data-ae="naive-doodle"] .nd-hl-w { color: var(--nd-pencil); }
+.ab[data-ae="naive-doodle"] .ab-subcopy { margin-top: clamp(18px, 2.4cqw, 26px) !important; max-width: 30em; }
+.ab[data-ae="naive-doodle"] .ab-sub-lead { color: var(--ab-ink); }
+.ab[data-ae="naive-doodle"] .ab-art {
+  justify-self: stretch; max-width: none; aspect-ratio: 1 / 0.94;
+  margin-right: calc(var(--ab-pad) * -1); margin-top: calc(clamp(14px, 2.4cqw, 28px) * -0.5);
+}
+.ab[data-ae="naive-doodle"] .ab-art > svg { display: block; width: 100%; height: 100%; }
+
+/* palette: five crayon scribbles, each coloured in a little outside its own outline */
+.ab[data-ae="naive-doodle"] .ab-palette { padding-top: clamp(22px, 3cqw, 30px); }
+.ab[data-ae="naive-doodle"] .ab-label { font-family: var(--ab-font-h); font-size: 18px; letter-spacing: 0; text-transform: none; color: var(--ab-ink); }
+.ab[data-ae="naive-doodle"] .ab-labelrow > .ab-label:last-child:not(:first-child) { font-family: var(--nd-hand); font-size: 20px; font-weight: 700; color: var(--ab-muted); }
+.ab[data-ae="naive-doodle"] .ab-swatches { gap: clamp(12px, 2.4cqw, 24px); }
+.ab[data-ae="naive-doodle"] .ab-chip {
+  position: relative; height: clamp(46px, 6.4cqw, 64px); margin: 4px 6px 14px 0; box-shadow: none;
+  background: var(--sw) !important;
+  background-image: repeating-linear-gradient(-45deg, rgba(31, 27, 22, 0.13) 0 1.5px, transparent 1.5px 3.6px) !important;
+  border-radius: 22px 12px 26px 14px / 14px 24px 12px 22px;
+  transform: translate(5px, 4px) rotate(-1deg);
+}
+.ab[data-ae="naive-doodle"] .ab-swatch:nth-child(2n) .ab-chip { border-radius: 12px 26px 14px 22px / 22px 12px 24px 14px; transform: translate(-3px, 5px) rotate(1.2deg); }
+.ab[data-ae="naive-doodle"] .ab-chip::after {
+  content: ""; position: absolute; inset: -4px -2px -2px -4px; transform: translate(-6px, -5px) rotate(1deg);
+  background: var(--nd-btn) 0 0 / 100% 100% no-repeat;
+}
+.ab[data-ae="naive-doodle"] .ab-swatch[data-role="canvas"] .ab-chip { background-image: none !important; }
+.ab[data-ae="naive-doodle"] .ab-sw-role { font-family: var(--ab-font-h); font-weight: 400; font-size: 19px; }
+
+/* type block */
+.ab[data-ae="naive-doodle"] .ab-type-cur b { font-weight: 400; }
+.ab[data-ae="naive-doodle"] .ab-type-col { border-top: 0; background: var(--nd-rule) 0 0 / 400px 10px repeat-x; padding-top: 18px; }
+.ab[data-ae="naive-doodle"] .ab-type-role { font-family: var(--ab-font-h); font-size: 17px; letter-spacing: 0; text-transform: none; color: var(--ab-ink); }
+.ab[data-ae="naive-doodle"] .ab-fit {
+  border: 0; border-radius: 0; padding: 4px 18px; white-space: nowrap; background: var(--nd-ellipse) center / 100% 100% no-repeat;
+  font-family: var(--ab-font-h); font-weight: 400; font-size: 15px; color: var(--ab-ink);
+}
+.ab[data-ae="naive-doodle"] .ab-fit[data-fit="avoid"] { background: var(--nd-ellipse) center / 100% 100% no-repeat; color: var(--ab-ink); text-decoration: line-through 2px; }
+.ab[data-ae="naive-doodle"] .ab-type-k { font-family: var(--ab-font-h); font-size: 16px; letter-spacing: 0; text-transform: none; }
+.ab[data-ae="naive-doodle"] .ab-type-apply {
+  border: 0; border-radius: 0; padding: 11px 20px; background: var(--nd-btn) 0 0 / 100% 100% no-repeat;
+  font-family: var(--ab-font-h); font-weight: 400; font-size: 17px;
+}
+.ab[data-ae="naive-doodle"] .ab-type-apply:hover { background: var(--nd-btn) 0 0 / 100% 100% no-repeat, linear-gradient(var(--nd-wash), var(--nd-wash)) 6px 6px / calc(100% - 10px) calc(100% - 10px) no-repeat; }
+
+/* sections: tabs lettered by hand, cards a touch askew */
+.ab[data-ae="naive-doodle"] .ab-sections { gap: clamp(34px, 5cqw, 52px) clamp(28px, 5cqw, 52px); }
+.ab[data-ae="naive-doodle"] .ab-sec { position: relative; }
+.ab[data-ae="naive-doodle"] .ab-sec .ab-labelrow { margin-bottom: 18px; }
+.ab[data-ae="naive-doodle"] .ab-sec .ab-label { font-size: 21px; display: inline-flex; align-items: center; gap: 8px; }
+.ab[data-ae="naive-doodle"] .ab-n {
+  display: inline-grid; place-items: center; width: 38px; height: 30px; font-size: 16px; color: var(--ab-ink);
+  background: var(--nd-tab) center / 100% 100% no-repeat;
+}
+.ab[data-ae="naive-doodle"] .ab-n::after { content: none; }
+
+.ab[data-ae="naive-doodle"] .ab-card,
+.ab[data-ae="naive-doodle"] .ab-panel {
+  position: relative; isolation: isolate; border-radius: 0; background: transparent;
+  padding: clamp(20px, 3cqw, 30px) clamp(20px, 3cqw, 30px) clamp(22px, 3.2cqw, 32px);
+}
+.ab[data-ae="naive-doodle"] .ab-card { transform: rotate(calc(-0.6deg * var(--nd-tilt))); }
+.ab[data-ae="naive-doodle"] .ab-panel { transform: rotate(calc(0.45deg * var(--nd-tilt))); }
+.ab[data-ae="naive-doodle"] .ab-card::before,
+.ab[data-ae="naive-doodle"] .ab-panel::before {
+  content: ""; position: absolute; z-index: -2; inset: 9px -8px -9px 10px;
+  border-radius: 26px 16px 30px 18px / 18px 28px 16px 26px; background: var(--nd-wash);
+}
+.ab[data-ae="naive-doodle"] .ab-panel::before { inset: 10px 9px -10px -9px; background: transparent; }
+.ab[data-ae="naive-doodle"] .ab-card::after,
+.ab[data-ae="naive-doodle"] .ab-panel::after {
+  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: var(--nd-card) 0 0 / 100% 100% no-repeat;
+}
+/* corner doodle: a star breaking the card's top-right edge */
+.ab[data-ae="naive-doodle"] .ab-sec-ui .ab-labelrow::after {
+  content: ""; position: absolute; right: -14px; top: 34px; width: 42px; height: 42px; z-index: 3;
+  background: var(--nd-star) center / contain no-repeat; transform: rotate(12deg);
+}
+/* one annotation: a note with a loop arrow pointing back at the main action */
+.ab[data-ae="naive-doodle"] .ab-sec-ui { padding-bottom: 42px; }
+.ab[data-ae="naive-doodle"] .ab-sec-ui::after {
+  content: "this one!"; position: absolute; right: 4px; bottom: 2px; padding: 18px 0 0 62px;
+  font: 700 25px/1 var(--nd-hand); color: var(--ab-ink); transform: rotate(-4deg);
+  background: var(--nd-note-arrow) 0 0 / 58px 36px no-repeat;
+}
+
+/* segmented control: a row of boxes sharing crooked walls */
+.ab[data-ae="naive-doodle"] .ab-seg {
+  gap: 0; padding: 4px 3px; border-radius: 0; background: var(--nd-seg) 0 0 / 100% 100% no-repeat;
+}
+.ab[data-ae="naive-doodle"] .ab-seg-btn {
+  position: relative; isolation: isolate; min-height: 40px; border-radius: 0; padding-left: 10px; padding-right: 10px;
+  font-family: var(--ab-font-h); font-size: 17px; line-height: 1; color: var(--ab-ink);
+}
+.ab[data-ae="naive-doodle"] .ab-seg-btn[aria-pressed="true"] { color: var(--nd-pencil); font-weight: 400; }
+/* a hand-drawn wall between neighbouring options, set in the gap so it never crosses a label */
+.ab[data-ae="naive-doodle"] .ab-seg-btn + .ab-seg-btn { background: linear-gradient(var(--nd-pencil), var(--nd-pencil)) 0 50% / 2.4px 74% no-repeat; padding-left: 14px; }
+.ab[data-ae="naive-doodle"] .ab-seg-btn { padding-right: 12px; white-space: nowrap; }
+/* hover on an unselected box: the crayon starts colouring it in (streaks only; the selected box gets the full crayon) */
+.ab[data-ae="naive-doodle"] .ab-seg-btn:not([aria-pressed="true"]):hover::before {
+  content: ""; position: absolute; z-index: -1; inset: 4px 3px 2px 6px;
+  border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px; background: var(--nd-h2);
+  transform: rotate(1deg);
+}
+.ab[data-ae="naive-doodle"] .ab-seg-btn[aria-pressed="true"]::before {
+  content: ""; position: absolute; z-index: -1; inset: 4px 3px 2px 6px;
+  border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px; background: var(--nd-h2), var(--nd-c2);
+  transform: rotate(-1.2deg);
+}
+.ab[data-ae="naive-doodle"] .ab-seg-btn[aria-pressed="true"]::after {
+  content: ""; position: absolute; right: -4px; top: -10px; width: 20px; height: 20px;
+  background: var(--nd-star) center / contain no-repeat;
+}
+.ab[data-ae="naive-doodle"] .ab-card-title {
+  margin: 26px 0 8px !important; font-family: var(--ab-font-h); font-weight: 400; letter-spacing: 0;
+  font-size: clamp(25px, 3.2cqw, 32px); line-height: 1.05;
+}
+.ab[data-ae="naive-doodle"] .ab-card-body { color: var(--ab-ink); font-size: 14px; }
+
+/* main action: outline on top, the crayon fill offset beneath it */
+.ab[data-ae="naive-doodle"] .ab-cta {
+  position: relative; isolation: isolate; min-height: 50px; padding: 13px 22px 13px 20px; border-radius: 0;
+  background: transparent; color: var(--nd-pencil);
+  font-family: var(--ab-font-h); font-weight: 400; font-size: 19px; line-height: 1;
+}
+.ab[data-ae="naive-doodle"] .ab-cta::before {
+  content: ""; position: absolute; z-index: -1; inset: 4px -6px -6px 5px;
+  border-radius: 20px 14px 22px 12px / 14px 22px 12px 20px; background: var(--nd-h1), var(--nd-c1);
+  transition: inset 0.16s ease-out;
+}
+.ab[data-ae="naive-doodle"] .ab-cta::after {
+  content: ""; position: absolute; z-index: 1; inset: -11px -13px; pointer-events: none;
+  background: var(--nd-btn) center / calc(100% - 26px) calc(100% - 22px) no-repeat;
+}
+.ab[data-ae="naive-doodle"] .ab-cta:hover::before,
+.ab[data-ae="naive-doodle"] .ab-cta.is-hover::before { inset: 3px 2px 2px 3px; }
+.ab[data-ae="naive-doodle"] .ab-cta:active::before,
+.ab[data-ae="naive-doodle"] .ab-cta.is-pressed::before { inset: 3px 2px 2px 3px; }
+.ab[data-ae="naive-doodle"] .ab-cta:active::after,
+.ab[data-ae="naive-doodle"] .ab-cta.is-pressed::after {
+  background: var(--nd-btn) center / calc(100% - 26px) calc(100% - 22px) no-repeat, var(--nd-ring) 0 0 / 100% 100% no-repeat;
+}
+.ab[data-ae="naive-doodle"] .ab-cta:focus-visible { outline: none; }
+.ab[data-ae="naive-doodle"] .ab-cta:focus-visible::after { background: var(--nd-btn) center / calc(100% - 26px) calc(100% - 22px) no-repeat, var(--nd-squig) 50% 100% / 120px 12px no-repeat; }
+.ab[data-ae="naive-doodle"] .ab-cta-arrow { flex: none; width: 34px; height: 16px; background: var(--nd-arrow) center / contain no-repeat; }
+.ab[data-ae="naive-doodle"] .ab-cta-arrow::before { content: none; }
+
+/* 02 Crayon: underline field, oval toggle with a face, the three button states */
+.ab[data-ae="naive-doodle"] .ab-fieldlabel { font-family: var(--ab-font-h); font-size: 18px; margin-bottom: 2px; color: var(--ab-ink); }
+.ab[data-ae="naive-doodle"] .ab-input,
+.ab[data-ae="naive-doodle"].ab .ab-input {
+  border: 0; border-radius: 0; padding: 8px 2px 12px; margin-bottom: 18px;
+  background: var(--nd-line) 0 100% / 100% 10px no-repeat; font-size: 16px; color: var(--ab-ink);
+}
+.ab[data-ae="naive-doodle"].ab .ab-input:focus { background: var(--nd-squig) 0 100% / 60px 12px repeat-x; }
+.ab[data-ae="naive-doodle"] .ab-toggle { font-family: var(--ab-font-h); font-size: 18px; }
+.ab[data-ae="naive-doodle"] .ab-switch {
+  width: 74px; height: 40px; border-radius: 0; background: var(--nd-oval) 0 0 / 100% 100% no-repeat;
+  transition: none;
+}
+.ab[data-ae="naive-doodle"] .ab-switch:checked { background: var(--nd-oval) 0 0 / 100% 100% no-repeat, var(--nd-oval-fill) 0 0 / 100% 100% no-repeat; }
+.ab[data-ae="naive-doodle"] .ab-switch::before {
+  left: 4px; top: 3px; width: 34px; height: 34px; border-radius: 0; background: var(--nd-face-off) center / 34px 34px no-repeat;
+  transition: transform 0.18s ease-out;
+}
+.ab[data-ae="naive-doodle"] .ab-switch:checked::before { transform: translateX(32px) rotate(8deg); background-image: var(--nd-face-on); }
+.ab[data-ae="naive-doodle"] .ab-switch:focus-visible { outline: none; background: var(--nd-oval) 0 0 / 100% 100% no-repeat, var(--nd-squig) 50% 100% / 60px 8px no-repeat; }
+.ab[data-ae="naive-doodle"] .ab-status { font-family: var(--nd-hand); font-size: 20px; font-weight: 700; color: var(--ab-muted); }
+.ab[data-ae="naive-doodle"] .ab-states[data-kind="button"] { gap: 18px; margin-top: 26px; }
+.ab[data-ae="naive-doodle"] .ab-state-ctl { min-height: 44px; padding: 10px 8px; font-size: 17px; justify-content: center; }
+.ab[data-ae="naive-doodle"] .ab-state { position: relative; }
+.ab[data-ae="naive-doodle"] .ab-state-name { display: block; margin-top: 8px; font-family: var(--ab-font-h); font-size: 16px; color: var(--ab-ink); }
+
+/* 03 In use: hand checkboxes, circled status, a bar being coloured in, a flag at the end */
+.ab[data-ae="naive-doodle"] .ab-row { border-top: 0; padding: 16px 2px 14px; background: var(--nd-rule) 0 0 / 400px 10px repeat-x; font-size: 14px; }
+.ab[data-ae="naive-doodle"] .ab-row:last-child { border-bottom: 0; box-shadow: none; }
+.ab[data-ae="naive-doodle"] .ab-list { padding-bottom: 10px; background: var(--nd-rule) 0 100% / 400px 10px repeat-x; }
+.ab[data-ae="naive-doodle"] .ab-row-n {
+  width: 28px; height: 28px; font-size: 0; color: transparent; background: var(--nd-box) center / 28px 28px no-repeat;
+}
+.ab[data-ae="naive-doodle"] .ab-row:first-child .ab-row-n { background: var(--nd-tick) 8px 0 / 24px 24px no-repeat, var(--nd-box) center / 28px 28px no-repeat; }
+.ab[data-ae="naive-doodle"] .ab-row-name { font-weight: 400; font-size: 15px; }
+.ab[data-ae="naive-doodle"] .ab-row-status {
+  padding: 6px 22px 7px; white-space: nowrap; border-radius: 0; background: var(--nd-ellipse) center / 100% 100% no-repeat;
+  font-family: var(--ab-font-h); font-size: 16px; line-height: 1; color: var(--ab-ink);
+}
+.ab[data-ae="naive-doodle"] .ab-row-bar {
+  position: relative; height: 18px; border-radius: 0; overflow: visible; background: var(--nd-bar) 0 0 / 100% 100% no-repeat;
+}
+.ab[data-ae="naive-doodle"] .ab-row-bar i {
+  position: relative; height: 10px; margin: 4px 0 0 4px; max-width: calc(100% - 8px);
+  border-radius: 6px 3px 7px 3px; background: var(--nd-h2), var(--nd-c2); transform: translate(2px, 1px) rotate(-0.6deg);
+}
+.ab[data-ae="naive-doodle"] .ab-row-bar i::after {
+  content: ""; position: absolute; right: -9px; top: -22px; width: 17px; height: 24px;
+  background: var(--nd-flag) center / contain no-repeat;
+}
+.ab[data-ae="naive-doodle"] .ab-row-pct { font-family: var(--ab-font-h); font-size: 18px; }
+
+/* footer */
+.ab[data-ae="naive-doodle"] .ab-foot { border-top: 0; padding-top: 22px; background: var(--nd-rule) 0 0 / 400px 10px repeat-x; font-size: 12px; }
+.ab[data-ae="naive-doodle"] .ab-motto { display: inline-flex; align-items: center; font-family: var(--ab-font-h); font-size: 19px; color: var(--ab-ink); letter-spacing: 0; text-transform: none; }
+.ab[data-ae="naive-doodle"] .ab-dot { width: 26px; height: 26px; border-radius: 0; background: var(--nd-sun) center / contain no-repeat; }
+.ab[data-ae="naive-doodle"] .ab-infl { align-self: center; }
+
+/* narrow: the drawing first full-width above the words, cards straight */
+@container ab (max-width: 600px) {
+  .ab[data-ae="naive-doodle"] { --nd-tilt: 0.5; }
+  .ab[data-ae="naive-doodle"] .ab-hero { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-top: 6px; }
+  .ab[data-ae="naive-doodle"] .ab-art { order: -1; justify-self: stretch; max-width: none; aspect-ratio: 1 / 0.86; margin: 0 calc(var(--ab-pad) * -1) 0 0; }
+  .ab[data-ae="naive-doodle"] .ab-headline { font-size: calc(clamp(40px, 15cqw, 64px) * var(--ab-hl-scale, 1) * var(--ab-hs, 1)); }
+  .ab[data-ae="naive-doodle"] .ab-swatch { grid-template-columns: 80px minmax(0, 1fr); }
+  .ab[data-ae="naive-doodle"] .ab-chip { height: 46px; margin: 2px 10px 6px 0; }
+  /* the note tucks up under the card so its arrow lands on the main action, and keeps clear of the edge */
+  .ab[data-ae="naive-doodle"] .ab-sec-ui { padding-bottom: 36px; }
+  .ab[data-ae="naive-doodle"] .ab-sec-ui::after { right: 12px; bottom: 2px; font-size: 22px; }
+  .ab[data-ae="naive-doodle"] .ab-sec-ui .ab-labelrow::after { right: -6px; width: 34px; height: 34px; }
+  .ab[data-ae="naive-doodle"] .ab-row-bar i::after { display: none; }
+}
+
+/* deck */
+.ab[data-ae="naive-doodle"].ab-slide .ab-deck-cell,
+.ab[data-ae="naive-doodle"].ab-slide .ab-deck-prodframe {
+  border: 0; border-radius: 0; background: var(--nd-card) 0 0 / 100% 100% no-repeat; overflow: visible;
+}
+.ab[data-ae="naive-doodle"].ab-slide .ab-deck-principle,
+.ab[data-ae="naive-doodle"].ab-slide .ab-deck-scale,
+.ab[data-ae="naive-doodle"].ab-slide .ab-deck-face,
+.ab[data-ae="naive-doodle"].ab-slide .ab-deck-mat,
+.ab[data-ae="naive-doodle"].ab-slide .ab-deck-rule { border-top: 0; background: var(--nd-rule) 0 0 / 400px 10px repeat-x; }
+.ab[data-ae="naive-doodle"].ab-slide .ab-deck-principle:last-child,
+.ab[data-ae="naive-doodle"].ab-slide .ab-deck-mat:last-child { border-bottom: 0; }
+.ab[data-ae="naive-doodle"].ab-slide .ab-deck-ptitle { font-family: var(--ab-font-h); font-weight: 400; font-size: 31px; letter-spacing: 0; }
+.ab[data-ae="naive-doodle"].ab-slide .ab-deck-pname,
+.ab[data-ae="naive-doodle"].ab-slide .ab-deck-pratio b { font-weight: 700; }
+.ab[data-ae="naive-doodle"].ab-slide .ab-deck-pchip { font-weight: 400; }
+.ab[data-ae="naive-doodle"].ab-slide .ab-card { transform: none; }
+.ab[data-ae="naive-doodle"].ab-slide .ab-sec-ui::after { content: none; }
+/* cover: a wider drawing box, so the cover fit keeps the drawing big next to the headline */
+.ab[data-ae="naive-doodle"].ab-slide[data-slide="cover"] .ab-hero > .ab-art { aspect-ratio: 1.15 / 1; }
+/* Material: the numeral tab and its name sit apart, like the board's section labels */
+.ab[data-ae="naive-doodle"].ab-slide .ab-deck-mat .ab-label { display: inline-flex; align-items: center; gap: 10px; }
+/* Do / Don't: a hand tick and a scribbled cross (def.deck.marks), wavy rules, no straight divider */
+.ab[data-ae="naive-doodle"].ab-slide .ab-deck-col[data-kind="dont"] { border-left: 0; background: var(--nd-vrule) 0 0 / 10px 400px repeat-y; }
+.ab[data-ae="naive-doodle"].ab-slide .nd-mk { display: inline-block; width: 32px; height: 32px; vertical-align: -6px; background: var(--nd-tick) center / contain no-repeat; }
+.ab[data-ae="naive-doodle"].ab-slide .nd-mk[data-k="dont"] { width: 26px; height: 26px; background-image: var(--nd-cross); }
+.ab[data-ae="naive-doodle"].ab-slide .ab-deck-col[data-kind="dont"] .ab-deck-rule p { color: var(--ab-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ab[data-ae="naive-doodle"] .ab-cta::before,
+  .ab[data-ae="naive-doodle"] .ab-switch::before { transition: none; }
+}
+
+/* Built screens: the handwriting face reads small at the shared nav size */
+.ab.sb-ab[data-ae="naive-doodle"] .sb-navi { font-size: 16px; }
+
+/* ---- App UI (phone screens, UI kit tab: roots with .sb-kit) ----
+   The components keep the wobble line, the crayon fill set off its outline and the hand type; the
+   graph-paper ground stays on the board (on a phone it ran through every row and label). The kit's
+   motif: hand-drawn edges, and wobbly corners (unequal radii) on anything without a drawn outline. */
+.ab.sb-ab.sb-screen[data-ae="naive-doodle"] { background-image: none; }
+/* pressed: the crayon slides under the outline; no extra scribbled loop round the button */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .ab-cta.sb-k-btn.sb-k-pressed { transform: none; filter: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .ab-cta.sb-k-btn:is(.is-pressed, .sb-k-pressed)::before { inset: 3px 2px 2px 3px; filter: saturate(1.25) brightness(0.94); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .ab-cta.sb-k-btn:is(.is-pressed, .sb-k-pressed)::after { background: var(--nd-btn) center / calc(100% - 26px) calc(100% - 22px) no-repeat; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .ab-type-apply.sb-k-btn2.sb-k-pressed { transform: none; filter: none; background: var(--nd-btn) 0 0 / 100% 100% no-repeat, linear-gradient(var(--nd-wash), var(--nd-wash)) 6px 6px / calc(100% - 10px) calc(100% - 10px) no-repeat; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.ab-cta.sb-k-btn, .sb-k-btn2):disabled { filter: none; }
+/* fields: the drawn underline is the edge in every state; focus turns it into the squiggle, error into the danger line */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-field, .sb-k-search).is-focus .ab-input { box-shadow: none !important; background: var(--nd-squig) 0 100% / 60px 12px repeat-x; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-field.is-error .ab-input { box-shadow: none !important; background: linear-gradient(var(--sb-danger), var(--sb-danger)) 0 calc(100% - 4px) / 100% 2.5px no-repeat; }
+/* things with no drawn outline get wobbly corners and the pencil edge, never a blur shadow */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-danger { border-radius: 20px 14px 22px 12px / 14px 22px 12px 20px; box-shadow: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-callout { border: 2px solid color-mix(in srgb, var(--tone) 70%, var(--ab-ink)); border-radius: 18px 10px 20px 8px / 10px 18px 8px 20px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-toast { border-radius: 18px 10px 20px 8px / 10px 18px 8px 20px; box-shadow: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-menu { border: 2px solid var(--ab-ink); border-radius: 18px 10px 20px 8px / 10px 18px 8px 20px; box-shadow: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-menu li { border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-menu li[aria-selected="true"] { background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-sheet { border-top: 2px solid var(--ab-ink); border-radius: 30px 18px 0 0 / 18px 30px 0 0; box-shadow: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-grab { background: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-emptyico, .sb-k-ico) { border: 2px solid var(--ab-ink); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-ico { width: 34px; height: 34px; border-width: 1.6px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-av { border: 1.6px solid var(--ab-ink); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-box { border: 2px solid var(--ab-ink); border-radius: 7px 4px 8px 3px / 4px 8px 3px 7px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-box[type="radio"] { border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-tabbarbox { border: 2px solid var(--ab-ink); border-radius: 18px 10px 20px 8px / 10px 18px 8px 20px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-range::-webkit-slider-thumb { border: 2px solid var(--ab-ink); background: var(--ab-canvas); box-shadow: none; border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; }
+/* selection is drawn: the current tab and the in-page tab get the hand squiggle, titles the hand face */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-tab[aria-current]::before { width: 28px; height: 8px; margin-left: -14px; border-radius: 0; background: var(--nd-squig) 0 50% / 28px 8px no-repeat; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-tabs [role="tab"][aria-selected="true"]::after { height: 10px; bottom: -5px; background: var(--nd-squig) 0 50% / 60px 10px repeat-x; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-tb-title, .sb-k-tabs [role="tab"]) { font-family: var(--ab-font-h); font-weight: 400; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-topbar { border-bottom: 0; background: var(--nd-line) 0 100% / 100% 10px no-repeat; padding-bottom: 4px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-tabs { border-bottom: 0; background: var(--nd-line) 0 100% / 100% 10px no-repeat; }
+/* the handwriting face has a small x-height: at the 13pt footnote size it read as 9pt, so the
+   hand-written kicker and section note are set a step up (17 / 18), still one line */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .ab-kicker { font-size: 17px !important; line-height: 18px !important; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-section .ab-label:last-child:not(:first-child) { font-size: 17px !important; line-height: 18px !important; }
+
+/* UI kit: NN/g glossary components
+   The doodle kit: a 2px warm-black wobble edge (unequal radii, never a straight corner), no shadows,
+   the crayon wash (--nd-wash) for anything chosen or open, the squiggle for focus and the current tab,
+   hand type from the heading face for chrome. Menus keep the wobble menu surface set above. */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-ph { border: 2px solid var(--ab-ink); border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px; background: var(--nd-wash); color: var(--ab-ink); }
+/* command menus: wobble rows with hand type; open and hover rows take the wash */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-cmdmenu li { font-family: var(--ab-font-h); font-weight: 400; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-menu li:hover { background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-cmdmenu li.is-danger { color: var(--sb-danger); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-cmdmenu li.is-open { background: var(--nd-wash); box-shadow: inset 0 0 0 2px var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-cmdmenu li.sb-k-menu-sep { height: 10px; min-height: 0; margin: 2px 0; padding: 0; border: 0; border-radius: 0; background: var(--nd-rule) 0 50% / 200px 10px repeat-x; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-kbd { padding: 0 8px; border: 1.6px solid var(--ab-ink); border-radius: 8px 4px 9px 5px / 5px 9px 4px 8px; font-family: var(--ab-font-h); font-weight: 400; font-size: 14px; color: var(--ab-ink); background: transparent; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-pop-arrow { background: var(--ab-canvas); border-color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-scrim { background: color-mix(in srgb, var(--ab-ink) 42%, transparent); }
+
+/* split button: two hand-drawn halves that touch; pressed slides the crayon like the other buttons */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-split-main { margin-right: -4px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-split-more { flex: none; justify-content: center; width: var(--k-btn, 56px); padding: 0; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-split-more.sb-k-pressed { transform: none; filter: saturate(1.25) brightness(0.94); }
+
+/* floating buttons: a blob in crayon with a wobble edge */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-fab { width: 56px; height: 56px; border: 2px solid var(--ab-ink); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; background: var(--ab-primary); color: var(--ab-on-primary); box-shadow: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-fab.sb-k-pressed { transform: none; filter: saturate(1.25) brightness(0.94); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-backtop { border: 2px solid var(--ab-ink); border-radius: 18px 10px 20px 8px / 10px 18px 8px 20px; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: none; font-family: var(--ab-font-h); font-weight: 400; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-backtop:hover { background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-backtop:active { filter: saturate(1.25) brightness(0.94); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-fab, .sb-k-backtop):focus-visible { outline: 2px dashed var(--ab-ink); outline-offset: 4px; }
+
+/* link: a squiggle under it; pressed fills it with the wash; focus is a dashed loop */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-link { color: var(--ab-primary-text); text-decoration: underline wavy 1.5px; text-underline-offset: 4px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-link.sb-k-pressed { background: var(--nd-wash); border-radius: 8px 4px 9px 5px / 5px 9px 4px 8px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-link.sb-k-focus, .ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-link:focus-visible { outline: 2px dashed var(--ab-ink); outline-offset: 3px; border-radius: 8px 4px 9px 5px / 5px 9px 4px 8px; }
+
+/* icons: each in a wobble blob, hand-lettered labels */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-icon svg { box-sizing: content-box; padding: 7px; border: 2px solid var(--ab-ink); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; color: var(--ab-ink); stroke-width: 2; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-icon span { font-family: var(--ab-font-h); font-weight: 400; font-size: 14px; }
+
+/* combo box: matches are coloured in with the wash, a little off the letters */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-match { background: var(--nd-wash); color: inherit; font-weight: 700; padding: 0 3px; border-radius: 8px 4px 9px 5px / 5px 9px 4px 8px; }
+
+/* stepper: a wobble box with crooked walls round the value */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-stepper { border: 2px solid var(--ab-ink); border-radius: 18px 10px 20px 8px / 10px 18px 8px 20px; background: transparent; overflow: hidden; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-step { border: 0; background: transparent; color: var(--ab-ink); font-family: var(--ab-font-h); font-weight: 400; cursor: pointer; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-step:hover:not(:disabled) { background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-step:active:not(:disabled) { filter: saturate(1.25) brightness(0.94); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-step:disabled { color: var(--k-muted, var(--ab-muted)); cursor: not-allowed; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-step:focus-visible { outline: 2px dashed var(--ab-ink); outline-offset: -6px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-step-val { border-inline: 2px solid var(--ab-ink); font-family: var(--ab-font-h); font-weight: 400; font-variant-numeric: tabular-nums; color: var(--ab-ink); }
+
+/* knob: a wobble dial, a crayon pointer */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-knob-dial { border: 2px solid var(--ab-ink); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; background: var(--ab-canvas); box-shadow: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-knob-ind { background: var(--ab-ink); border-radius: 999px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-knob-val { font-family: var(--ab-font-h); font-weight: 400; font-size: 17px; font-variant-numeric: tabular-nums; color: var(--ab-ink); }
+
+/* date field: the squiggle-underlined field, a hand-drawn calendar mark */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-date-ico { color: var(--ab-ink); stroke-width: 2; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-datefield.is-error .sb-k-date-ico { color: var(--sb-danger); }
+
+/* calendar: a wobble card, blob days, the chosen day coloured in with the wash and circled */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-cal { border: 2px solid var(--ab-ink); border-radius: 22px 12px 26px 10px / 12px 22px 10px 26px; background: var(--ab-canvas); color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-cal-head { font-family: var(--ab-font-h); font-weight: 400; font-size: 20px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-cal-dow { font-family: var(--ab-font-h); font-weight: 400; font-size: 14px; color: var(--ab-muted); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-day { border: 2px solid transparent; border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; background: transparent; color: var(--ab-ink); font-family: var(--ab-font-b); cursor: pointer; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-day:hover:not(.is-sel, .is-start, .is-end) { background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-day.is-today { border-color: var(--ab-ink); border-style: dashed; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-day.is-range { background: var(--nd-wash); border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-day.is-sel, .sb-k-day.is-start, .sb-k-day.is-end) { background: var(--nd-wash); border: 2px solid var(--ab-ink); font-weight: 700; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-day.is-out { color: var(--k-muted, var(--ab-muted)); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-day:focus-visible { outline: 2px dashed var(--ab-ink); outline-offset: 2px; }
+
+/* wheel pickers: hand-lettered values, the centre one inside a wobble band coloured with the wash */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-wheel { border: 2px solid var(--ab-ink); border-radius: 18px 10px 20px 8px / 10px 18px 8px 20px; background: var(--ab-canvas); overflow: hidden; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-wheel-item { font-family: var(--ab-font-h); font-weight: 400; font-size: 18px; color: var(--ab-muted); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-wheel-item.is-sel { font-size: 22px; color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-wheel-band { border: 2px solid var(--ab-ink); border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px; background: color-mix(in srgb, var(--nd-wash) 55%, transparent); }
+
+/* accordion: one wobble box, a hand-drawn rule between rows, the open row coloured with the wash */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-accordion { border: 2px solid var(--ab-ink); border-radius: 22px 12px 26px 10px / 12px 22px 10px 26px; background: var(--ab-canvas); overflow: hidden; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-acc { border: 0; border-radius: 0; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-acc + .sb-k-acc { border-top: 0; background: var(--nd-rule) 0 0 / 200px 10px repeat-x; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-acc-sum { font-family: var(--ab-font-h); font-weight: 400; font-size: 19px; color: var(--ab-ink); cursor: pointer; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-acc[open] > .sb-k-acc-sum { background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-acc-sum:focus-visible { outline: 2px dashed var(--ab-ink); outline-offset: -5px; }
+
+/* carousel: blob dots, the current one coloured in */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-dots i { box-sizing: border-box; width: 12px; height: 12px; border: 2px solid var(--ab-ink); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; background: transparent; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-dots i.is-on { width: 12px; background: var(--ab-primary); }
+
+/* matrix: hand-lettered row labels, wobble tiles */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-mx-row > :first-child:not(.sb-k-mx-track) { font-family: var(--ab-font-h); font-weight: 400; font-size: 17px; color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-mx-tile { border: 2px solid var(--ab-ink); border-radius: 14px 8px 16px 6px / 8px 14px 6px 16px; background: var(--ab-canvas); overflow: hidden; }
+
+/* overlay, dialog, sheets, popovers: wobble edge, no shadow, each a different crooked corner set */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-overlaybox { border: 2px solid var(--ab-ink); border-radius: 22px 12px 26px 10px / 12px 22px 10px 26px; overflow: hidden; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-dialog { border: 2px solid var(--ab-ink); border-radius: 26px 14px 28px 12px / 14px 26px 12px 28px; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-dialog-t { font-family: var(--ab-font-h); font-weight: 400; font-size: 24px; line-height: 1.1; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-dialog-b { color: var(--ab-muted); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-dialog-a { padding-top: 10px; border-top: 0; background: var(--nd-rule) 0 0 / 200px 10px no-repeat; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-side { border: 2px solid var(--ab-ink); border-right: 0; border-radius: 28px 0 0 20px / 20px 0 0 28px; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-drawer { border: 2px solid var(--ab-ink); border-left: 0; border-radius: 0 28px 20px 0 / 0 20px 28px 0; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-pop { border: 2px solid var(--ab-ink); border-radius: 18px 10px 20px 8px / 10px 18px 8px 20px; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-tip { border: 2px solid var(--ab-ink); border-radius: 20px 10px 22px 8px / 10px 20px 8px 22px; background: var(--nd-wash); color: var(--ab-ink); box-shadow: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-tip .sb-k-textbtn { color: var(--ab-ink); font-family: var(--ab-font-h); font-weight: 400; text-decoration: underline wavy 1.5px; text-underline-offset: 4px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-tip .sb-k-pop-arrow { background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-tooltip { border: 2px solid var(--ab-ink); border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px; background: var(--ab-ink); color: var(--ab-canvas); box-shadow: none; font-family: var(--ab-font-h); font-weight: 400; font-size: 15px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-tooltip .sb-k-pop-arrow { background: var(--ab-ink); border-color: var(--ab-ink); }
+
+/* lightbox: an ink field, a wobble-framed picture, blob controls, a hand-lettered caption */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-lightbox { border: 2px solid var(--ab-ink); border-radius: 22px 12px 26px 10px / 12px 22px 10px 26px; background: var(--ab-ink); overflow: hidden; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-lb-img { border: 2px solid var(--ab-canvas); border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-lb-close, .sb-k-lb-prev, .sb-k-lb-next) { border: 2px solid var(--ab-ink); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; background: var(--ab-canvas); color: var(--ab-ink); cursor: pointer; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-lb-close, .sb-k-lb-prev, .sb-k-lb-next):focus-visible { outline: 2px dashed var(--ab-canvas); outline-offset: 3px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-lb-cap { font-family: var(--ab-font-h); font-weight: 400; font-size: 17px; color: var(--ab-canvas); }
+
+/* navigation: a wobble bar, hand-lettered links, the current page marked with the squiggle */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-navbar { border: 2px solid var(--ab-ink); border-radius: 18px 10px 20px 8px / 10px 18px 8px 20px; background: var(--ab-canvas); color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-nb-links a { padding: 0 10px; border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px; font-family: var(--ab-font-h); font-weight: 400; font-size: 17px; color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-nb-links a:hover { background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-nb-links a[aria-current] { background: var(--nd-squig) 50% 100% / 60px 10px repeat-x; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-nm-item { border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px; font-family: var(--ab-font-h); font-weight: 400; font-size: 18px; color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-nm-item:hover { background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-nm-item[aria-current] { background: var(--nd-wash); box-shadow: inset 0 0 0 2px var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-nm-item, .sb-k-nb-links a):focus-visible { outline: 2px dashed var(--ab-ink); outline-offset: 2px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-nm-children { margin-left: 18px; padding-left: 8px; border-left: 2px dashed var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-nm-children .sb-k-nm-item { font-size: 16px; }
+
+/* breadcrumbs and anchor links: hand type, wavy underline on links, the current one coloured with the wash */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-crumbs :is(a, span) { font-family: var(--ab-font-h); font-weight: 400; font-size: 16px; color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-crumbs a { text-decoration: underline wavy 1.5px; text-underline-offset: 4px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-crumbs [aria-current="page"] { padding: 0 8px; background: var(--nd-wash); border-radius: 8px 4px 9px 5px / 5px 9px 4px 8px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-crumb-sep { color: var(--ab-muted); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-anchors > :not(a) { font-family: var(--ab-font-h); font-weight: 400; font-size: 16px; color: var(--ab-muted); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-anchors a { padding-inline: 10px; border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px; font-family: var(--ab-font-h); font-weight: 400; font-size: 16px; color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-anchors a.is-on { background: var(--nd-wash); box-shadow: inset 0 0 0 2px var(--ab-ink); }
+
+/* scrollbar: a wobble track, a blob thumb coloured in */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-sbar { border: 1.6px solid var(--ab-ink); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; background: transparent; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-sbar-thumb { border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; background: var(--ab-primary); }
+
+/* menus that open from a trigger */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-dd:is([aria-expanded="true"], .is-open) { background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-ctx { border-radius: 14px 8px 16px 6px / 8px 14px 6px 16px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-subwrap > .sb-k-menu + .sb-k-menu { background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-mega-panel { border: 2px solid var(--ab-ink); border-radius: 22px 12px 26px 10px / 12px 22px 10px 26px; background: var(--ab-canvas); color: var(--ab-ink); box-shadow: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-mega-col .ab-label { padding-bottom: 8px; border-bottom: 0; background: var(--nd-rule) 0 100% / 200px 10px no-repeat; font-family: var(--ab-font-h); font-size: 18px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-mega-col a { font-family: var(--ab-font-b); color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-mega-col a:hover { text-decoration: underline wavy 1.5px; text-underline-offset: 4px; }
+
+/* menubar: a wobble tray of hand-lettered items; the open menu is coloured with the wash and circled */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-menubar { padding: 3px; gap: 4px; border: 2px solid var(--ab-ink); border-radius: 18px 10px 20px 8px / 10px 18px 8px 20px; background: transparent; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-menubar > button { min-height: 44px; padding: 0 14px; border: 2px solid transparent; border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px; background: transparent; color: var(--ab-ink); font-family: var(--ab-font-h); font-weight: 400; font-size: 17px; cursor: pointer; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-menubar > button:hover { background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-menubar > button[aria-expanded="true"] { background: var(--nd-wash); border-color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-menubar > button:focus-visible { outline: 2px dashed var(--ab-ink); outline-offset: 2px; }
+
+/* ribbon: a wobble sheet; the current tab keeps the squiggle; groups are split by a dashed line */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-ribbon { border: 2px solid var(--ab-ink); border-radius: 22px 12px 26px 10px / 12px 22px 10px 26px; background: var(--ab-canvas); overflow: hidden; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-rb-groups { border-top: 0; background: var(--nd-line) 0 0 / 100% 10px no-repeat; padding-top: 6px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-rb-group + .sb-k-rb-group { border-left: 2px dashed var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-rb-btn { border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px; color: var(--ab-ink); cursor: pointer; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-rb-btn:hover { background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-rb-btn:focus-visible { outline: 2px dashed var(--ab-ink); outline-offset: 2px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-rb-label { font-family: var(--ab-font-h); font-weight: 400; font-size: 14px; color: var(--ab-muted); }
+
+/* pie menu: a dashed ring, a coloured-in hub, blob petals; the chosen one is coloured with the wash */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-pie { border: 2px dashed var(--ab-ink); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-pie-hub { border: 2px solid var(--ab-ink); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; background: var(--ab-primary); color: var(--ab-on-primary); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-pie-item { border: 2px solid var(--ab-ink); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; background: var(--ab-canvas); color: var(--ab-ink); cursor: pointer; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-pie-item:hover { background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-pie-item.is-on { background: var(--nd-wash); box-shadow: inset 0 0 0 2px var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-pie-item:focus-visible { outline: 2px dashed var(--ab-ink); outline-offset: 2px; }
+
+/* loading: a dashed wobble ring turning in flip-book steps; the skeleton is crayon wash with a dashed edge */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-spinner { font-family: var(--ab-font-h); font-weight: 400; font-size: 17px; color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-spin { box-sizing: border-box; border: 3px dashed var(--ab-ink); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; background: none; animation: nd-flip 0.9s steps(8) infinite; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-skel-av { border: 2px dashed color-mix(in srgb, var(--ab-ink) 45%, transparent); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-skel-line { border-radius: 8px 4px 9px 5px / 5px 9px 4px 8px; background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-skel-block { border: 2px dashed color-mix(in srgb, var(--ab-ink) 45%, transparent); border-radius: 14px 8px 16px 6px / 8px 14px 6px 16px; background: var(--nd-wash); }
+@keyframes nd-flip { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-spin { animation: none; }
+}
+
+/* fix round: icon cell, no doubled outlines on card-based panels, trimmed overshoot on drawn buttons, menubar and ribbon spacing */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-icon { font-family: var(--ab-font-h); font-weight: 400; color: var(--ab-ink); letter-spacing: 0.02em; }
+/* the dialog, popover and tip are .ab-card: the card already draws the wobble outline and wash, so no second border */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-dialog, .sb-k-pop) { border: 0; border-radius: 0; background: transparent; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-tip { border: 0; border-radius: 0; background: transparent; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-dialog, .sb-k-pop)::before { inset: 9px 0 -9px 10px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-tip::before { inset: 9px 0 -9px 10px; background: var(--ab-pri-tint); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-tip .sb-k-pop-arrow { background: var(--ab-canvas); }
+/* drawn buttons in narrow parts: keep the outline and the crayon inside the button's own width */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-split, .sb-k-side, .sb-k-navbar) .ab-cta::before { inset: 4px 0 -6px 5px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-split, .sb-k-side, .sb-k-navbar) .ab-cta::after { inset: -11px 0; background: var(--nd-btn) center / 100% calc(100% - 22px) no-repeat; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-split, .sb-k-side, .sb-k-navbar) .ab-cta:is(.is-pressed, .sb-k-pressed, :active)::after { background: var(--nd-btn) center / 100% calc(100% - 22px) no-repeat; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-split, .sb-k-side, .sb-k-navbar) .ab-cta:focus-visible::after { background: var(--nd-btn) center / 100% calc(100% - 22px) no-repeat, var(--nd-squig) 50% 100% / 120px 12px no-repeat; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-fab::before, .ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-fab::after { content: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-nm-item.sb-k-nm-item.ab-row.sb-k-row[aria-current] { background: var(--nd-wash); border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-pie-item.ab-type-apply.sb-icon-btn:is(.is-on, .sb-k-pressed) { background: var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-mbwrap > .sb-k-cmdmenu { width: min(260px, calc(100% - var(--mb, 84px) - 8px)); box-sizing: border-box; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-ribbon .sb-k-tabs { box-sizing: border-box; gap: 8px; padding: 6px 14px 0; background: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-ribbon .sb-k-tabs [role="tab"][aria-selected="true"] { background: var(--nd-wash); border-radius: 12px 6px 0 0 / 8px 14px 0 0; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-ribbon .sb-k-tabs [role="tab"][aria-selected="true"]::after { content: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-rb-groups { padding: 12px 14px 8px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-ribbon .sb-k-tabs [role="tab"] { padding: 0 14px; font-size: 18px; }
+
+/* ---------------------------------------------------------------------
+   KIT SIGNATURE (naive-doodle; the classic version keeps the rules above)
+   Shape: wobbly, never a straight corner; blobs for anything round; fields are open (a drawn underline).
+   Edge and depth: a 2px warm-black pencil line (the board's hand-loop for frames, unequal radii elsewhere), no shadow;
+   colour is crayon, set a little off its outline; the star is the only ornament.
+   Surfaces: paper (canvas) inside a hand-drawn loop; open fields; wash for anything chosen or open.
+   UI type: the brand hand face for names, tabs, buttons, tags; Caveat for state notes; body, values and numbers stay in the sans.
+   Field: a scribbled underline; focus turns it into the squiggle, error into a straight danger line.
+   Controls: checkbox = a hand box with a tick that pokes out of its corner; radio = a blob ring coloured in with crayon hatch;
+   toggle = the oval with a face; slider = a pencil line coloured in to the value with a blob handle; tabs = hand type + squiggle.
+   Selection: the crayon wash (coloured in, a little off the edges) plus the squiggle for tabs and nav.
+   Pressed: the crayon slides under the outline. Focus: dashed hand loop. Disabled: faded, the line stays.
+   Page chrome: every cell is a hand-drawn card with a star; names lettered by hand over a pencil rule; tags and state notes as stickers.
+------------------------------------------------------------------------ */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-cell {
+  position: relative; padding: 26px 24px 24px; border: 0; border-radius: 26px 16px 30px 18px / 18px 28px 16px 26px;
+  background: var(--nd-card) 0 0 / 100% 100% no-repeat, linear-gradient(color-mix(in srgb, var(--ab-canvas) 94%, transparent), color-mix(in srgb, var(--ab-canvas) 94%, transparent)) 4px 4px / calc(100% - 8px) calc(100% - 8px) no-repeat;
+}
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-cell:target { outline: 2px dashed var(--ab-ink); outline-offset: 4px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-cell::after { content: ""; position: absolute; top: 14px; right: 16px; width: 28px; height: 28px; background: var(--nd-star) center / contain no-repeat; transform: rotate(12deg); pointer-events: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-cell:nth-child(3n+2)::after { transform: rotate(-14deg) scale(0.85); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-cell-h { gap: 6px; padding: 0 34px 12px 0; background: var(--nd-line) 0 100% / 100% 10px no-repeat; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-name { font-family: var(--ab-font-h); font-size: 26px; line-height: 28px; font-weight: 400; letter-spacing: 0; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-use { font-size: 14px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-ios-tag {
+  padding: 3px 16px 4px; border: 0; border-radius: 50%; background: var(--nd-ellipse) center / 100% 100% no-repeat;
+  font-family: var(--ab-font-h); font-size: 16px; font-weight: 400; line-height: 18px; letter-spacing: 0; text-transform: none; color: var(--ab-ink);
+}
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-ios .sb-k-ios-tag { background: var(--nd-ellipse) center / 100% 100% no-repeat; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-ios[data-ios="native"] .sb-k-ios-tag { background: var(--nd-ellipse) center / 100% 100% no-repeat, var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-ios .sb-k-ios-tag.sb-k-web-tag { background: var(--nd-ellipse) center / 100% 100% no-repeat; text-decoration: underline wavy 1px; text-underline-offset: 3px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-ios code { font-family: var(--ab-font-b); font-size: 13px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-slabel { display: inline-flex; align-items: center; gap: 8px; font-family: var(--nd-hand); font-size: 20px; line-height: 20px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-slabel::before { content: ""; flex: none; width: 26px; height: 12px; background: var(--nd-arrow) center / contain no-repeat; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-intro { font-size: 15px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-typescale { border-top: 0; background: var(--nd-rule) 0 0 / 400px 10px repeat-x; padding-top: 10px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-type-row { border-bottom: 0; background: var(--nd-rule) 0 100% / 400px 10px repeat-x; padding-bottom: 20px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-type-meta b { font-family: var(--ab-font-h); font-size: 20px; font-weight: 400; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-chip { border: 2px solid var(--ab-ink); border-radius: 28px 16px 30px 14px / 16px 28px 14px 30px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-swatch b { font-family: var(--ab-font-h); font-size: 20px; font-weight: 400; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-gl, .ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-gl-row { border: 0; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-gl-row { background: var(--nd-rule) 0 100% / 400px 10px repeat-x; padding-bottom: 18px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-gl-term { font-family: var(--ab-font-h); font-size: 20px; line-height: 22px; font-weight: 400; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-gl-link { min-height: 32px; padding: 0 18px; border: 0; border-radius: 50%; background: var(--nd-ellipse) center / 100% 100% no-repeat; font-family: var(--ab-font-h); font-size: 16px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-gl-link:is(:hover, :focus-visible) { background: var(--nd-ellipse) center / 100% 100% no-repeat, var(--nd-wash); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-gl-link:focus-visible { outline: 2px dashed var(--ab-ink); outline-offset: 2px; border-radius: 50%; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-layout { border: 0; border-radius: 26px 16px 30px 18px / 18px 28px 16px 26px; background: var(--nd-card) 0 0 / 100% 100% no-repeat, linear-gradient(color-mix(in srgb, var(--ab-canvas) 94%, transparent), color-mix(in srgb, var(--ab-canvas) 94%, transparent)) 4px 4px / calc(100% - 8px) calc(100% - 8px) no-repeat; padding: 26px 24px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-rules { list-style: none; padding: 0 !important; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-rules li::before { content: "\2192\00A0"; font-family: var(--ab-font-h); color: var(--ab-ink); }
+/* field labels: the hand face reads small, so a step up */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-field, .sb-k-selectwrap) .ab-fieldlabel { font-size: 18px !important; line-height: 20px !important; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-help { font-size: 14px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-help.is-error { text-decoration: underline wavy 1px; text-underline-offset: 3px; }
+/* checkbox: a hand box, the tick pokes out of its corner; radio: a blob ring coloured in with crayon hatch */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-check { font-size: 17px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-box[type="checkbox"] { width: 28px; height: 28px; border: 0; border-radius: 0; background: var(--nd-box) center / 28px 28px no-repeat; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-box[type="checkbox"]:checked { border: 0; background: var(--nd-tick) 6px -4px / 26px 26px no-repeat, var(--nd-box) center / 28px 28px no-repeat, linear-gradient(var(--nd-wash), var(--nd-wash)) 5px 6px / 18px 17px no-repeat; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-box[type="checkbox"]:checked::after { content: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-box[type="radio"] { width: 26px; height: 26px; border: 2px solid var(--ab-ink); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; background: transparent; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-box[type="radio"]:checked { background: transparent; border-color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-box[type="radio"]:checked::after { width: 15px; height: 14px; margin: 1px 0 0 2px; border-radius: 54% 46% 50% 50% / 46% 54% 46% 54%; background: var(--nd-h1), var(--nd-c1); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-box:focus-visible { outline: 2px dashed var(--ab-ink); outline-offset: 3px; }
+/* slider: a pencil line coloured in to the value, a blob handle */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] input.sb-k-range::-webkit-slider-runnable-track { height: 10px; border-radius: 0; background: var(--nd-line) 0 50% / 100% 10px no-repeat, linear-gradient(90deg, var(--nd-c1) var(--v, 50%), transparent var(--v, 50%)) 0 50% / 100% 7px no-repeat; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] input.sb-k-range::-moz-range-track { height: 10px; border-radius: 0; background: var(--nd-line) 0 50% / 100% 10px no-repeat, linear-gradient(90deg, var(--nd-c1) var(--v, 50%), transparent var(--v, 50%)) 0 50% / 100% 7px no-repeat; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] input.sb-k-range::-webkit-slider-thumb { width: 30px; height: 28px; margin-top: -9px; border: 2px solid var(--ab-ink); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; background: var(--nd-wash); box-shadow: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] input.sb-k-range::-moz-range-thumb { width: 26px; height: 24px; border: 2px solid var(--ab-ink); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; background: var(--nd-wash); box-shadow: none; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] input.sb-k-range:focus-visible { outline: 2px dashed var(--ab-ink); outline-offset: 4px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-slider-h { font-family: var(--ab-font-h); font-size: 20px; line-height: 22px; }
+/* tabs: hand type, the squiggle, the wash behind the chosen one */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-tabs { gap: 0 6px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-tabs [role="tab"] { padding: 0 10px; font-size: 20px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-tabs [role="tab"][aria-selected="true"] { background: linear-gradient(var(--nd-wash), var(--nd-wash)) center 55% / 100% 26px no-repeat; border-radius: 14px 8px 16px 9px / 9px 16px 8px 14px; font-weight: 400; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-tabs [role="tab"]:focus-visible { outline: 2px dashed var(--ab-ink); outline-offset: 2px; }
+/* buttons and text: lettered by hand */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-textbtn { font-family: var(--ab-font-h); font-size: 22px; font-weight: 400; text-decoration: underline wavy 1.5px; text-underline-offset: 5px; text-transform: none; letter-spacing: 0; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-textbtn.sb-k-pressed { background: var(--nd-wash); border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px; color: var(--ab-ink); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-textbtn:focus-visible { outline: 2px dashed var(--ab-ink); outline-offset: 2px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-danger { font-family: var(--ab-font-h); font-weight: 400; font-size: 20px !important; text-transform: none; letter-spacing: 0; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-danger.sb-k-pressed { background-color: var(--nd-wash); }
+/* odds and ends in the same pencil */
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-badge, .ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-count { border: 1.6px solid var(--ab-ink); border-radius: 50% 46% 54% 48% / 54% 50% 46% 50%; font-family: var(--ab-font-h); font-size: 15px; font-weight: 400; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-dots i { border: 1.6px solid var(--ab-ink); border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; background: transparent; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-dots i.is-on { background: var(--nd-h1), var(--nd-c1); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-bar, .ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-progress .ab-row-bar { border-radius: 8px 5px 9px 6px / 5px 9px 6px 8px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-spin { border: 3px dashed var(--ab-ink); border-top-style: solid; border-radius: 50%; animation-timing-function: steps(8, end); }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-spinner { font-family: var(--ab-font-h); font-size: 20px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-skel-av, .sb-k-skel-line, .sb-k-skel-block) { border: 1.6px dashed var(--ab-ink); background-image: none; background-color: var(--nd-wash); border-radius: 12px 6px 14px 8px / 8px 14px 6px 12px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-skel-av { border-radius: 46% 54% 50% 50% / 54% 46% 54% 46%; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-sbar { border: 1.6px solid var(--ab-ink); border-radius: 8px 5px 9px 6px / 5px 9px 6px 8px; background: transparent; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-sbar-thumb { background: var(--nd-c1); border-radius: 6px 4px 7px 5px / 4px 7px 5px 6px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-fabbox { border: 2px solid var(--ab-ink); border-radius: 22px 12px 26px 10px / 12px 22px 10px 26px; }
+.ab.sb-ab.sb-kit[data-ae="naive-doodle"] :is(.sb-k-popbox, .sb-k-ctxbox, .sb-k-sheetbox, .sb-k-overlaybox) { border-radius: 22px 12px 26px 10px / 12px 22px 10px 26px; }
+@media (prefers-reduced-motion: reduce) { .ab.sb-ab.sb-kit[data-ae="naive-doodle"] .sb-k-spin { animation: none; } }

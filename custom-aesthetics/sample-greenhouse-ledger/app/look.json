@@ -1,0 +1,24 @@
+{
+ "app": "Greenhouse 9",
+ "repo": "~/Desktop/Projects/greenhouse-9",
+ "brandName": "Greenhouse 9",
+ "style": "sample-greenhouse-ledger",
+ "blend": null,
+ "primary": "#b8613f",
+ "scheme": "analogous",
+ "colors": {
+  "primary": "#b8613f",
+  "secondary": "#dfe8d3",
+  "accent": "#5f8f4f",
+  "neutralDark": "#1c231b",
+  "neutralLight": "#f6f0e4"
+ },
+ "heading": "Fraunces",
+ "body": "Figtree",
+ "typography": null,
+ "pureBg": false,
+ "modes": [
+  "light",
+  "dark"
+ ]
+}
